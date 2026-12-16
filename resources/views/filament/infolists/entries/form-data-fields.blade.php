@@ -11,17 +11,17 @@
             </dt>
             <dd class="text-sm text-gray-900 dark:text-gray-100">
                 @if($field['type'] === 'textarea')
-                    <div class="whitespace-pre-wrap">{{ e($field['value'] ?? '') }}</div>
+                    <div class="whitespace-pre-wrap">{{ $field['value'] ?? '' }}</div>
                 @elseif($field['type'] === 'email' && !empty($field['value']))
-                    <a href="mailto:{{ e($field['value']) }}" class="text-primary-600 hover:underline dark:text-primary-400">
-                        {{ e($field['value']) }}
+                    <a href="mailto:{{ $field['value'] }}" class="text-primary-600 hover:underline dark:text-primary-400">
+                        {{ $field['value'] }}
                     </a>
                 @elseif($field['type'] === 'tel' && !empty($field['value']))
-                    <a href="tel:{{ e($field['value']) }}" class="text-primary-600 hover:underline dark:text-primary-400">
-                        {{ e($field['value']) }}
+                    <a href="tel:{{ $field['value'] }}" class="text-primary-600 hover:underline dark:text-primary-400">
+                        {{ $field['value'] }}
                     </a>
                 @else
-                    {{ e($field['value'] ?? '-') }}
+                    {{ $field['value'] ?? '-' }}
                 @endif
             </dd>
         </div>

@@ -55,12 +55,12 @@
         @if(strlen($q) >= config('tallcms.search.min_query_length', 2))
             @if($results->isEmpty())
                 <div class="alert">
-                    <span>{{ __('tallcms::frontend.no_results_found_for') }} "{{ e($query) }}"</span>
+                    <span>{{ __('tallcms::frontend.no_results_found_for') }} "{{ $query }}"</span>
                 </div>
             @else
                 <p class="text-sm text-base-content/70 mb-4">
                     {{ trans_choice(':count result|:count results', $results->total(), ['count' => $results->total()]) }}
-                    {{ __('tallcms::frontend.for') }} "{{ e($query) }}"
+                    {{ __('tallcms::frontend.for') }} "{{ $query }}"
                 </p>
 
                 <div class="space-y-4">

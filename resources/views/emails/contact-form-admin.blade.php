@@ -65,7 +65,7 @@
         @foreach($submission->form_data as $field)
             <div class="field">
                 <span class="field-label">{{ $field['label'] }}</span>
-                <span class="field-value">{{ e($field['value']) }}</span>
+                <span class="field-value">{{ $field['value'] }}</span>
             </div>
         @endforeach
 

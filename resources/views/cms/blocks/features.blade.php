@@ -49,7 +49,7 @@
                     @endphp
 
                     @if($hasLink)
-                        <a href="{{ e($feature['link']) }}"
+                        <a href="{{ $feature['link'] }}"
                            class="{{ $card_style ?? 'card bg-base-100 shadow-md' }} {{ $text_alignment ?? 'text-center' }} transition-all duration-200 hover:shadow-xl hover:-translate-y-1 cursor-pointer {{ $isIconLeft ? 'card-side' : '' }}">
                     @else
                         <div class="{{ $card_style ?? 'card bg-base-100 shadow-md' }} {{ $text_alignment ?? 'text-center' }} transition-all duration-200 {{ $isIconLeft ? 'card-side' : '' }}">

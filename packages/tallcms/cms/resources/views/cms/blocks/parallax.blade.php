@@ -79,7 +79,7 @@
 
                 @if(!empty($cta_text) && !empty($cta_url))
                     <a
-                        href="{{ e($cta_url) }}"
+                        href="{{ $cta_url }}"
                         class="btn btn-primary gap-2"
                     >
                         {{ $cta_text }}

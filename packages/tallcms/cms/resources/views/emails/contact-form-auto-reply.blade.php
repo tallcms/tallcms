@@ -79,7 +79,7 @@
             <p>{{ __('tallcms::frontend.email_auto_reply_received') }}</p>
         </div>
 
-        <p>{{ __('tallcms::frontend.email_auto_reply_hello') }}{{ $submission->name ? ' ' . e($submission->name) : '' }},</p>
+        <p>{{ __('tallcms::frontend.email_auto_reply_hello') }}{{ $submission->name ? ' ' . $submission->name : '' }},</p>
 
         @if(!empty($customMessage))
             <p>{!! nl2br(e($customMessage)) !!}</p>
@@ -93,7 +93,7 @@
             @foreach($submission->form_data as $field)
                 <div class="field">
                     <span class="field-label">{{ $field['label'] }}</span>
-                    <span class="field-value">{{ e($field['value']) }}</span>
+                    <span class="field-value">{{ $field['value'] }}</span>
                 </div>
             @endforeach
         </div>
