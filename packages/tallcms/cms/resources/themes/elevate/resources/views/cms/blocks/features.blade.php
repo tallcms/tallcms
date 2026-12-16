@@ -85,7 +85,7 @@
                         :delay="$itemDelay"
                     >
                         @if($hasLink)
-                            <a href="{{ e($feature['link']) }}"
+                            <a href="{{ $feature['link'] }}"
                                class="{{ $elevateCardClass }} {{ $text_alignment ?? 'text-center' }} cursor-pointer {{ $isIconLeft ? 'card-side' : '' }} h-full">
                         @else
                             <div class="{{ $elevateCardClass }} {{ $text_alignment ?? 'text-center' }} {{ $isIconLeft ? 'card-side' : '' }} h-full">

@@ -180,7 +180,7 @@
                             {{-- Call to Action --}}
                             <div class="card-actions justify-center mt-auto">
                                 @if($buttonText)
-                                    <a href="{{ e($buttonUrl) }}" class="{{ $buttonClasses }}">
+                                    <a href="{{ $buttonUrl }}" class="{{ $buttonClasses }}">
                                         {{ $buttonText }}
                                     </a>
                                 @endif

@@ -112,7 +112,7 @@
                                 <div class="flex items-center gap-3 mt-4 {{ ($text_alignment ?? 'text-center') === 'text-center' ? 'justify-center' : '' }}">
                                     @foreach($member['social_links'] as $social)
                                         <a
-                                            href="{{ e($social['url']) }}"
+                                            href="{{ $social['url'] }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             class="text-base-content/50 hover:text-primary transition-colors"

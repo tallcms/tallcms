@@ -124,7 +124,7 @@
             @if(BlockLinkResolver::shouldRenderButton(get_defined_vars()))
                 <div class="flex flex-col sm:flex-row gap-4 {{ $buttonAlignClass }}">
                     <div class="flex flex-col items-center gap-2">
-                        <a href="{{ e($button_url) }}" class="{{ $button_classes }}">
+                        <a href="{{ $button_url }}" class="{{ $button_classes }}">
                             {{ $button_text }}
                         </a>
                         @if($button_microcopy ?? null)
@@ -134,7 +134,7 @@
                     {{-- Secondary button with microcopy --}}
                     @if(BlockLinkResolver::shouldRenderButton(get_defined_vars(), 'secondary_button'))
                         <div class="flex flex-col items-center gap-2">
-                            <a href="{{ e($secondary_button_url) }}" class="{{ $secondary_button_classes }}">
+                            <a href="{{ $secondary_button_url }}" class="{{ $secondary_button_classes }}">
                                 {{ $secondary_button_text }}
                             </a>
                             @if($secondary_button_microcopy ?? null)

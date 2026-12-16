@@ -43,7 +43,7 @@
             <div class="flex flex-wrap gap-6 {{ $buttonAlignClass }}">
                 @if($hasButton)
                     <div class="flex flex-col items-center gap-2">
-                        <a href="{{ e($button_url) }}" class="{{ $button_classes ?? 'btn btn-primary' }} gap-2">
+                        <a href="{{ $button_url }}" class="{{ $button_classes ?? 'btn btn-primary' }} gap-2">
                             {{ $button_text }}
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
@@ -56,7 +56,7 @@
                 @endif
                 @if($hasSecondaryButton)
                     <div class="flex flex-col items-center gap-2">
-                        <a href="{{ e($secondary_button_url) }}" class="{{ $secondary_button_classes ?? 'btn btn-ghost' }}">
+                        <a href="{{ $secondary_button_url }}" class="{{ $secondary_button_classes ?? 'btn btn-ghost' }}">
                             {{ $secondary_button_text }}
                         </a>
                         @if($secondary_button_microcopy ?? null)

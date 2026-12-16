@@ -79,7 +79,7 @@
             <p>We've received your message and will get back to you as soon as possible.</p>
         </div>
 
-        <p>Hello{{ $submission->name ? ' ' . e($submission->name) : '' }},</p>
+        <p>Hello{{ $submission->name ? ' ' . $submission->name : '' }},</p>
 
         @if(!empty($customMessage))
             <p>{!! nl2br(e($customMessage)) !!}</p>
@@ -93,7 +93,7 @@
             @foreach($submission->form_data as $field)
                 <div class="field">
                     <span class="field-label">{{ $field['label'] }}</span>
-                    <span class="field-value">{{ e($field['value']) }}</span>
+                    <span class="field-value">{{ $field['value'] }}</span>
                 </div>
             @endforeach
         </div>
