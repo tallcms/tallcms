@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace TallCms\Cms\Models\Concerns;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Spatie\Translatable\HasTranslations;
 use TallCms\Cms\Services\LocaleRegistry;
-
-use function Filament\Support\generate_search_column_expression;
-use function Filament\Support\generate_search_term_expression;
 
 /**
  * Trait for models with translatable content.
@@ -33,8 +32,8 @@ trait HasTranslatableContent
     /**
      * Scope to find by localized slug with fallback.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeWithLocalizedSlug($query, string $slug, ?string $locale = null)
     {
@@ -61,7 +60,7 @@ trait HasTranslatableContent
     /**
      * Database-agnostic JSON locale query.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
+     * @param  Builder  $query
      */
     protected function whereJsonLocale($query, string $column, string $locale, string $value): void
     {
@@ -87,29 +86,26 @@ trait HasTranslatableContent
     /**
      * Match a translatable JSON column against the current locale's text.
      *
-     * Uses Filament's search expressions so MySQL's utf8mb4_bin JSON text is
-     * compared case-insensitively, the same way the main resource tables search.
+     * Lowers both sides itself instead of using Filament's search expression
+     * helpers, whose signatures are internal and changed between 5.x releases.
+     * MySQL's JSON_UNQUOTE output is utf8mb4_bin, but LOWER() maps case by
+     * character set, not collation, so the comparison stays case-insensitive
+     * on every driver.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeWhereTranslatableContains($query, string $column, string $term, ?string $locale = null)
     {
         $locale = $locale ?? app()->getLocale();
-        $connection = $query->getConnection();
 
-        $jsonColumn = match ($connection->getDriverName()) {
+        $jsonColumn = match ($query->getConnection()->getDriverName()) {
             'pgsql' => "{$column}->>'{$locale}'",
-            default => "json_extract({$column}, '$.\"{$locale}\"')",
+            'sqlite' => "json_extract({$column}, '$.\"{$locale}\"')",
+            default => "json_unquote(json_extract({$column}, '$.\"{$locale}\"'))",
         };
 
-        $search = generate_search_term_expression($term, true, $connection);
-
-        return $query->where(
-            generate_search_column_expression($jsonColumn, true, $connection),
-            'like',
-            '%'.$search.'%',
-        );
+        return $query->whereRaw("lower({$jsonColumn}) like ?", ['%'.mb_strtolower($term).'%']);
     }
 
     /**
@@ -133,7 +129,7 @@ trait HasTranslatableContent
     public function generateUniqueSlug(string $title, ?string $locale = null): string
     {
         $locale = $locale ?? app()->getLocale();
-        $baseSlug = \Illuminate\Support\Str::slug($title);
+        $baseSlug = Str::slug($title);
         $slug = $baseSlug;
         $counter = 1;
 

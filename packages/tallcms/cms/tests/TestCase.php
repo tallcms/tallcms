@@ -27,6 +27,11 @@ abstract class TestCase extends Orchestra
 
     protected function defineDatabaseMigrations(): void
     {
+        // Runs before every test. SQLite :memory: starts empty each time, but
+        // the PostgreSQL CI database persists across tests, so drop first.
+        Schema::dropIfExists('personal_access_tokens');
+        Schema::dropIfExists('users');
+
         // Create users table before package migrations run (required for foreign keys)
         Schema::create('users', function (Blueprint $table) {
             $table->id();
