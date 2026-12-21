@@ -99,17 +99,7 @@ class EditSite extends Page implements HasForms
 
         // Load all 20 settings from SiteSettingsService
         foreach ($this->settingKeys as $key => $type) {
-            $default = match ($key) {
-                'show_powered_by',
-                'show_theme_switcher',
-                'show_search',
-                'show_language_dropdown' => true,
-                'site_type' => 'multi-page',
-                'maintenance_message' => "We're currently performing scheduled maintenance. Please check back soon!",
-                default => null,
-            };
-
-            $formData[$key] = $service->getForSite($siteId, $key, $default);
+            $formData[$key] = $service->getForSite($siteId, $key, static::settingDefault($key));
 
             if ($key === 'redirect_root_to_locale') {
                 $formData[$key] = SiteForm::normalizeRedirectRootToLocaleFormValue($formData[$key]);
@@ -133,11 +123,32 @@ class EditSite extends Page implements HasForms
             'locale' => $data['locale'] ?? $site->locale,
         ]);
 
-        // Save settings overrides via explicit service.
-        // - No override + matches global → skip (preserve inheritance)
-        // - No override + differs from global → create override
-        // - Has override + matches global → delete override (restore inheritance)
-        // - Has override + differs from global → update override
+        $this->persistSettingOverrides($service, $site, $data);
+
+        if (! SiteForm::isRedirectRootToLocaleApplicable()
+            && $service->hasOverride($site->id, 'redirect_root_to_locale')) {
+            $service->resetForSite($site->id, 'redirect_root_to_locale');
+        }
+
+        // Clear caches
+        SiteSetting::clearCache();
+
+        Notification::make()
+            ->title(__('tallcms::ui.t_site_settings_saved'))
+            ->body(__('tallcms::ui.n_settings_saved_for_site', ['name' => $site->name]))
+            ->success()
+            ->send();
+    }
+
+    /**
+     * Save settings overrides via explicit service.
+     * - No override + matches global → skip (preserve inheritance)
+     * - No override + differs from global → create override
+     * - Has override + matches global → delete override (restore inheritance)
+     * - Has override + differs from global → update override
+     */
+    protected function persistSettingOverrides(SiteSettingsService $service, Site $site, array $data): void
+    {
         foreach ($this->settingKeys as $key => $type) {
             if (! array_key_exists($key, $data)) {
                 continue;
@@ -157,7 +168,12 @@ class EditSite extends Page implements HasForms
                 $value = '';
             }
 
-            $globalValue = $service->getGlobal($key);
+            // Compare against the effective global: the form (mount) and the
+            // frontend both fall back to settingDefault() when no global row
+            // exists, so the save comparison must too. Comparing against a
+            // bare null made an unchecked true-default toggle look identical
+            // to "no global" and the override was never written.
+            $globalValue = $service->getGlobal($key, static::settingDefault($key));
             $matchesGlobal = static::valuesMatch($value, $globalValue, $type);
             $hasOverride = $service->hasOverride($site->id, $key);
 
@@ -173,20 +189,24 @@ class EditSite extends Page implements HasForms
             // Value differs from global — create or update override
             $service->setForSite($site->id, $key, $value, $type);
         }
+    }
 
-        if (! SiteForm::isRedirectRootToLocaleApplicable()
-            && $service->hasOverride($site->id, 'redirect_root_to_locale')) {
-            $service->resetForSite($site->id, 'redirect_root_to_locale');
-        }
-
-        // Clear caches
-        SiteSetting::clearCache();
-
-        Notification::make()
-            ->title(__('tallcms::ui.t_site_settings_saved'))
-            ->body(__('tallcms::ui.n_settings_saved_for_site', ['name' => $site->name]))
-            ->success()
-            ->send();
+    /**
+     * The effective default for a setting when neither a global row nor a
+     * site override exists. Must stay in sync with the frontend fallbacks
+     * (e.g. powered-by.blade.php reads show_powered_by with default true).
+     */
+    protected static function settingDefault(string $key): mixed
+    {
+        return match ($key) {
+            'show_powered_by',
+            'show_theme_switcher',
+            'show_search',
+            'show_language_dropdown' => true,
+            'site_type' => 'multi-page',
+            'maintenance_message' => "We're currently performing scheduled maintenance. Please check back soon!",
+            default => null,
+        };
     }
 
     /**
