@@ -53,39 +53,207 @@ var require_module_cjs = __commonJS({
       "node_modules/@vue/shared/dist/shared.cjs.js"(exports2) {
         "use strict";
         Object.defineProperty(exports2, "__esModule", { value: true });
-        function makeMap(str, expectsLowerCase) {
+        function makeMap(str) {
           const map = /* @__PURE__ */ Object.create(null);
-          const list = str.split(",");
-          for (let i = 0; i < list.length; i++) {
-            map[list[i]] = true;
-          }
-          return expectsLowerCase ? (val) => !!map[val.toLowerCase()] : (val) => !!map[val];
+          for (const key of str.split(","))
+            map[key] = 1;
+          return (val) => val in map;
         }
+        var EMPTY_OBJ = Object.freeze({});
+        var EMPTY_ARR = Object.freeze([]);
+        var NOOP = () => {
+        };
+        var NO = () => false;
+        var isOn = (key) => key.charCodeAt(0) === 111 && key.charCodeAt(1) === 110 && (key.charCodeAt(2) > 122 || key.charCodeAt(2) < 97);
+        var isModelListener = (key) => key.startsWith("onUpdate:");
+        var extend = Object.assign;
+        var remove = (arr, el) => {
+          const i = arr.indexOf(el);
+          if (i > -1) {
+            arr.splice(i, 1);
+          }
+        };
+        var hasOwnProperty = Object.prototype.hasOwnProperty;
+        var hasOwn = (val, key) => hasOwnProperty.call(val, key);
+        var isArray2 = Array.isArray;
+        var isMap = (val) => toTypeString(val) === "[object Map]";
+        var isSet = (val) => toTypeString(val) === "[object Set]";
+        var isDate = (val) => toTypeString(val) === "[object Date]";
+        var isRegExp = (val) => toTypeString(val) === "[object RegExp]";
+        var isFunction2 = (val) => typeof val === "function";
+        var isString = (val) => typeof val === "string";
+        var isSymbol = (val) => typeof val === "symbol";
+        var isObject22 = (val) => val !== null && typeof val === "object";
+        var isPromise = (val) => {
+          return (isObject22(val) || isFunction2(val)) && isFunction2(val.then) && isFunction2(val.catch);
+        };
+        var objectToString = Object.prototype.toString;
+        var toTypeString = (value) => objectToString.call(value);
+        var toRawType = (value) => {
+          return toTypeString(value).slice(8, -1);
+        };
+        var isPlainObject = (val) => toTypeString(val) === "[object Object]";
+        var isIntegerKey = (key) => isString(key) && key !== "NaN" && key[0] !== "-" && "" + parseInt(key, 10) === key;
+        var isReservedProp = /* @__PURE__ */ makeMap(
+          ",key,ref,ref_for,ref_key,onVnodeBeforeMount,onVnodeMounted,onVnodeBeforeUpdate,onVnodeUpdated,onVnodeBeforeUnmount,onVnodeUnmounted"
+        );
+        var isBuiltInDirective = /* @__PURE__ */ makeMap(
+          "bind,cloak,else-if,else,for,html,if,model,on,once,pre,show,slot,text,memo"
+        );
+        var cacheStringFunction = (fn) => {
+          const cache = /* @__PURE__ */ Object.create(null);
+          return (str) => {
+            const hit = cache[str];
+            return hit || (cache[str] = fn(str));
+          };
+        };
+        var camelizeRE = /-\w/g;
+        var camelize = cacheStringFunction(
+          (str) => {
+            return str.replace(camelizeRE, (c) => c.slice(1).toUpperCase());
+          }
+        );
+        var hyphenateRE = /\B([A-Z])/g;
+        var hyphenate = cacheStringFunction(
+          (str) => str.replace(hyphenateRE, "-$1").toLowerCase()
+        );
+        var capitalize = cacheStringFunction((str) => {
+          return str.charAt(0).toUpperCase() + str.slice(1);
+        });
+        var toHandlerKey = cacheStringFunction(
+          (str) => {
+            const s = str ? `on${capitalize(str)}` : ``;
+            return s;
+          }
+        );
+        var hasChanged = (value, oldValue) => !Object.is(value, oldValue);
+        var invokeArrayFns = (fns, ...arg) => {
+          for (let i = 0; i < fns.length; i++) {
+            fns[i](...arg);
+          }
+        };
+        var def = (obj, key, value, writable = false) => {
+          Object.defineProperty(obj, key, {
+            configurable: true,
+            enumerable: false,
+            writable,
+            value
+          });
+        };
+        var looseToNumber = (val) => {
+          const n = parseFloat(val);
+          return isNaN(n) ? val : n;
+        };
+        var toNumber = (val) => {
+          const n = isString(val) ? Number(val) : NaN;
+          return isNaN(n) ? val : n;
+        };
+        var _globalThis;
+        var getGlobalThis = () => {
+          return _globalThis || (_globalThis = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+        };
+        var identRE = /^[_$a-zA-Z\xA0-\uFFFF][_$a-zA-Z0-9\xA0-\uFFFF]*$/;
+        function genPropsAccessExp(name) {
+          return identRE.test(name) ? `__props.${name}` : `__props[${JSON.stringify(name)}]`;
+        }
+        function genCacheKey(source, options) {
+          return source + JSON.stringify(
+            options,
+            (_, val) => typeof val === "function" ? val.toString() : val
+          );
+        }
+        var PatchFlags = {
+          "TEXT": 1,
+          "1": "TEXT",
+          "CLASS": 2,
+          "2": "CLASS",
+          "STYLE": 4,
+          "4": "STYLE",
+          "PROPS": 8,
+          "8": "PROPS",
+          "FULL_PROPS": 16,
+          "16": "FULL_PROPS",
+          "NEED_HYDRATION": 32,
+          "32": "NEED_HYDRATION",
+          "STABLE_FRAGMENT": 64,
+          "64": "STABLE_FRAGMENT",
+          "KEYED_FRAGMENT": 128,
+          "128": "KEYED_FRAGMENT",
+          "UNKEYED_FRAGMENT": 256,
+          "256": "UNKEYED_FRAGMENT",
+          "NEED_PATCH": 512,
+          "512": "NEED_PATCH",
+          "DYNAMIC_SLOTS": 1024,
+          "1024": "DYNAMIC_SLOTS",
+          "DEV_ROOT_FRAGMENT": 2048,
+          "2048": "DEV_ROOT_FRAGMENT",
+          "CACHED": -1,
+          "-1": "CACHED",
+          "BAIL": -2,
+          "-2": "BAIL"
+        };
         var PatchFlagNames = {
           [1]: `TEXT`,
           [2]: `CLASS`,
           [4]: `STYLE`,
           [8]: `PROPS`,
           [16]: `FULL_PROPS`,
-          [32]: `HYDRATE_EVENTS`,
+          [32]: `NEED_HYDRATION`,
           [64]: `STABLE_FRAGMENT`,
           [128]: `KEYED_FRAGMENT`,
           [256]: `UNKEYED_FRAGMENT`,
           [512]: `NEED_PATCH`,
           [1024]: `DYNAMIC_SLOTS`,
           [2048]: `DEV_ROOT_FRAGMENT`,
-          [-1]: `HOISTED`,
+          [-1]: `CACHED`,
           [-2]: `BAIL`
+        };
+        var ShapeFlags = {
+          "ELEMENT": 1,
+          "1": "ELEMENT",
+          "FUNCTIONAL_COMPONENT": 2,
+          "2": "FUNCTIONAL_COMPONENT",
+          "STATEFUL_COMPONENT": 4,
+          "4": "STATEFUL_COMPONENT",
+          "TEXT_CHILDREN": 8,
+          "8": "TEXT_CHILDREN",
+          "ARRAY_CHILDREN": 16,
+          "16": "ARRAY_CHILDREN",
+          "SLOTS_CHILDREN": 32,
+          "32": "SLOTS_CHILDREN",
+          "TELEPORT": 64,
+          "64": "TELEPORT",
+          "SUSPENSE": 128,
+          "128": "SUSPENSE",
+          "COMPONENT_SHOULD_KEEP_ALIVE": 256,
+          "256": "COMPONENT_SHOULD_KEEP_ALIVE",
+          "COMPONENT_KEPT_ALIVE": 512,
+          "512": "COMPONENT_KEPT_ALIVE",
+          "COMPONENT": 6,
+          "6": "COMPONENT"
+        };
+        var SlotFlags = {
+          "STABLE": 1,
+          "1": "STABLE",
+          "DYNAMIC": 2,
+          "2": "DYNAMIC",
+          "FORWARDED": 3,
+          "3": "FORWARDED"
         };
         var slotFlagsText = {
           [1]: "STABLE",
           [2]: "DYNAMIC",
           [3]: "FORWARDED"
         };
-        var GLOBALS_WHITE_LISTED = "Infinity,undefined,NaN,isFinite,isNaN,parseFloat,parseInt,decodeURI,decodeURIComponent,encodeURI,encodeURIComponent,Math,Number,Date,Array,Object,Boolean,String,RegExp,Map,Set,JSON,Intl,BigInt";
-        var isGloballyWhitelisted = /* @__PURE__ */ makeMap(GLOBALS_WHITE_LISTED);
+        var GLOBALS_ALLOWED = "Infinity,undefined,NaN,isFinite,isNaN,parseFloat,parseInt,decodeURI,decodeURIComponent,encodeURI,encodeURIComponent,Math,Number,Date,Array,Object,Boolean,String,RegExp,Map,Set,JSON,Intl,BigInt,console,Error,Symbol";
+        var isGloballyAllowed = /* @__PURE__ */ makeMap(GLOBALS_ALLOWED);
+        var isGloballyWhitelisted = isGloballyAllowed;
         var range = 2;
         function generateCodeFrame(source, start22 = 0, end = source.length) {
+          start22 = Math.max(0, Math.min(start22, source.length));
+          end = Math.max(0, Math.min(end, source.length));
+          if (start22 > end)
+            return "";
           let lines = source.split(/(\r?\n)/);
           const newlineSequences = lines.filter((_, idx) => idx % 2 === 1);
           lines = lines.filter((_, idx) => idx % 2 === 0);
@@ -98,12 +266,17 @@ var require_module_cjs = __commonJS({
                 if (j < 0 || j >= lines.length)
                   continue;
                 const line = j + 1;
-                res.push(`${line}${" ".repeat(Math.max(3 - String(line).length, 0))}|  ${lines[j]}`);
+                res.push(
+                  `${line}${" ".repeat(Math.max(3 - String(line).length, 0))}|  ${lines[j]}`
+                );
                 const lineLength = lines[j].length;
                 const newLineSeqLength = newlineSequences[j] && newlineSequences[j].length || 0;
                 if (j === i) {
                   const pad = start22 - (count - (lineLength + newLineSeqLength));
-                  const length = Math.max(1, end > count ? lineLength - pad : end - start22);
+                  const length = Math.max(
+                    1,
+                    end > count ? lineLength - pad : end - start22
+                  );
                   res.push(`   |  ` + " ".repeat(pad) + "^".repeat(length));
                 } else if (j > i) {
                   if (end > count) {
@@ -118,9 +291,99 @@ var require_module_cjs = __commonJS({
           }
           return res.join("\n");
         }
+        function normalizeStyle(value) {
+          if (isArray2(value)) {
+            const res = {};
+            for (let i = 0; i < value.length; i++) {
+              const item = value[i];
+              const normalized = isString(item) ? parseStringStyle(item) : normalizeStyle(item);
+              if (normalized) {
+                for (const key in normalized) {
+                  res[key] = normalized[key];
+                }
+              }
+            }
+            return res;
+          } else if (isString(value) || isObject22(value)) {
+            return value;
+          }
+        }
+        var listDelimiterRE = /;(?![^(]*\))/g;
+        var propertyDelimiterRE = /:([^]+)/;
+        var styleCommentRE = /\/\*[^]*?\*\//g;
+        function parseStringStyle(cssText) {
+          const ret = {};
+          cssText.replace(styleCommentRE, "").split(listDelimiterRE).forEach((item) => {
+            if (item) {
+              const tmp = item.split(propertyDelimiterRE);
+              tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim());
+            }
+          });
+          return ret;
+        }
+        function stringifyStyle(styles) {
+          if (!styles)
+            return "";
+          if (isString(styles))
+            return styles;
+          let ret = "";
+          for (const key in styles) {
+            const value = styles[key];
+            if (isString(value) || typeof value === "number") {
+              const normalizedKey = key.startsWith(`--`) ? key : hyphenate(key);
+              ret += `${normalizedKey}:${value};`;
+            }
+          }
+          return ret;
+        }
+        function normalizeClass(value) {
+          let res = "";
+          if (isString(value)) {
+            res = value;
+          } else if (isArray2(value)) {
+            for (let i = 0; i < value.length; i++) {
+              const normalized = normalizeClass(value[i]);
+              if (normalized) {
+                res += normalized + " ";
+              }
+            }
+          } else if (isObject22(value)) {
+            for (const name in value) {
+              if (value[name]) {
+                res += name + " ";
+              }
+            }
+          }
+          return res.trim();
+        }
+        function normalizeProps(props) {
+          if (!props)
+            return null;
+          let { class: klass, style } = props;
+          if (klass && !isString(klass)) {
+            props.class = normalizeClass(klass);
+          }
+          if (style) {
+            props.style = normalizeStyle(style);
+          }
+          return props;
+        }
+        var HTML_TAGS = "html,body,base,head,link,meta,style,title,address,article,aside,footer,header,hgroup,h1,h2,h3,h4,h5,h6,nav,section,div,dd,dl,dt,figcaption,figure,picture,hr,img,li,main,ol,p,pre,ul,a,b,abbr,bdi,bdo,br,cite,code,data,dfn,em,i,kbd,mark,q,rp,rt,ruby,s,samp,small,span,strong,sub,sup,time,u,var,wbr,area,audio,map,track,video,embed,object,param,source,canvas,script,noscript,del,ins,caption,col,colgroup,table,thead,tbody,td,th,tr,button,datalist,fieldset,form,input,label,legend,meter,optgroup,option,output,progress,select,textarea,details,dialog,menu,summary,template,blockquote,iframe,tfoot";
+        var SVG_TAGS = "svg,animate,animateMotion,animateTransform,circle,clipPath,color-profile,defs,desc,discard,ellipse,feBlend,feColorMatrix,feComponentTransfer,feComposite,feConvolveMatrix,feDiffuseLighting,feDisplacementMap,feDistantLight,feDropShadow,feFlood,feFuncA,feFuncB,feFuncG,feFuncR,feGaussianBlur,feImage,feMerge,feMergeNode,feMorphology,feOffset,fePointLight,feSpecularLighting,feSpotLight,feTile,feTurbulence,filter,foreignObject,g,hatch,hatchpath,image,line,linearGradient,marker,mask,mesh,meshgradient,meshpatch,meshrow,metadata,mpath,path,pattern,polygon,polyline,radialGradient,rect,set,solidcolor,stop,switch,symbol,text,textPath,title,tspan,unknown,use,view";
+        var MATH_TAGS = "annotation,annotation-xml,maction,maligngroup,malignmark,math,menclose,merror,mfenced,mfrac,mfraction,mglyph,mi,mlabeledtr,mlongdiv,mmultiscripts,mn,mo,mover,mpadded,mphantom,mprescripts,mroot,mrow,ms,mscarries,mscarry,msgroup,msline,mspace,msqrt,msrow,mstack,mstyle,msub,msubsup,msup,mtable,mtd,mtext,mtr,munder,munderover,none,semantics";
+        var VOID_TAGS = "area,base,br,col,embed,hr,img,input,link,meta,param,source,track,wbr";
+        var isHTMLTag = /* @__PURE__ */ makeMap(HTML_TAGS);
+        var isSVGTag = /* @__PURE__ */ makeMap(SVG_TAGS);
+        var isMathMLTag = /* @__PURE__ */ makeMap(MATH_TAGS);
+        var isVoidTag = /* @__PURE__ */ makeMap(VOID_TAGS);
         var specialBooleanAttrs = `itemscope,allowfullscreen,formnovalidate,ismap,nomodule,novalidate,readonly`;
         var isSpecialBooleanAttr = /* @__PURE__ */ makeMap(specialBooleanAttrs);
-        var isBooleanAttr2 = /* @__PURE__ */ makeMap(specialBooleanAttrs + `,async,autofocus,autoplay,controls,default,defer,disabled,hidden,loop,open,required,reversed,scoped,seamless,checked,muted,multiple,selected`);
+        var isBooleanAttr2 = /* @__PURE__ */ makeMap(
+          specialBooleanAttrs + `,async,autofocus,autoplay,controls,default,defer,disabled,inert,loop,open,required,reversed,scoped,seamless,checked,muted,multiple,selected`
+        );
+        function includeBooleanAttr(value) {
+          return !!value || value === "";
+        }
         var unsafeAttrCharRE = /[>/="'\u0009\u000a\u000c\u0020]/;
         var attrValidationCache = {};
         function isSSRSafeAttrName(name) {
@@ -139,77 +402,22 @@ var require_module_cjs = __commonJS({
           htmlFor: "for",
           httpEquiv: "http-equiv"
         };
-        var isNoUnitNumericStyleProp = /* @__PURE__ */ makeMap(`animation-iteration-count,border-image-outset,border-image-slice,border-image-width,box-flex,box-flex-group,box-ordinal-group,column-count,columns,flex,flex-grow,flex-positive,flex-shrink,flex-negative,flex-order,grid-row,grid-row-end,grid-row-span,grid-row-start,grid-column,grid-column-end,grid-column-span,grid-column-start,font-weight,line-clamp,line-height,opacity,order,orphans,tab-size,widows,z-index,zoom,fill-opacity,flood-opacity,stop-opacity,stroke-dasharray,stroke-dashoffset,stroke-miterlimit,stroke-opacity,stroke-width`);
-        var isKnownAttr = /* @__PURE__ */ makeMap(`accept,accept-charset,accesskey,action,align,allow,alt,async,autocapitalize,autocomplete,autofocus,autoplay,background,bgcolor,border,buffered,capture,challenge,charset,checked,cite,class,code,codebase,color,cols,colspan,content,contenteditable,contextmenu,controls,coords,crossorigin,csp,data,datetime,decoding,default,defer,dir,dirname,disabled,download,draggable,dropzone,enctype,enterkeyhint,for,form,formaction,formenctype,formmethod,formnovalidate,formtarget,headers,height,hidden,high,href,hreflang,http-equiv,icon,id,importance,integrity,ismap,itemprop,keytype,kind,label,lang,language,loading,list,loop,low,manifest,max,maxlength,minlength,media,min,multiple,muted,name,novalidate,open,optimum,pattern,ping,placeholder,poster,preload,radiogroup,readonly,referrerpolicy,rel,required,reversed,rows,rowspan,sandbox,scope,scoped,selected,shape,size,sizes,slot,span,spellcheck,src,srcdoc,srclang,srcset,start,step,style,summary,tabindex,target,title,translate,type,usemap,value,width,wrap`);
-        function normalizeStyle(value) {
-          if (isArray2(value)) {
-            const res = {};
-            for (let i = 0; i < value.length; i++) {
-              const item = value[i];
-              const normalized = normalizeStyle(isString(item) ? parseStringStyle(item) : item);
-              if (normalized) {
-                for (const key in normalized) {
-                  res[key] = normalized[key];
-                }
-              }
-            }
-            return res;
-          } else if (isObject2(value)) {
-            return value;
+        var isKnownHtmlAttr = /* @__PURE__ */ makeMap(
+          `accept,accept-charset,accesskey,action,align,allow,alt,async,autocapitalize,autocomplete,autofocus,autoplay,background,bgcolor,border,buffered,capture,challenge,charset,checked,cite,class,code,codebase,color,cols,colspan,content,contenteditable,contextmenu,controls,coords,crossorigin,csp,data,datetime,decoding,default,defer,dir,dirname,disabled,download,draggable,dropzone,enctype,enterkeyhint,for,form,formaction,formenctype,formmethod,formnovalidate,formtarget,headers,height,hidden,high,href,hreflang,http-equiv,icon,id,importance,inert,integrity,ismap,itemprop,keytype,kind,label,lang,language,loading,list,loop,low,manifest,max,maxlength,minlength,media,min,multiple,muted,name,novalidate,open,optimum,pattern,ping,placeholder,poster,preload,radiogroup,readonly,referrerpolicy,rel,required,reversed,rows,rowspan,sandbox,scope,scoped,selected,shape,size,sizes,slot,span,spellcheck,src,srcdoc,srclang,srcset,start,step,style,summary,tabindex,target,title,translate,type,usemap,value,width,wrap`
+        );
+        var isKnownSvgAttr = /* @__PURE__ */ makeMap(
+          `xmlns,accent-height,accumulate,additive,alignment-baseline,alphabetic,amplitude,arabic-form,ascent,attributeName,attributeType,azimuth,baseFrequency,baseline-shift,baseProfile,bbox,begin,bias,by,calcMode,cap-height,class,clip,clipPathUnits,clip-path,clip-rule,color,color-interpolation,color-interpolation-filters,color-profile,color-rendering,contentScriptType,contentStyleType,crossorigin,cursor,cx,cy,d,decelerate,descent,diffuseConstant,direction,display,divisor,dominant-baseline,dur,dx,dy,edgeMode,elevation,enable-background,end,exponent,fill,fill-opacity,fill-rule,filter,filterRes,filterUnits,flood-color,flood-opacity,font-family,font-size,font-size-adjust,font-stretch,font-style,font-variant,font-weight,format,from,fr,fx,fy,g1,g2,glyph-name,glyph-orientation-horizontal,glyph-orientation-vertical,glyphRef,gradientTransform,gradientUnits,hanging,height,href,hreflang,horiz-adv-x,horiz-origin-x,id,ideographic,image-rendering,in,in2,intercept,k,k1,k2,k3,k4,kernelMatrix,kernelUnitLength,kerning,keyPoints,keySplines,keyTimes,lang,lengthAdjust,letter-spacing,lighting-color,limitingConeAngle,local,marker-end,marker-mid,marker-start,markerHeight,markerUnits,markerWidth,mask,maskContentUnits,maskUnits,mathematical,max,media,method,min,mode,name,numOctaves,offset,opacity,operator,order,orient,orientation,origin,overflow,overline-position,overline-thickness,panose-1,paint-order,path,pathLength,patternContentUnits,patternTransform,patternUnits,ping,pointer-events,points,pointsAtX,pointsAtY,pointsAtZ,preserveAlpha,preserveAspectRatio,primitiveUnits,r,radius,referrerPolicy,refX,refY,rel,rendering-intent,repeatCount,repeatDur,requiredExtensions,requiredFeatures,restart,result,rotate,rx,ry,scale,seed,shape-rendering,slope,spacing,specularConstant,specularExponent,speed,spreadMethod,startOffset,stdDeviation,stemh,stemv,stitchTiles,stop-color,stop-opacity,strikethrough-position,strikethrough-thickness,string,stroke,stroke-dasharray,stroke-dashoffset,stroke-linecap,stroke-linejoin,stroke-miterlimit,stroke-opacity,stroke-width,style,surfaceScale,systemLanguage,tabindex,tableValues,target,targetX,targetY,text-anchor,text-decoration,text-rendering,textLength,to,transform,transform-origin,type,u1,u2,underline-position,underline-thickness,unicode,unicode-bidi,unicode-range,units-per-em,v-alphabetic,v-hanging,v-ideographic,v-mathematical,values,vector-effect,version,vert-adv-y,vert-origin-x,vert-origin-y,viewBox,viewTarget,visibility,width,widths,word-spacing,writing-mode,x,x-height,x1,x2,xChannelSelector,xlink:actuate,xlink:arcrole,xlink:href,xlink:role,xlink:show,xlink:title,xlink:type,xmlns:xlink,xml:base,xml:lang,xml:space,y,y1,y2,yChannelSelector,z,zoomAndPan`
+        );
+        var isKnownMathMLAttr = /* @__PURE__ */ makeMap(
+          `accent,accentunder,actiontype,align,alignmentscope,altimg,altimg-height,altimg-valign,altimg-width,alttext,bevelled,close,columnsalign,columnlines,columnspan,denomalign,depth,dir,display,displaystyle,encoding,equalcolumns,equalrows,fence,fontstyle,fontweight,form,frame,framespacing,groupalign,height,href,id,indentalign,indentalignfirst,indentalignlast,indentshift,indentshiftfirst,indentshiftlast,indextype,justify,largetop,largeop,lquote,lspace,mathbackground,mathcolor,mathsize,mathvariant,maxsize,minlabelspacing,mode,other,overflow,position,rowalign,rowlines,rowspan,rquote,rspace,scriptlevel,scriptminsize,scriptsizemultiplier,selection,separator,separators,shift,side,src,stackalign,stretchy,subscriptshift,superscriptshift,symmetric,voffset,width,widths,xlink:href,xlink:show,xlink:type,xmlns`
+        );
+        function isRenderableAttrValue(value) {
+          if (value == null) {
+            return false;
           }
+          const type2 = typeof value;
+          return type2 === "string" || type2 === "number" || type2 === "boolean";
         }
-        var listDelimiterRE = /;(?![^(]*\))/g;
-        var propertyDelimiterRE = /:(.+)/;
-        function parseStringStyle(cssText) {
-          const ret = {};
-          cssText.split(listDelimiterRE).forEach((item) => {
-            if (item) {
-              const tmp = item.split(propertyDelimiterRE);
-              tmp.length > 1 && (ret[tmp[0].trim()] = tmp[1].trim());
-            }
-          });
-          return ret;
-        }
-        function stringifyStyle(styles) {
-          let ret = "";
-          if (!styles) {
-            return ret;
-          }
-          for (const key in styles) {
-            const value = styles[key];
-            const normalizedKey = key.startsWith(`--`) ? key : hyphenate(key);
-            if (isString(value) || typeof value === "number" && isNoUnitNumericStyleProp(normalizedKey)) {
-              ret += `${normalizedKey}:${value};`;
-            }
-          }
-          return ret;
-        }
-        function normalizeClass(value) {
-          let res = "";
-          if (isString(value)) {
-            res = value;
-          } else if (isArray2(value)) {
-            for (let i = 0; i < value.length; i++) {
-              const normalized = normalizeClass(value[i]);
-              if (normalized) {
-                res += normalized + " ";
-              }
-            }
-          } else if (isObject2(value)) {
-            for (const name in value) {
-              if (value[name]) {
-                res += name + " ";
-              }
-            }
-          }
-          return res.trim();
-        }
-        var HTML_TAGS = "html,body,base,head,link,meta,style,title,address,article,aside,footer,header,h1,h2,h3,h4,h5,h6,hgroup,nav,section,div,dd,dl,dt,figcaption,figure,picture,hr,img,li,main,ol,p,pre,ul,a,b,abbr,bdi,bdo,br,cite,code,data,dfn,em,i,kbd,mark,q,rp,rt,rtc,ruby,s,samp,small,span,strong,sub,sup,time,u,var,wbr,area,audio,map,track,video,embed,object,param,source,canvas,script,noscript,del,ins,caption,col,colgroup,table,thead,tbody,td,th,tr,button,datalist,fieldset,form,input,label,legend,meter,optgroup,option,output,progress,select,textarea,details,dialog,menu,summary,template,blockquote,iframe,tfoot";
-        var SVG_TAGS = "svg,animate,animateMotion,animateTransform,circle,clipPath,color-profile,defs,desc,discard,ellipse,feBlend,feColorMatrix,feComponentTransfer,feComposite,feConvolveMatrix,feDiffuseLighting,feDisplacementMap,feDistanceLight,feDropShadow,feFlood,feFuncA,feFuncB,feFuncG,feFuncR,feGaussianBlur,feImage,feMerge,feMergeNode,feMorphology,feOffset,fePointLight,feSpecularLighting,feSpotLight,feTile,feTurbulence,filter,foreignObject,g,hatch,hatchpath,image,line,linearGradient,marker,mask,mesh,meshgradient,meshpatch,meshrow,metadata,mpath,path,pattern,polygon,polyline,radialGradient,rect,set,solidcolor,stop,switch,symbol,text,textPath,title,tspan,unknown,use,view";
-        var VOID_TAGS = "area,base,br,col,embed,hr,img,input,link,meta,param,source,track,wbr";
-        var isHTMLTag = /* @__PURE__ */ makeMap(HTML_TAGS);
-        var isSVGTag = /* @__PURE__ */ makeMap(SVG_TAGS);
-        var isVoidTag = /* @__PURE__ */ makeMap(VOID_TAGS);
         var escapeRE = /["'&<>]/;
         function escapeHtml(string) {
           const str = "" + string;
@@ -242,16 +450,28 @@ var require_module_cjs = __commonJS({
                 continue;
             }
             if (lastIndex !== index) {
-              html += str.substring(lastIndex, index);
+              html += str.slice(lastIndex, index);
             }
             lastIndex = index + 1;
             html += escaped;
           }
-          return lastIndex !== index ? html + str.substring(lastIndex, index) : html;
+          return lastIndex !== index ? html + str.slice(lastIndex, index) : html;
         }
-        var commentStripRE = /^-?>|<!--|-->|--!>|<!-$/g;
+        var commentStripRE = /^(?:-?>)+|<!--|-->|--!>|<!-$/g;
         function escapeHtmlComment(src) {
-          return src.replace(commentStripRE, "");
+          let prev;
+          do {
+            prev = src;
+            src = src.replace(commentStripRE, "");
+          } while (src !== prev);
+          return src;
+        }
+        var cssVarNameEscapeSymbolsRE = /[ !"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g;
+        function getEscapedCssVarName(key, doubleEscape) {
+          return key.replace(
+            cssVarNameEscapeSymbolsRE,
+            (s) => doubleEscape ? s === '"' ? '\\\\\\"' : `\\\\${s}` : `\\${s}`
+          );
         }
         function looseCompareArrays(a, b) {
           if (a.length !== b.length)
@@ -270,13 +490,18 @@ var require_module_cjs = __commonJS({
           if (aValidType || bValidType) {
             return aValidType && bValidType ? a.getTime() === b.getTime() : false;
           }
+          aValidType = isSymbol(a);
+          bValidType = isSymbol(b);
+          if (aValidType || bValidType) {
+            return a === b;
+          }
           aValidType = isArray2(a);
           bValidType = isArray2(b);
           if (aValidType || bValidType) {
             return aValidType && bValidType ? looseCompareArrays(a, b) : false;
           }
-          aValidType = isObject2(a);
-          bValidType = isObject2(b);
+          aValidType = isObject22(a);
+          bValidType = isObject22(b);
           if (aValidType || bValidType) {
             if (!aValidType || !bValidType) {
               return false;
@@ -299,138 +524,103 @@ var require_module_cjs = __commonJS({
         function looseIndexOf(arr, val) {
           return arr.findIndex((item) => looseEqual(item, val));
         }
+        var isRef = (val) => {
+          return !!(val && val["__v_isRef"] === true);
+        };
         var toDisplayString = (val) => {
-          return val == null ? "" : isObject2(val) ? JSON.stringify(val, replacer, 2) : String(val);
+          return isString(val) ? val : val == null ? "" : isArray2(val) || isObject22(val) && (val.toString === objectToString || !isFunction2(val.toString)) ? isRef(val) ? toDisplayString(val.value) : JSON.stringify(val, replacer, 2) : String(val);
         };
         var replacer = (_key, val) => {
-          if (isMap(val)) {
+          if (isRef(val)) {
+            return replacer(_key, val.value);
+          } else if (isMap(val)) {
             return {
-              [`Map(${val.size})`]: [...val.entries()].reduce((entries, [key, val2]) => {
-                entries[`${key} =>`] = val2;
-                return entries;
-              }, {})
+              [`Map(${val.size})`]: [...val.entries()].reduce(
+                (entries, [key, val2], i) => {
+                  entries[stringifySymbol(key, i) + " =>"] = val2;
+                  return entries;
+                },
+                {}
+              )
             };
           } else if (isSet(val)) {
             return {
-              [`Set(${val.size})`]: [...val.values()]
+              [`Set(${val.size})`]: [...val.values()].map((v) => stringifySymbol(v))
             };
-          } else if (isObject2(val) && !isArray2(val) && !isPlainObject(val)) {
+          } else if (isSymbol(val)) {
+            return stringifySymbol(val);
+          } else if (isObject22(val) && !isArray2(val) && !isPlainObject(val)) {
             return String(val);
           }
           return val;
         };
-        var babelParserDefaultPlugins = [
-          "bigInt",
-          "optionalChaining",
-          "nullishCoalescingOperator"
-        ];
-        var EMPTY_OBJ = Object.freeze({});
-        var EMPTY_ARR = Object.freeze([]);
-        var NOOP = () => {
+        var stringifySymbol = (v, i = "") => {
+          var _a;
+          return isSymbol(v) ? `Symbol(${(_a = v.description) != null ? _a : i})` : v;
         };
-        var NO = () => false;
-        var onRE = /^on[^a-z]/;
-        var isOn = (key) => onRE.test(key);
-        var isModelListener = (key) => key.startsWith("onUpdate:");
-        var extend = Object.assign;
-        var remove = (arr, el) => {
-          const i = arr.indexOf(el);
-          if (i > -1) {
-            arr.splice(i, 1);
+        function normalizeCssVarValue(value) {
+          if (value == null) {
+            return "initial";
           }
-        };
-        var hasOwnProperty = Object.prototype.hasOwnProperty;
-        var hasOwn = (val, key) => hasOwnProperty.call(val, key);
-        var isArray2 = Array.isArray;
-        var isMap = (val) => toTypeString(val) === "[object Map]";
-        var isSet = (val) => toTypeString(val) === "[object Set]";
-        var isDate = (val) => val instanceof Date;
-        var isFunction2 = (val) => typeof val === "function";
-        var isString = (val) => typeof val === "string";
-        var isSymbol = (val) => typeof val === "symbol";
-        var isObject2 = (val) => val !== null && typeof val === "object";
-        var isPromise = (val) => {
-          return isObject2(val) && isFunction2(val.then) && isFunction2(val.catch);
-        };
-        var objectToString = Object.prototype.toString;
-        var toTypeString = (value) => objectToString.call(value);
-        var toRawType = (value) => {
-          return toTypeString(value).slice(8, -1);
-        };
-        var isPlainObject = (val) => toTypeString(val) === "[object Object]";
-        var isIntegerKey = (key) => isString(key) && key !== "NaN" && key[0] !== "-" && "" + parseInt(key, 10) === key;
-        var isReservedProp = /* @__PURE__ */ makeMap(
-          ",key,ref,onVnodeBeforeMount,onVnodeMounted,onVnodeBeforeUpdate,onVnodeUpdated,onVnodeBeforeUnmount,onVnodeUnmounted"
-        );
-        var cacheStringFunction = (fn) => {
-          const cache = /* @__PURE__ */ Object.create(null);
-          return (str) => {
-            const hit = cache[str];
-            return hit || (cache[str] = fn(str));
-          };
-        };
-        var camelizeRE = /-(\w)/g;
-        var camelize = cacheStringFunction((str) => {
-          return str.replace(camelizeRE, (_, c) => c ? c.toUpperCase() : "");
-        });
-        var hyphenateRE = /\B([A-Z])/g;
-        var hyphenate = cacheStringFunction((str) => str.replace(hyphenateRE, "-$1").toLowerCase());
-        var capitalize = cacheStringFunction((str) => str.charAt(0).toUpperCase() + str.slice(1));
-        var toHandlerKey = cacheStringFunction((str) => str ? `on${capitalize(str)}` : ``);
-        var hasChanged = (value, oldValue) => value !== oldValue && (value === value || oldValue === oldValue);
-        var invokeArrayFns = (fns, arg) => {
-          for (let i = 0; i < fns.length; i++) {
-            fns[i](arg);
+          if (typeof value === "string") {
+            return value === "" ? " " : value;
           }
-        };
-        var def = (obj, key, value) => {
-          Object.defineProperty(obj, key, {
-            configurable: true,
-            enumerable: false,
-            value
-          });
-        };
-        var toNumber = (val) => {
-          const n = parseFloat(val);
-          return isNaN(n) ? val : n;
-        };
-        var _globalThis;
-        var getGlobalThis = () => {
-          return _globalThis || (_globalThis = typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
-        };
+          if (typeof value !== "number" || !Number.isFinite(value)) {
+            {
+              console.warn(
+                "[Vue warn] Invalid value used for CSS binding. Expected a string or a finite number but received:",
+                value
+              );
+            }
+          }
+          return String(value);
+        }
         exports2.EMPTY_ARR = EMPTY_ARR;
         exports2.EMPTY_OBJ = EMPTY_OBJ;
         exports2.NO = NO;
         exports2.NOOP = NOOP;
         exports2.PatchFlagNames = PatchFlagNames;
-        exports2.babelParserDefaultPlugins = babelParserDefaultPlugins;
+        exports2.PatchFlags = PatchFlags;
+        exports2.ShapeFlags = ShapeFlags;
+        exports2.SlotFlags = SlotFlags;
         exports2.camelize = camelize;
         exports2.capitalize = capitalize;
+        exports2.cssVarNameEscapeSymbolsRE = cssVarNameEscapeSymbolsRE;
         exports2.def = def;
         exports2.escapeHtml = escapeHtml;
         exports2.escapeHtmlComment = escapeHtmlComment;
         exports2.extend = extend;
+        exports2.genCacheKey = genCacheKey;
+        exports2.genPropsAccessExp = genPropsAccessExp;
         exports2.generateCodeFrame = generateCodeFrame;
+        exports2.getEscapedCssVarName = getEscapedCssVarName;
         exports2.getGlobalThis = getGlobalThis;
         exports2.hasChanged = hasChanged;
         exports2.hasOwn = hasOwn;
         exports2.hyphenate = hyphenate;
+        exports2.includeBooleanAttr = includeBooleanAttr;
         exports2.invokeArrayFns = invokeArrayFns;
         exports2.isArray = isArray2;
         exports2.isBooleanAttr = isBooleanAttr2;
+        exports2.isBuiltInDirective = isBuiltInDirective;
         exports2.isDate = isDate;
         exports2.isFunction = isFunction2;
+        exports2.isGloballyAllowed = isGloballyAllowed;
         exports2.isGloballyWhitelisted = isGloballyWhitelisted;
         exports2.isHTMLTag = isHTMLTag;
         exports2.isIntegerKey = isIntegerKey;
-        exports2.isKnownAttr = isKnownAttr;
+        exports2.isKnownHtmlAttr = isKnownHtmlAttr;
+        exports2.isKnownMathMLAttr = isKnownMathMLAttr;
+        exports2.isKnownSvgAttr = isKnownSvgAttr;
         exports2.isMap = isMap;
+        exports2.isMathMLTag = isMathMLTag;
         exports2.isModelListener = isModelListener;
-        exports2.isNoUnitNumericStyleProp = isNoUnitNumericStyleProp;
-        exports2.isObject = isObject2;
+        exports2.isObject = isObject22;
         exports2.isOn = isOn;
         exports2.isPlainObject = isPlainObject;
         exports2.isPromise = isPromise;
+        exports2.isRegExp = isRegExp;
+        exports2.isRenderableAttrValue = isRenderableAttrValue;
         exports2.isReservedProp = isReservedProp;
         exports2.isSSRSafeAttrName = isSSRSafeAttrName;
         exports2.isSVGTag = isSVGTag;
@@ -441,8 +631,11 @@ var require_module_cjs = __commonJS({
         exports2.isVoidTag = isVoidTag;
         exports2.looseEqual = looseEqual;
         exports2.looseIndexOf = looseIndexOf;
+        exports2.looseToNumber = looseToNumber;
         exports2.makeMap = makeMap;
         exports2.normalizeClass = normalizeClass;
+        exports2.normalizeCssVarValue = normalizeCssVarValue;
+        exports2.normalizeProps = normalizeProps;
         exports2.normalizeStyle = normalizeStyle;
         exports2.objectToString = objectToString;
         exports2.parseStringStyle = parseStringStyle;
@@ -472,70 +665,445 @@ var require_module_cjs = __commonJS({
         "use strict";
         Object.defineProperty(exports2, "__esModule", { value: true });
         var shared = require_shared();
-        var targetMap = /* @__PURE__ */ new WeakMap();
-        var effectStack = [];
-        var activeEffect;
-        var ITERATE_KEY = Symbol("iterate");
-        var MAP_KEY_ITERATE_KEY = Symbol("Map key iterate");
-        function isEffect(fn) {
-          return fn && fn._isEffect === true;
+        function warn2(msg, ...args) {
+          console.warn(`[Vue warn] ${msg}`, ...args);
         }
-        function effect3(fn, options = shared.EMPTY_OBJ) {
-          if (isEffect(fn)) {
-            fn = fn.raw;
-          }
-          const effect4 = createReactiveEffect(fn, options);
-          if (!options.lazy) {
-            effect4();
-          }
-          return effect4;
-        }
-        function stop2(effect4) {
-          if (effect4.active) {
-            cleanup(effect4);
-            if (effect4.options.onStop) {
-              effect4.options.onStop();
-            }
-            effect4.active = false;
-          }
-        }
-        var uid = 0;
-        function createReactiveEffect(fn, options) {
-          const effect4 = function reactiveEffect() {
-            if (!effect4.active) {
-              return fn();
-            }
-            if (!effectStack.includes(effect4)) {
-              cleanup(effect4);
-              try {
-                enableTracking();
-                effectStack.push(effect4);
-                activeEffect = effect4;
-                return fn();
-              } finally {
-                effectStack.pop();
-                resetTracking();
-                activeEffect = effectStack[effectStack.length - 1];
+        var activeEffectScope;
+        var EffectScope = class {
+          constructor(detached = false) {
+            this.detached = detached;
+            this._active = true;
+            this._on = 0;
+            this.effects = [];
+            this.cleanups = [];
+            this._isPaused = false;
+            this._warnOnRun = true;
+            this.__v_skip = true;
+            if (!detached && activeEffectScope) {
+              if (activeEffectScope.active) {
+                this.parent = activeEffectScope;
+                this.index = (activeEffectScope.scopes || (activeEffectScope.scopes = [])).push(
+                  this
+                ) - 1;
+              } else {
+                this._active = false;
+                this._warnOnRun = false;
               }
             }
-          };
-          effect4.id = uid++;
-          effect4.allowRecurse = !!options.allowRecurse;
-          effect4._isEffect = true;
-          effect4.active = true;
-          effect4.raw = fn;
-          effect4.deps = [];
-          effect4.options = options;
-          return effect4;
-        }
-        function cleanup(effect4) {
-          const { deps } = effect4;
-          if (deps.length) {
-            for (let i = 0; i < deps.length; i++) {
-              deps[i].delete(effect4);
-            }
-            deps.length = 0;
           }
+          get active() {
+            return this._active;
+          }
+          pause() {
+            if (this._active) {
+              this._isPaused = true;
+              let i, l;
+              if (this.scopes) {
+                const scopes = this.scopes.slice();
+                for (i = 0, l = scopes.length; i < l; i++) {
+                  scopes[i].pause();
+                }
+              }
+              for (i = 0, l = this.effects.length; i < l; i++) {
+                this.effects[i].pause();
+              }
+            }
+          }
+          resume() {
+            if (this._active) {
+              if (this._isPaused) {
+                this._isPaused = false;
+                let i, l;
+                if (this.scopes) {
+                  const scopes = this.scopes.slice();
+                  for (i = 0, l = scopes.length; i < l; i++) {
+                    scopes[i].resume();
+                  }
+                }
+                const effects = this.effects.slice();
+                for (i = 0, l = effects.length; i < l; i++) {
+                  effects[i].resume();
+                }
+              }
+            }
+          }
+          run(fn) {
+            if (this._active) {
+              const currentEffectScope = activeEffectScope;
+              try {
+                activeEffectScope = this;
+                return fn();
+              } finally {
+                activeEffectScope = currentEffectScope;
+              }
+            } else if (this._warnOnRun) {
+              warn2(`cannot run an inactive effect scope.`);
+            }
+          }
+          on() {
+            if (++this._on === 1) {
+              this.prevScope = activeEffectScope;
+              activeEffectScope = this;
+            }
+          }
+          off() {
+            if (this._on > 0 && --this._on === 0) {
+              if (activeEffectScope === this) {
+                activeEffectScope = this.prevScope;
+              } else {
+                let current = activeEffectScope;
+                while (current) {
+                  if (current.prevScope === this) {
+                    current.prevScope = this.prevScope;
+                    break;
+                  }
+                  current = current.prevScope;
+                }
+              }
+              this.prevScope = void 0;
+            }
+          }
+          stop(fromParent) {
+            if (this._active) {
+              this._active = false;
+              let i, l;
+              for (i = 0, l = this.effects.length; i < l; i++) {
+                this.effects[i].stop();
+              }
+              this.effects.length = 0;
+              for (i = 0, l = this.cleanups.length; i < l; i++) {
+                this.cleanups[i]();
+              }
+              this.cleanups.length = 0;
+              if (this.scopes) {
+                const scopes = this.scopes.slice();
+                for (i = 0, l = scopes.length; i < l; i++) {
+                  scopes[i].stop(true);
+                }
+                this.scopes.length = 0;
+              }
+              if (!this.detached && this.parent && !fromParent) {
+                const last = this.parent.scopes.pop();
+                if (last && last !== this) {
+                  this.parent.scopes[this.index] = last;
+                  last.index = this.index;
+                }
+              }
+              this.parent = void 0;
+            }
+          }
+        };
+        function effectScope(detached) {
+          return new EffectScope(detached);
+        }
+        function getCurrentScope() {
+          return activeEffectScope;
+        }
+        function onScopeDispose(fn, failSilently = false) {
+          if (activeEffectScope) {
+            activeEffectScope.cleanups.push(fn);
+          } else if (!failSilently) {
+            warn2(
+              `onScopeDispose() is called when there is no active effect scope to be associated with.`
+            );
+          }
+        }
+        var activeSub;
+        var EffectFlags = {
+          "ACTIVE": 1,
+          "1": "ACTIVE",
+          "RUNNING": 2,
+          "2": "RUNNING",
+          "TRACKING": 4,
+          "4": "TRACKING",
+          "NOTIFIED": 8,
+          "8": "NOTIFIED",
+          "DIRTY": 16,
+          "16": "DIRTY",
+          "ALLOW_RECURSE": 32,
+          "32": "ALLOW_RECURSE",
+          "PAUSED": 64,
+          "64": "PAUSED",
+          "EVALUATED": 128,
+          "128": "EVALUATED"
+        };
+        var pausedQueueEffects = /* @__PURE__ */ new WeakSet();
+        var ReactiveEffect = class {
+          constructor(fn) {
+            this.fn = fn;
+            this.deps = void 0;
+            this.depsTail = void 0;
+            this.flags = 1 | 4;
+            this.next = void 0;
+            this.cleanup = void 0;
+            this.scheduler = void 0;
+            if (activeEffectScope) {
+              if (activeEffectScope.active) {
+                activeEffectScope.effects.push(this);
+              } else {
+                this.flags &= -2;
+              }
+            }
+          }
+          pause() {
+            this.flags |= 64;
+          }
+          resume() {
+            if (this.flags & 64) {
+              this.flags &= -65;
+              if (pausedQueueEffects.has(this)) {
+                pausedQueueEffects.delete(this);
+                this.trigger();
+              }
+            }
+          }
+          notify() {
+            if (this.flags & 2 && !(this.flags & 32)) {
+              return;
+            }
+            if (!(this.flags & 8)) {
+              batch2(this);
+            }
+          }
+          run() {
+            if (!(this.flags & 1)) {
+              return this.fn();
+            }
+            this.flags |= 2;
+            cleanupEffect(this);
+            prepareDeps(this);
+            const prevEffect = activeSub;
+            const prevShouldTrack = shouldTrack;
+            activeSub = this;
+            shouldTrack = true;
+            try {
+              return this.fn();
+            } finally {
+              if (activeSub !== this) {
+                warn2(
+                  "Active effect was not restored correctly - this is likely a Vue internal bug."
+                );
+              }
+              cleanupDeps(this);
+              activeSub = prevEffect;
+              shouldTrack = prevShouldTrack;
+              this.flags &= -3;
+            }
+          }
+          stop() {
+            if (this.flags & 1) {
+              for (let link = this.deps; link; link = link.nextDep) {
+                removeSub(link);
+              }
+              this.deps = this.depsTail = void 0;
+              cleanupEffect(this);
+              this.onStop && this.onStop();
+              this.flags &= -2;
+            }
+          }
+          trigger() {
+            if (this.flags & 64) {
+              pausedQueueEffects.add(this);
+            } else if (this.scheduler) {
+              this.scheduler();
+            } else {
+              this.runIfDirty();
+            }
+          }
+          runIfDirty() {
+            if (isDirty(this)) {
+              this.run();
+            }
+          }
+          get dirty() {
+            return isDirty(this);
+          }
+        };
+        var batchDepth = 0;
+        var batchedSub;
+        var batchedComputed;
+        function batch2(sub, isComputed = false) {
+          sub.flags |= 8;
+          if (isComputed) {
+            sub.next = batchedComputed;
+            batchedComputed = sub;
+            return;
+          }
+          sub.next = batchedSub;
+          batchedSub = sub;
+        }
+        function startBatch() {
+          batchDepth++;
+        }
+        function endBatch() {
+          if (--batchDepth > 0) {
+            return;
+          }
+          if (batchedComputed) {
+            let e = batchedComputed;
+            batchedComputed = void 0;
+            while (e) {
+              const next = e.next;
+              e.next = void 0;
+              e.flags &= -9;
+              e = next;
+            }
+          }
+          let error2;
+          while (batchedSub) {
+            let e = batchedSub;
+            batchedSub = void 0;
+            while (e) {
+              const next = e.next;
+              e.next = void 0;
+              e.flags &= -9;
+              if (e.flags & 1) {
+                try {
+                  ;
+                  e.trigger();
+                } catch (err) {
+                  if (!error2)
+                    error2 = err;
+                }
+              }
+              e = next;
+            }
+          }
+          if (error2)
+            throw error2;
+        }
+        function prepareDeps(sub) {
+          for (let link = sub.deps; link; link = link.nextDep) {
+            link.version = -1;
+            link.prevActiveLink = link.dep.activeLink;
+            link.dep.activeLink = link;
+          }
+        }
+        function cleanupDeps(sub) {
+          let head;
+          let tail = sub.depsTail;
+          let link = tail;
+          while (link) {
+            const prev = link.prevDep;
+            if (link.version === -1) {
+              if (link === tail)
+                tail = prev;
+              removeSub(link);
+              removeDep(link);
+            } else {
+              head = link;
+            }
+            link.dep.activeLink = link.prevActiveLink;
+            link.prevActiveLink = void 0;
+            link = prev;
+          }
+          sub.deps = head;
+          sub.depsTail = tail;
+        }
+        function isDirty(sub) {
+          for (let link = sub.deps; link; link = link.nextDep) {
+            if (link.dep.version !== link.version || link.dep.computed && (refreshComputed(link.dep.computed) || link.dep.version !== link.version)) {
+              return true;
+            }
+          }
+          if (sub._dirty) {
+            return true;
+          }
+          return false;
+        }
+        function refreshComputed(computed2) {
+          if (computed2.flags & 4 && !(computed2.flags & 16)) {
+            return;
+          }
+          computed2.flags &= -17;
+          if (computed2.globalVersion === globalVersion) {
+            return;
+          }
+          computed2.globalVersion = globalVersion;
+          if (!computed2.isSSR && computed2.flags & 128 && (!computed2.deps && !computed2._dirty || !isDirty(computed2))) {
+            return;
+          }
+          computed2.flags |= 2;
+          const dep = computed2.dep;
+          const prevSub = activeSub;
+          const prevShouldTrack = shouldTrack;
+          activeSub = computed2;
+          shouldTrack = true;
+          try {
+            prepareDeps(computed2);
+            const value = computed2.fn(computed2._value);
+            if (dep.version === 0 || shared.hasChanged(value, computed2._value)) {
+              computed2.flags |= 128;
+              computed2._value = value;
+              dep.version++;
+            }
+          } catch (err) {
+            dep.version++;
+            throw err;
+          } finally {
+            activeSub = prevSub;
+            shouldTrack = prevShouldTrack;
+            cleanupDeps(computed2);
+            computed2.flags &= -3;
+          }
+        }
+        function removeSub(link, soft = false) {
+          const { dep, prevSub, nextSub } = link;
+          if (prevSub) {
+            prevSub.nextSub = nextSub;
+            link.prevSub = void 0;
+          }
+          if (nextSub) {
+            nextSub.prevSub = prevSub;
+            link.nextSub = void 0;
+          }
+          if (dep.subsHead === link) {
+            dep.subsHead = nextSub;
+          }
+          if (dep.subs === link) {
+            dep.subs = prevSub;
+            if (!prevSub && dep.computed) {
+              dep.computed.flags &= -5;
+              for (let l = dep.computed.deps; l; l = l.nextDep) {
+                removeSub(l, true);
+              }
+            }
+          }
+          if (!soft && !--dep.sc && dep.map) {
+            dep.map.delete(dep.key);
+          }
+        }
+        function removeDep(link) {
+          const { prevDep, nextDep } = link;
+          if (prevDep) {
+            prevDep.nextDep = nextDep;
+            link.prevDep = void 0;
+          }
+          if (nextDep) {
+            nextDep.prevDep = prevDep;
+            link.nextDep = void 0;
+          }
+        }
+        function effect3(fn, options) {
+          if (fn.effect instanceof ReactiveEffect) {
+            fn = fn.effect.fn;
+          }
+          const e = new ReactiveEffect(fn);
+          if (options) {
+            shared.extend(e, options);
+          }
+          try {
+            e.run();
+          } catch (err) {
+            e.stop();
+            throw err;
+          }
+          const runner = e.run.bind(e);
+          runner.effect = e;
+          return runner;
+        }
+        function stop2(runner) {
+          runner.effect.stop();
         }
         var shouldTrack = true;
         var trackStack = [];
@@ -551,186 +1119,564 @@ var require_module_cjs = __commonJS({
           const last = trackStack.pop();
           shouldTrack = last === void 0 ? true : last;
         }
-        function track2(target, type, key) {
-          if (!shouldTrack || activeEffect === void 0) {
-            return;
+        function onEffectCleanup(fn, failSilently = false) {
+          if (activeSub instanceof ReactiveEffect) {
+            activeSub.cleanup = fn;
+          } else if (!failSilently) {
+            warn2(
+              `onEffectCleanup() was called when there was no active effect to associate with.`
+            );
           }
-          let depsMap = targetMap.get(target);
-          if (!depsMap) {
-            targetMap.set(target, depsMap = /* @__PURE__ */ new Map());
+        }
+        function cleanupEffect(e) {
+          const { cleanup } = e;
+          e.cleanup = void 0;
+          if (cleanup) {
+            const prevSub = activeSub;
+            activeSub = void 0;
+            try {
+              cleanup();
+            } finally {
+              activeSub = prevSub;
+            }
           }
-          let dep = depsMap.get(key);
-          if (!dep) {
-            depsMap.set(key, dep = /* @__PURE__ */ new Set());
+        }
+        var globalVersion = 0;
+        var Link = class {
+          constructor(sub, dep) {
+            this.sub = sub;
+            this.dep = dep;
+            this.version = dep.version;
+            this.nextDep = this.prevDep = this.nextSub = this.prevSub = this.prevActiveLink = void 0;
           }
-          if (!dep.has(activeEffect)) {
-            dep.add(activeEffect);
-            activeEffect.deps.push(dep);
-            if (activeEffect.options.onTrack) {
-              activeEffect.options.onTrack({
-                effect: activeEffect,
+        };
+        var Dep = class {
+          constructor(computed2) {
+            this.computed = computed2;
+            this.version = 0;
+            this.activeLink = void 0;
+            this.subs = void 0;
+            this.map = void 0;
+            this.key = void 0;
+            this.sc = 0;
+            this.__v_skip = true;
+            {
+              this.subsHead = void 0;
+            }
+          }
+          track(debugInfo) {
+            if (!activeSub || !shouldTrack || activeSub === this.computed) {
+              return;
+            }
+            let link = this.activeLink;
+            if (link === void 0 || link.sub !== activeSub) {
+              link = this.activeLink = new Link(activeSub, this);
+              if (!activeSub.deps) {
+                activeSub.deps = activeSub.depsTail = link;
+              } else {
+                link.prevDep = activeSub.depsTail;
+                activeSub.depsTail.nextDep = link;
+                activeSub.depsTail = link;
+              }
+              addSub(link);
+            } else if (link.version === -1) {
+              link.version = this.version;
+              if (link.nextDep) {
+                const next = link.nextDep;
+                next.prevDep = link.prevDep;
+                if (link.prevDep) {
+                  link.prevDep.nextDep = next;
+                }
+                link.prevDep = activeSub.depsTail;
+                link.nextDep = void 0;
+                activeSub.depsTail.nextDep = link;
+                activeSub.depsTail = link;
+                if (activeSub.deps === link) {
+                  activeSub.deps = next;
+                }
+              }
+            }
+            if (activeSub.onTrack) {
+              activeSub.onTrack(
+                shared.extend(
+                  {
+                    effect: activeSub
+                  },
+                  debugInfo
+                )
+              );
+            }
+            return link;
+          }
+          trigger(debugInfo) {
+            this.version++;
+            globalVersion++;
+            this.notify(debugInfo);
+          }
+          notify(debugInfo) {
+            startBatch();
+            try {
+              if (true) {
+                for (let head = this.subsHead; head; head = head.nextSub) {
+                  if (head.sub.onTrigger && !(head.sub.flags & 8)) {
+                    head.sub.onTrigger(
+                      shared.extend(
+                        {
+                          effect: head.sub
+                        },
+                        debugInfo
+                      )
+                    );
+                  }
+                }
+              }
+              for (let link = this.subs; link; link = link.prevSub) {
+                if (link.sub.notify()) {
+                  ;
+                  link.sub.dep.notify();
+                }
+              }
+            } finally {
+              endBatch();
+            }
+          }
+        };
+        function addSub(link) {
+          link.dep.sc++;
+          if (link.sub.flags & 4) {
+            const computed2 = link.dep.computed;
+            if (computed2 && !link.dep.subs) {
+              computed2.flags |= 4 | 16;
+              for (let l = computed2.deps; l; l = l.nextDep) {
+                addSub(l);
+              }
+            }
+            const currentTail = link.dep.subs;
+            if (currentTail !== link) {
+              link.prevSub = currentTail;
+              if (currentTail)
+                currentTail.nextSub = link;
+            }
+            if (link.dep.subsHead === void 0) {
+              link.dep.subsHead = link;
+            }
+            link.dep.subs = link;
+          }
+        }
+        var targetMap = /* @__PURE__ */ new WeakMap();
+        var ITERATE_KEY = /* @__PURE__ */ Symbol(
+          "Object iterate"
+        );
+        var MAP_KEY_ITERATE_KEY = /* @__PURE__ */ Symbol(
+          "Map keys iterate"
+        );
+        var ARRAY_ITERATE_KEY = /* @__PURE__ */ Symbol(
+          "Array iterate"
+        );
+        function track2(target, type2, key) {
+          if (shouldTrack && activeSub) {
+            let depsMap = targetMap.get(target);
+            if (!depsMap) {
+              targetMap.set(target, depsMap = /* @__PURE__ */ new Map());
+            }
+            let dep = depsMap.get(key);
+            if (!dep) {
+              depsMap.set(key, dep = new Dep());
+              dep.map = depsMap;
+              dep.key = key;
+            }
+            {
+              dep.track({
                 target,
-                type,
+                type: type2,
                 key
               });
             }
           }
         }
-        function trigger2(target, type, key, newValue, oldValue, oldTarget) {
+        function trigger2(target, type2, key, newValue, oldValue, oldTarget) {
           const depsMap = targetMap.get(target);
           if (!depsMap) {
+            globalVersion++;
             return;
           }
-          const effects = /* @__PURE__ */ new Set();
-          const add2 = (effectsToAdd) => {
-            if (effectsToAdd) {
-              effectsToAdd.forEach((effect4) => {
-                if (effect4 !== activeEffect || effect4.allowRecurse) {
-                  effects.add(effect4);
-                }
-              });
+          const run = (dep) => {
+            if (dep) {
+              {
+                dep.trigger({
+                  target,
+                  type: type2,
+                  key,
+                  newValue,
+                  oldValue,
+                  oldTarget
+                });
+              }
             }
           };
-          if (type === "clear") {
-            depsMap.forEach(add2);
-          } else if (key === "length" && shared.isArray(target)) {
-            depsMap.forEach((dep, key2) => {
-              if (key2 === "length" || key2 >= newValue) {
-                add2(dep);
-              }
-            });
+          startBatch();
+          if (type2 === "clear") {
+            depsMap.forEach(run);
           } else {
-            if (key !== void 0) {
-              add2(depsMap.get(key));
-            }
-            switch (type) {
-              case "add":
-                if (!shared.isArray(target)) {
-                  add2(depsMap.get(ITERATE_KEY));
-                  if (shared.isMap(target)) {
-                    add2(depsMap.get(MAP_KEY_ITERATE_KEY));
+            const targetIsArray = shared.isArray(target);
+            const isArrayIndex = targetIsArray && shared.isIntegerKey(key);
+            if (targetIsArray && key === "length") {
+              const newLength = Number(newValue);
+              depsMap.forEach((dep, key2) => {
+                if (key2 === "length" || key2 === ARRAY_ITERATE_KEY || !shared.isSymbol(key2) && key2 >= newLength) {
+                  run(dep);
+                }
+              });
+            } else {
+              if (key !== void 0 || depsMap.has(void 0)) {
+                run(depsMap.get(key));
+              }
+              if (isArrayIndex) {
+                run(depsMap.get(ARRAY_ITERATE_KEY));
+              }
+              switch (type2) {
+                case "add":
+                  if (!targetIsArray) {
+                    run(depsMap.get(ITERATE_KEY));
+                    if (shared.isMap(target)) {
+                      run(depsMap.get(MAP_KEY_ITERATE_KEY));
+                    }
+                  } else if (isArrayIndex) {
+                    run(depsMap.get("length"));
                   }
-                } else if (shared.isIntegerKey(key)) {
-                  add2(depsMap.get("length"));
-                }
-                break;
-              case "delete":
-                if (!shared.isArray(target)) {
-                  add2(depsMap.get(ITERATE_KEY));
-                  if (shared.isMap(target)) {
-                    add2(depsMap.get(MAP_KEY_ITERATE_KEY));
+                  break;
+                case "delete":
+                  if (!targetIsArray) {
+                    run(depsMap.get(ITERATE_KEY));
+                    if (shared.isMap(target)) {
+                      run(depsMap.get(MAP_KEY_ITERATE_KEY));
+                    }
                   }
-                }
-                break;
-              case "set":
-                if (shared.isMap(target)) {
-                  add2(depsMap.get(ITERATE_KEY));
-                }
-                break;
+                  break;
+                case "set":
+                  if (shared.isMap(target)) {
+                    run(depsMap.get(ITERATE_KEY));
+                  }
+                  break;
+              }
             }
           }
-          const run = (effect4) => {
-            if (effect4.options.onTrigger) {
-              effect4.options.onTrigger({
-                effect: effect4,
-                target,
-                key,
-                type,
-                newValue,
-                oldValue,
-                oldTarget
-              });
+          endBatch();
+        }
+        function getDepFromReactive(object, key) {
+          const depMap = targetMap.get(object);
+          return depMap && depMap.get(key);
+        }
+        function reactiveReadArray(array) {
+          const raw2 = toRaw2(array);
+          if (raw2 === array)
+            return raw2;
+          track2(raw2, "iterate", ARRAY_ITERATE_KEY);
+          return isShallow(array) ? raw2 : raw2.map(toReactive);
+        }
+        function shallowReadArray(arr) {
+          track2(arr = toRaw2(arr), "iterate", ARRAY_ITERATE_KEY);
+          return arr;
+        }
+        function toWrapped(target, item) {
+          if (isReadonly(target)) {
+            return isReactive2(target) ? toReadonly(toReactive(item)) : toReadonly(item);
+          }
+          return toReactive(item);
+        }
+        var arrayInstrumentations = {
+          __proto__: null,
+          [Symbol.iterator]() {
+            return iterator(this, Symbol.iterator, (item) => toWrapped(this, item));
+          },
+          concat(...args) {
+            return reactiveReadArray(this).concat(
+              ...args.map((x) => shared.isArray(x) ? reactiveReadArray(x) : x)
+            );
+          },
+          entries() {
+            return iterator(this, "entries", (value) => {
+              value[1] = toWrapped(this, value[1]);
+              return value;
+            });
+          },
+          every(fn, thisArg) {
+            return apply(this, "every", fn, thisArg, void 0, arguments);
+          },
+          filter(fn, thisArg) {
+            return apply(
+              this,
+              "filter",
+              fn,
+              thisArg,
+              (v) => v.map((item) => toWrapped(this, item)),
+              arguments
+            );
+          },
+          find(fn, thisArg) {
+            return apply(
+              this,
+              "find",
+              fn,
+              thisArg,
+              (item) => toWrapped(this, item),
+              arguments
+            );
+          },
+          findIndex(fn, thisArg) {
+            return apply(this, "findIndex", fn, thisArg, void 0, arguments);
+          },
+          findLast(fn, thisArg) {
+            return apply(
+              this,
+              "findLast",
+              fn,
+              thisArg,
+              (item) => toWrapped(this, item),
+              arguments
+            );
+          },
+          findLastIndex(fn, thisArg) {
+            return apply(this, "findLastIndex", fn, thisArg, void 0, arguments);
+          },
+          forEach(fn, thisArg) {
+            return apply(this, "forEach", fn, thisArg, void 0, arguments);
+          },
+          includes(...args) {
+            return searchProxy(this, "includes", args);
+          },
+          indexOf(...args) {
+            return searchProxy(this, "indexOf", args);
+          },
+          join(separator) {
+            return reactiveReadArray(this).join(separator);
+          },
+          lastIndexOf(...args) {
+            return searchProxy(this, "lastIndexOf", args);
+          },
+          map(fn, thisArg) {
+            return apply(this, "map", fn, thisArg, void 0, arguments);
+          },
+          pop() {
+            return noTracking(this, "pop");
+          },
+          push(...args) {
+            return noTracking(this, "push", args);
+          },
+          reduce(fn, ...args) {
+            return reduce(this, "reduce", fn, args);
+          },
+          reduceRight(fn, ...args) {
+            return reduce(this, "reduceRight", fn, args);
+          },
+          shift() {
+            return noTracking(this, "shift");
+          },
+          some(fn, thisArg) {
+            return apply(this, "some", fn, thisArg, void 0, arguments);
+          },
+          splice(...args) {
+            return noTracking(this, "splice", args);
+          },
+          toReversed() {
+            return reactiveReadArray(this).toReversed();
+          },
+          toSorted(comparer) {
+            return reactiveReadArray(this).toSorted(comparer);
+          },
+          toSpliced(...args) {
+            return reactiveReadArray(this).toSpliced(...args);
+          },
+          unshift(...args) {
+            return noTracking(this, "unshift", args);
+          },
+          values() {
+            return iterator(this, "values", (item) => toWrapped(this, item));
+          }
+        };
+        function iterator(self2, method, wrapValue) {
+          const arr = shallowReadArray(self2);
+          const iter = arr[method]();
+          if (arr !== self2 && !isShallow(self2)) {
+            iter._next = iter.next;
+            iter.next = () => {
+              const result = iter._next();
+              if (!result.done) {
+                result.value = wrapValue(result.value);
+              }
+              return result;
+            };
+          }
+          return iter;
+        }
+        var arrayProto = Array.prototype;
+        function apply(self2, method, fn, thisArg, wrappedRetFn, args) {
+          const arr = shallowReadArray(self2);
+          const needsWrap = arr !== self2 && !isShallow(self2);
+          const methodFn = arr[method];
+          if (methodFn !== arrayProto[method]) {
+            const result2 = methodFn.apply(self2, args);
+            return needsWrap ? toReactive(result2) : result2;
+          }
+          let wrappedFn = fn;
+          if (arr !== self2) {
+            if (needsWrap) {
+              wrappedFn = function(item, index) {
+                return fn.call(this, toWrapped(self2, item), index, self2);
+              };
+            } else if (fn.length > 2) {
+              wrappedFn = function(item, index) {
+                return fn.call(this, item, index, self2);
+              };
             }
-            if (effect4.options.scheduler) {
-              effect4.options.scheduler(effect4);
-            } else {
-              effect4();
+          }
+          const result = methodFn.call(arr, wrappedFn, thisArg);
+          return needsWrap && wrappedRetFn ? wrappedRetFn(result) : result;
+        }
+        function reduce(self2, method, fn, args) {
+          const arr = shallowReadArray(self2);
+          const needsWrap = arr !== self2 && !isShallow(self2);
+          let wrappedFn = fn;
+          let wrapInitialAccumulator = false;
+          if (arr !== self2) {
+            if (needsWrap) {
+              wrapInitialAccumulator = args.length === 0;
+              wrappedFn = function(acc, item, index) {
+                if (wrapInitialAccumulator) {
+                  wrapInitialAccumulator = false;
+                  acc = toWrapped(self2, acc);
+                }
+                return fn.call(this, acc, toWrapped(self2, item), index, self2);
+              };
+            } else if (fn.length > 3) {
+              wrappedFn = function(acc, item, index) {
+                return fn.call(this, acc, item, index, self2);
+              };
             }
-          };
-          effects.forEach(run);
+          }
+          const result = arr[method](wrappedFn, ...args);
+          return wrapInitialAccumulator ? toWrapped(self2, result) : result;
+        }
+        function searchProxy(self2, method, args) {
+          const arr = toRaw2(self2);
+          track2(arr, "iterate", ARRAY_ITERATE_KEY);
+          const res = arr[method](...args);
+          if ((res === -1 || res === false) && isProxy(args[0])) {
+            args[0] = toRaw2(args[0]);
+            return arr[method](...args);
+          }
+          return res;
+        }
+        function noTracking(self2, method, args = []) {
+          pauseTracking();
+          startBatch();
+          const res = toRaw2(self2)[method].apply(self2, args);
+          endBatch();
+          resetTracking();
+          return res;
         }
         var isNonTrackableKeys = /* @__PURE__ */ shared.makeMap(`__proto__,__v_isRef,__isVue`);
-        var builtInSymbols = new Set(Object.getOwnPropertyNames(Symbol).map((key) => Symbol[key]).filter(shared.isSymbol));
-        var get2 = /* @__PURE__ */ createGetter();
-        var shallowGet = /* @__PURE__ */ createGetter(false, true);
-        var readonlyGet = /* @__PURE__ */ createGetter(true);
-        var shallowReadonlyGet = /* @__PURE__ */ createGetter(true, true);
-        var arrayInstrumentations = /* @__PURE__ */ createArrayInstrumentations();
-        function createArrayInstrumentations() {
-          const instrumentations = {};
-          ["includes", "indexOf", "lastIndexOf"].forEach((key) => {
-            instrumentations[key] = function(...args) {
-              const arr = toRaw2(this);
-              for (let i = 0, l = this.length; i < l; i++) {
-                track2(arr, "get", i + "");
-              }
-              const res = arr[key](...args);
-              if (res === -1 || res === false) {
-                return arr[key](...args.map(toRaw2));
-              } else {
-                return res;
-              }
-            };
-          });
-          ["push", "pop", "shift", "unshift", "splice"].forEach((key) => {
-            instrumentations[key] = function(...args) {
-              pauseTracking();
-              const res = toRaw2(this)[key].apply(this, args);
-              resetTracking();
-              return res;
-            };
-          });
-          return instrumentations;
+        var builtInSymbols = new Set(
+          /* @__PURE__ */ Object.getOwnPropertyNames(Symbol).filter((key) => key !== "arguments" && key !== "caller").map((key) => Symbol[key]).filter(shared.isSymbol)
+        );
+        function hasOwnProperty(key) {
+          if (!shared.isSymbol(key))
+            key = String(key);
+          const obj = toRaw2(this);
+          track2(obj, "has", key);
+          return obj.hasOwnProperty(key);
         }
-        function createGetter(isReadonly2 = false, shallow = false) {
-          return function get3(target, key, receiver) {
+        var BaseReactiveHandler = class {
+          constructor(_isReadonly = false, _isShallow = false) {
+            this._isReadonly = _isReadonly;
+            this._isShallow = _isShallow;
+          }
+          get(target, key, receiver) {
+            if (key === "__v_skip")
+              return target["__v_skip"];
+            const isReadonly2 = this._isReadonly, isShallow2 = this._isShallow;
             if (key === "__v_isReactive") {
               return !isReadonly2;
             } else if (key === "__v_isReadonly") {
               return isReadonly2;
-            } else if (key === "__v_raw" && receiver === (isReadonly2 ? shallow ? shallowReadonlyMap : readonlyMap : shallow ? shallowReactiveMap : reactiveMap).get(target)) {
-              return target;
+            } else if (key === "__v_isShallow") {
+              return isShallow2;
+            } else if (key === "__v_raw") {
+              if (receiver === (isReadonly2 ? isShallow2 ? shallowReadonlyMap : readonlyMap : isShallow2 ? shallowReactiveMap : reactiveMap).get(target) || Object.getPrototypeOf(target) === Object.getPrototypeOf(receiver)) {
+                return target;
+              }
+              return;
             }
             const targetIsArray = shared.isArray(target);
-            if (!isReadonly2 && targetIsArray && shared.hasOwn(arrayInstrumentations, key)) {
-              return Reflect.get(arrayInstrumentations, key, receiver);
+            if (!isReadonly2) {
+              let fn;
+              if (targetIsArray && (fn = arrayInstrumentations[key])) {
+                return fn;
+              }
+              if (key === "hasOwnProperty") {
+                return hasOwnProperty;
+              }
             }
-            const res = Reflect.get(target, key, receiver);
+            const res = Reflect.get(
+              target,
+              key,
+              isRef(target) ? target : receiver
+            );
             if (shared.isSymbol(key) ? builtInSymbols.has(key) : isNonTrackableKeys(key)) {
               return res;
             }
             if (!isReadonly2) {
               track2(target, "get", key);
             }
-            if (shallow) {
+            if (isShallow2) {
               return res;
             }
             if (isRef(res)) {
-              const shouldUnwrap = !targetIsArray || !shared.isIntegerKey(key);
-              return shouldUnwrap ? res.value : res;
+              const value = targetIsArray && shared.isIntegerKey(key) ? res : res.value;
+              return isReadonly2 && shared.isObject(value) ? readonly(value) : value;
             }
             if (shared.isObject(res)) {
               return isReadonly2 ? readonly(res) : reactive3(res);
             }
             return res;
-          };
-        }
-        var set2 = /* @__PURE__ */ createSetter();
-        var shallowSet = /* @__PURE__ */ createSetter(true);
-        function createSetter(shallow = false) {
-          return function set3(target, key, value, receiver) {
+          }
+        };
+        var MutableReactiveHandler = class extends BaseReactiveHandler {
+          constructor(isShallow2 = false) {
+            super(false, isShallow2);
+          }
+          set(target, key, value, receiver) {
             let oldValue = target[key];
-            if (!shallow) {
-              value = toRaw2(value);
-              oldValue = toRaw2(oldValue);
-              if (!shared.isArray(target) && isRef(oldValue) && !isRef(value)) {
-                oldValue.value = value;
-                return true;
+            const isArrayWithIntegerKey = shared.isArray(target) && shared.isIntegerKey(key);
+            if (!this._isShallow) {
+              const isOldValueReadonly = isReadonly(oldValue);
+              if (!isShallow(value) && !isReadonly(value)) {
+                oldValue = toRaw2(oldValue);
+                value = toRaw2(value);
+              }
+              if (!isArrayWithIntegerKey && isRef(oldValue) && !isRef(value)) {
+                if (isOldValueReadonly) {
+                  {
+                    warn2(
+                      `Set operation on key "${String(key)}" failed: target is readonly.`,
+                      target[key]
+                    );
+                  }
+                  return true;
+                } else {
+                  oldValue.value = value;
+                  return true;
+                }
               }
             }
-            const hadKey = shared.isArray(target) && shared.isIntegerKey(key) ? Number(key) < target.length : shared.hasOwn(target, key);
-            const result = Reflect.set(target, key, value, receiver);
-            if (target === toRaw2(receiver)) {
+            const hadKey = isArrayWithIntegerKey ? Number(key) < target.length : shared.hasOwn(target, key);
+            const result = Reflect.set(
+              target,
+              key,
+              value,
+              isRef(target) ? target : receiver
+            );
+            if (target === toRaw2(receiver) && result) {
               if (!hadKey) {
                 trigger2(target, "add", key, value);
               } else if (shared.hasChanged(value, oldValue)) {
@@ -738,165 +1684,62 @@ var require_module_cjs = __commonJS({
               }
             }
             return result;
-          };
-        }
-        function deleteProperty(target, key) {
-          const hadKey = shared.hasOwn(target, key);
-          const oldValue = target[key];
-          const result = Reflect.deleteProperty(target, key);
-          if (result && hadKey) {
-            trigger2(target, "delete", key, void 0, oldValue);
           }
-          return result;
-        }
-        function has(target, key) {
-          const result = Reflect.has(target, key);
-          if (!shared.isSymbol(key) || !builtInSymbols.has(key)) {
-            track2(target, "has", key);
+          deleteProperty(target, key) {
+            const hadKey = shared.hasOwn(target, key);
+            const oldValue = target[key];
+            const result = Reflect.deleteProperty(target, key);
+            if (result && hadKey) {
+              trigger2(target, "delete", key, void 0, oldValue);
+            }
+            return result;
           }
-          return result;
-        }
-        function ownKeys(target) {
-          track2(target, "iterate", shared.isArray(target) ? "length" : ITERATE_KEY);
-          return Reflect.ownKeys(target);
-        }
-        var mutableHandlers = {
-          get: get2,
-          set: set2,
-          deleteProperty,
-          has,
-          ownKeys
+          has(target, key) {
+            const result = Reflect.has(target, key);
+            if (!shared.isSymbol(key) || !builtInSymbols.has(key)) {
+              track2(target, "has", key);
+            }
+            return result;
+          }
+          ownKeys(target) {
+            track2(
+              target,
+              "iterate",
+              shared.isArray(target) ? "length" : ITERATE_KEY
+            );
+            return Reflect.ownKeys(target);
+          }
         };
-        var readonlyHandlers = {
-          get: readonlyGet,
+        var ReadonlyReactiveHandler = class extends BaseReactiveHandler {
+          constructor(isShallow2 = false) {
+            super(true, isShallow2);
+          }
           set(target, key) {
             {
-              console.warn(`Set operation on key "${String(key)}" failed: target is readonly.`, target);
+              warn2(
+                `Set operation on key "${String(key)}" failed: target is readonly.`,
+                target
+              );
             }
             return true;
-          },
+          }
           deleteProperty(target, key) {
             {
-              console.warn(`Delete operation on key "${String(key)}" failed: target is readonly.`, target);
+              warn2(
+                `Delete operation on key "${String(key)}" failed: target is readonly.`,
+                target
+              );
             }
             return true;
           }
         };
-        var shallowReactiveHandlers = /* @__PURE__ */ shared.extend({}, mutableHandlers, {
-          get: shallowGet,
-          set: shallowSet
-        });
-        var shallowReadonlyHandlers = /* @__PURE__ */ shared.extend({}, readonlyHandlers, {
-          get: shallowReadonlyGet
-        });
-        var toReactive = (value) => shared.isObject(value) ? reactive3(value) : value;
-        var toReadonly = (value) => shared.isObject(value) ? readonly(value) : value;
+        var mutableHandlers = /* @__PURE__ */ new MutableReactiveHandler();
+        var readonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler();
+        var shallowReactiveHandlers = /* @__PURE__ */ new MutableReactiveHandler(true);
+        var shallowReadonlyHandlers = /* @__PURE__ */ new ReadonlyReactiveHandler(true);
         var toShallow = (value) => value;
         var getProto = (v) => Reflect.getPrototypeOf(v);
-        function get$1(target, key, isReadonly2 = false, isShallow = false) {
-          target = target["__v_raw"];
-          const rawTarget = toRaw2(target);
-          const rawKey = toRaw2(key);
-          if (key !== rawKey) {
-            !isReadonly2 && track2(rawTarget, "get", key);
-          }
-          !isReadonly2 && track2(rawTarget, "get", rawKey);
-          const { has: has2 } = getProto(rawTarget);
-          const wrap = isShallow ? toShallow : isReadonly2 ? toReadonly : toReactive;
-          if (has2.call(rawTarget, key)) {
-            return wrap(target.get(key));
-          } else if (has2.call(rawTarget, rawKey)) {
-            return wrap(target.get(rawKey));
-          } else if (target !== rawTarget) {
-            target.get(key);
-          }
-        }
-        function has$1(key, isReadonly2 = false) {
-          const target = this["__v_raw"];
-          const rawTarget = toRaw2(target);
-          const rawKey = toRaw2(key);
-          if (key !== rawKey) {
-            !isReadonly2 && track2(rawTarget, "has", key);
-          }
-          !isReadonly2 && track2(rawTarget, "has", rawKey);
-          return key === rawKey ? target.has(key) : target.has(key) || target.has(rawKey);
-        }
-        function size(target, isReadonly2 = false) {
-          target = target["__v_raw"];
-          !isReadonly2 && track2(toRaw2(target), "iterate", ITERATE_KEY);
-          return Reflect.get(target, "size", target);
-        }
-        function add(value) {
-          value = toRaw2(value);
-          const target = toRaw2(this);
-          const proto = getProto(target);
-          const hadKey = proto.has.call(target, value);
-          if (!hadKey) {
-            target.add(value);
-            trigger2(target, "add", value, value);
-          }
-          return this;
-        }
-        function set$1(key, value) {
-          value = toRaw2(value);
-          const target = toRaw2(this);
-          const { has: has2, get: get3 } = getProto(target);
-          let hadKey = has2.call(target, key);
-          if (!hadKey) {
-            key = toRaw2(key);
-            hadKey = has2.call(target, key);
-          } else {
-            checkIdentityKeys(target, has2, key);
-          }
-          const oldValue = get3.call(target, key);
-          target.set(key, value);
-          if (!hadKey) {
-            trigger2(target, "add", key, value);
-          } else if (shared.hasChanged(value, oldValue)) {
-            trigger2(target, "set", key, value, oldValue);
-          }
-          return this;
-        }
-        function deleteEntry(key) {
-          const target = toRaw2(this);
-          const { has: has2, get: get3 } = getProto(target);
-          let hadKey = has2.call(target, key);
-          if (!hadKey) {
-            key = toRaw2(key);
-            hadKey = has2.call(target, key);
-          } else {
-            checkIdentityKeys(target, has2, key);
-          }
-          const oldValue = get3 ? get3.call(target, key) : void 0;
-          const result = target.delete(key);
-          if (hadKey) {
-            trigger2(target, "delete", key, void 0, oldValue);
-          }
-          return result;
-        }
-        function clear() {
-          const target = toRaw2(this);
-          const hadItems = target.size !== 0;
-          const oldTarget = shared.isMap(target) ? new Map(target) : new Set(target);
-          const result = target.clear();
-          if (hadItems) {
-            trigger2(target, "clear", void 0, void 0, oldTarget);
-          }
-          return result;
-        }
-        function createForEach(isReadonly2, isShallow) {
-          return function forEach(callback, thisArg) {
-            const observed = this;
-            const target = observed["__v_raw"];
-            const rawTarget = toRaw2(target);
-            const wrap = isShallow ? toShallow : isReadonly2 ? toReadonly : toReactive;
-            !isReadonly2 && track2(rawTarget, "iterate", ITERATE_KEY);
-            return target.forEach((value, key) => {
-              return callback.call(thisArg, wrap(value), wrap(key), observed);
-            });
-          };
-        }
-        function createIterableMethod(method, isReadonly2, isShallow) {
+        function createIterableMethod(method, isReadonly2, isShallow2) {
           return function(...args) {
             const target = this["__v_raw"];
             const rawTarget = toRaw2(target);
@@ -904,125 +1747,178 @@ var require_module_cjs = __commonJS({
             const isPair = method === "entries" || method === Symbol.iterator && targetIsMap;
             const isKeyOnly = method === "keys" && targetIsMap;
             const innerIterator = target[method](...args);
-            const wrap = isShallow ? toShallow : isReadonly2 ? toReadonly : toReactive;
-            !isReadonly2 && track2(rawTarget, "iterate", isKeyOnly ? MAP_KEY_ITERATE_KEY : ITERATE_KEY);
-            return {
-              next() {
-                const { value, done } = innerIterator.next();
-                return done ? { value, done } : {
-                  value: isPair ? [wrap(value[0]), wrap(value[1])] : wrap(value),
-                  done
-                };
-              },
-              [Symbol.iterator]() {
-                return this;
+            const wrap = isShallow2 ? toShallow : isReadonly2 ? toReadonly : toReactive;
+            !isReadonly2 && track2(
+              rawTarget,
+              "iterate",
+              isKeyOnly ? MAP_KEY_ITERATE_KEY : ITERATE_KEY
+            );
+            return shared.extend(
+              Object.create(innerIterator),
+              {
+                next() {
+                  const { value, done } = innerIterator.next();
+                  return done ? { value, done } : {
+                    value: isPair ? [wrap(value[0]), wrap(value[1])] : wrap(value),
+                    done
+                  };
+                }
               }
-            };
+            );
           };
         }
-        function createReadonlyMethod(type) {
+        function createReadonlyMethod(type2) {
           return function(...args) {
             {
               const key = args[0] ? `on key "${args[0]}" ` : ``;
-              console.warn(`${shared.capitalize(type)} operation ${key}failed: target is readonly.`, toRaw2(this));
+              warn2(
+                `${shared.capitalize(type2)} operation ${key}failed: target is readonly.`,
+                toRaw2(this)
+              );
             }
-            return type === "delete" ? false : this;
+            return type2 === "delete" ? false : type2 === "clear" ? void 0 : this;
           };
         }
-        function createInstrumentations() {
-          const mutableInstrumentations2 = {
+        function createInstrumentations(readonly2, shallow) {
+          const instrumentations = {
             get(key) {
-              return get$1(this, key);
+              const target = this["__v_raw"];
+              const rawTarget = toRaw2(target);
+              const rawKey = toRaw2(key);
+              if (!readonly2) {
+                if (shared.hasChanged(key, rawKey)) {
+                  track2(rawTarget, "get", key);
+                }
+                track2(rawTarget, "get", rawKey);
+              }
+              const { has } = getProto(rawTarget);
+              const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+              if (has.call(rawTarget, key)) {
+                return wrap(target.get(key));
+              } else if (has.call(rawTarget, rawKey)) {
+                return wrap(target.get(rawKey));
+              } else if (target !== rawTarget) {
+                target.get(key);
+              }
             },
             get size() {
-              return size(this);
-            },
-            has: has$1,
-            add,
-            set: set$1,
-            delete: deleteEntry,
-            clear,
-            forEach: createForEach(false, false)
-          };
-          const shallowInstrumentations2 = {
-            get(key) {
-              return get$1(this, key, false, true);
-            },
-            get size() {
-              return size(this);
-            },
-            has: has$1,
-            add,
-            set: set$1,
-            delete: deleteEntry,
-            clear,
-            forEach: createForEach(false, true)
-          };
-          const readonlyInstrumentations2 = {
-            get(key) {
-              return get$1(this, key, true);
-            },
-            get size() {
-              return size(this, true);
+              const target = this["__v_raw"];
+              !readonly2 && track2(toRaw2(target), "iterate", ITERATE_KEY);
+              return target.size;
             },
             has(key) {
-              return has$1.call(this, key, true);
+              const target = this["__v_raw"];
+              const rawTarget = toRaw2(target);
+              const rawKey = toRaw2(key);
+              if (!readonly2) {
+                if (shared.hasChanged(key, rawKey)) {
+                  track2(rawTarget, "has", key);
+                }
+                track2(rawTarget, "has", rawKey);
+              }
+              return key === rawKey ? target.has(key) : target.has(key) || target.has(rawKey);
             },
-            add: createReadonlyMethod(
-              "add"
-            ),
-            set: createReadonlyMethod(
-              "set"
-            ),
-            delete: createReadonlyMethod(
-              "delete"
-            ),
-            clear: createReadonlyMethod(
-              "clear"
-            ),
-            forEach: createForEach(true, false)
+            forEach(callback, thisArg) {
+              const observed = this;
+              const target = observed["__v_raw"];
+              const rawTarget = toRaw2(target);
+              const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+              !readonly2 && track2(rawTarget, "iterate", ITERATE_KEY);
+              return target.forEach((value, key) => {
+                return callback.call(thisArg, wrap(value), wrap(key), observed);
+              });
+            }
           };
-          const shallowReadonlyInstrumentations2 = {
-            get(key) {
-              return get$1(this, key, true, true);
-            },
-            get size() {
-              return size(this, true);
-            },
-            has(key) {
-              return has$1.call(this, key, true);
-            },
-            add: createReadonlyMethod(
-              "add"
-            ),
-            set: createReadonlyMethod(
-              "set"
-            ),
-            delete: createReadonlyMethod(
-              "delete"
-            ),
-            clear: createReadonlyMethod(
-              "clear"
-            ),
-            forEach: createForEach(true, true)
-          };
-          const iteratorMethods = ["keys", "values", "entries", Symbol.iterator];
-          iteratorMethods.forEach((method) => {
-            mutableInstrumentations2[method] = createIterableMethod(method, false, false);
-            readonlyInstrumentations2[method] = createIterableMethod(method, true, false);
-            shallowInstrumentations2[method] = createIterableMethod(method, false, true);
-            shallowReadonlyInstrumentations2[method] = createIterableMethod(method, true, true);
-          });
-          return [
-            mutableInstrumentations2,
-            readonlyInstrumentations2,
-            shallowInstrumentations2,
-            shallowReadonlyInstrumentations2
+          shared.extend(
+            instrumentations,
+            readonly2 ? {
+              add: createReadonlyMethod("add"),
+              set: createReadonlyMethod("set"),
+              delete: createReadonlyMethod("delete"),
+              clear: createReadonlyMethod("clear")
+            } : {
+              add(value) {
+                const target = toRaw2(this);
+                const proto = getProto(target);
+                const rawValue = toRaw2(value);
+                const valueToAdd = !shallow && !isShallow(value) && !isReadonly(value) ? rawValue : value;
+                const hadKey = proto.has.call(target, valueToAdd) || shared.hasChanged(value, valueToAdd) && proto.has.call(target, value) || shared.hasChanged(rawValue, valueToAdd) && proto.has.call(target, rawValue);
+                if (!hadKey) {
+                  target.add(valueToAdd);
+                  trigger2(target, "add", valueToAdd, valueToAdd);
+                }
+                return this;
+              },
+              set(key, value) {
+                if (!shallow && !isShallow(value) && !isReadonly(value)) {
+                  value = toRaw2(value);
+                }
+                const target = toRaw2(this);
+                const { has, get: get2 } = getProto(target);
+                let hadKey = has.call(target, key);
+                if (!hadKey) {
+                  key = toRaw2(key);
+                  hadKey = has.call(target, key);
+                } else {
+                  checkIdentityKeys(target, has, key);
+                }
+                const oldValue = get2.call(target, key);
+                target.set(key, value);
+                if (!hadKey) {
+                  trigger2(target, "add", key, value);
+                } else if (shared.hasChanged(value, oldValue)) {
+                  trigger2(target, "set", key, value, oldValue);
+                }
+                return this;
+              },
+              delete(key) {
+                const target = toRaw2(this);
+                const { has, get: get2 } = getProto(target);
+                let hadKey = has.call(target, key);
+                if (!hadKey) {
+                  key = toRaw2(key);
+                  hadKey = has.call(target, key);
+                } else {
+                  checkIdentityKeys(target, has, key);
+                }
+                const oldValue = get2 ? get2.call(target, key) : void 0;
+                const result = target.delete(key);
+                if (hadKey) {
+                  trigger2(target, "delete", key, void 0, oldValue);
+                }
+                return result;
+              },
+              clear() {
+                const target = toRaw2(this);
+                const hadItems = target.size !== 0;
+                const oldTarget = shared.isMap(target) ? new Map(target) : new Set(target);
+                const result = target.clear();
+                if (hadItems) {
+                  trigger2(
+                    target,
+                    "clear",
+                    void 0,
+                    void 0,
+                    oldTarget
+                  );
+                }
+                return result;
+              }
+            }
+          );
+          const iteratorMethods = [
+            "keys",
+            "values",
+            "entries",
+            Symbol.iterator
           ];
+          iteratorMethods.forEach((method) => {
+            instrumentations[method] = createIterableMethod(method, readonly2, shallow);
+          });
+          return instrumentations;
         }
-        var [mutableInstrumentations, readonlyInstrumentations, shallowInstrumentations, shallowReadonlyInstrumentations] = /* @__PURE__ */ createInstrumentations();
         function createInstrumentationGetter(isReadonly2, shallow) {
-          const instrumentations = shallow ? isReadonly2 ? shallowReadonlyInstrumentations : shallowInstrumentations : isReadonly2 ? readonlyInstrumentations : mutableInstrumentations;
+          const instrumentations = createInstrumentations(isReadonly2, shallow);
           return (target, key, receiver) => {
             if (key === "__v_isReactive") {
               return !isReadonly2;
@@ -1031,7 +1927,11 @@ var require_module_cjs = __commonJS({
             } else if (key === "__v_raw") {
               return target;
             }
-            return Reflect.get(shared.hasOwn(instrumentations, key) && key in target ? instrumentations : target, key, receiver);
+            return Reflect.get(
+              shared.hasOwn(instrumentations, key) && key in target ? instrumentations : target,
+              key,
+              receiver
+            );
           };
         }
         var mutableCollectionHandlers = {
@@ -1046,11 +1946,13 @@ var require_module_cjs = __commonJS({
         var shallowReadonlyCollectionHandlers = {
           get: /* @__PURE__ */ createInstrumentationGetter(true, true)
         };
-        function checkIdentityKeys(target, has2, key) {
+        function checkIdentityKeys(target, has, key) {
           const rawKey = toRaw2(key);
-          if (rawKey !== key && has2.call(target, rawKey)) {
-            const type = shared.toRawType(target);
-            console.warn(`Reactive ${type} contains both the raw and reactive versions of the same object${type === `Map` ? ` as keys` : ``}, which can lead to inconsistencies. Avoid differentiating between the raw and reactive versions of an object and only use the reactive version if possible.`);
+          if (rawKey !== key && has.call(target, rawKey)) {
+            const type2 = shared.toRawType(target);
+            warn2(
+              `Reactive ${type2} contains both the raw and reactive versions of the same object${type2 === `Map` ? ` as keys` : ``}, which can lead to inconsistencies. Avoid differentiating between the raw and reactive versions of an object and only use the reactive version if possible.`
+            );
           }
         }
         var reactiveMap = /* @__PURE__ */ new WeakMap();
@@ -1071,112 +1973,180 @@ var require_module_cjs = __commonJS({
               return 0;
           }
         }
-        function getTargetType(value) {
-          return value["__v_skip"] || !Object.isExtensible(value) ? 0 : targetTypeMap(shared.toRawType(value));
-        }
         function reactive3(target) {
-          if (target && target["__v_isReadonly"]) {
+          if (/* @__PURE__ */ isReadonly(target)) {
             return target;
           }
-          return createReactiveObject(target, false, mutableHandlers, mutableCollectionHandlers, reactiveMap);
+          return createReactiveObject(
+            target,
+            false,
+            mutableHandlers,
+            mutableCollectionHandlers,
+            reactiveMap
+          );
         }
         function shallowReactive(target) {
-          return createReactiveObject(target, false, shallowReactiveHandlers, shallowCollectionHandlers, shallowReactiveMap);
+          return createReactiveObject(
+            target,
+            false,
+            shallowReactiveHandlers,
+            shallowCollectionHandlers,
+            shallowReactiveMap
+          );
         }
         function readonly(target) {
-          return createReactiveObject(target, true, readonlyHandlers, readonlyCollectionHandlers, readonlyMap);
+          return createReactiveObject(
+            target,
+            true,
+            readonlyHandlers,
+            readonlyCollectionHandlers,
+            readonlyMap
+          );
         }
         function shallowReadonly(target) {
-          return createReactiveObject(target, true, shallowReadonlyHandlers, shallowReadonlyCollectionHandlers, shallowReadonlyMap);
+          return createReactiveObject(
+            target,
+            true,
+            shallowReadonlyHandlers,
+            shallowReadonlyCollectionHandlers,
+            shallowReadonlyMap
+          );
         }
         function createReactiveObject(target, isReadonly2, baseHandlers, collectionHandlers, proxyMap) {
           if (!shared.isObject(target)) {
             {
-              console.warn(`value cannot be made reactive: ${String(target)}`);
+              warn2(
+                `value cannot be made ${isReadonly2 ? "readonly" : "reactive"}: ${String(
+                  target
+                )}`
+              );
             }
             return target;
           }
           if (target["__v_raw"] && !(isReadonly2 && target["__v_isReactive"])) {
             return target;
           }
+          if (target["__v_skip"] || !Object.isExtensible(target)) {
+            return target;
+          }
           const existingProxy = proxyMap.get(target);
           if (existingProxy) {
             return existingProxy;
           }
-          const targetType = getTargetType(target);
+          const targetType = targetTypeMap(shared.toRawType(target));
           if (targetType === 0) {
             return target;
           }
-          const proxy = new Proxy(target, targetType === 2 ? collectionHandlers : baseHandlers);
+          const proxy = new Proxy(
+            target,
+            targetType === 2 ? collectionHandlers : baseHandlers
+          );
           proxyMap.set(target, proxy);
           return proxy;
         }
         function isReactive2(value) {
-          if (isReadonly(value)) {
-            return isReactive2(value["__v_raw"]);
+          if (/* @__PURE__ */ isReadonly(value)) {
+            return /* @__PURE__ */ isReactive2(value["__v_raw"]);
           }
           return !!(value && value["__v_isReactive"]);
         }
         function isReadonly(value) {
           return !!(value && value["__v_isReadonly"]);
         }
+        function isShallow(value) {
+          return !!(value && value["__v_isShallow"]);
+        }
         function isProxy(value) {
-          return isReactive2(value) || isReadonly(value);
+          return value ? !!value["__v_raw"] : false;
         }
         function toRaw2(observed) {
-          return observed && toRaw2(observed["__v_raw"]) || observed;
+          const raw2 = observed && observed["__v_raw"];
+          return raw2 ? /* @__PURE__ */ toRaw2(raw2) : observed;
         }
         function markRaw(value) {
-          shared.def(value, "__v_skip", true);
+          if (!shared.hasOwn(value, "__v_skip") && Object.isExtensible(value)) {
+            shared.def(value, "__v_skip", true);
+          }
           return value;
         }
-        var convert = (val) => shared.isObject(val) ? reactive3(val) : val;
+        var toReactive = (value) => shared.isObject(value) ? /* @__PURE__ */ reactive3(value) : value;
+        var toReadonly = (value) => shared.isObject(value) ? /* @__PURE__ */ readonly(value) : value;
         function isRef(r) {
-          return Boolean(r && r.__v_isRef === true);
+          return r ? r["__v_isRef"] === true : false;
         }
         function ref(value) {
-          return createRef(value);
+          return createRef(value, false);
         }
         function shallowRef(value) {
           return createRef(value, true);
         }
-        var RefImpl = class {
-          constructor(value, _shallow = false) {
-            this._shallow = _shallow;
-            this.__v_isRef = true;
-            this._rawValue = _shallow ? value : toRaw2(value);
-            this._value = _shallow ? value : convert(value);
-          }
-          get value() {
-            track2(toRaw2(this), "get", "value");
-            return this._value;
-          }
-          set value(newVal) {
-            newVal = this._shallow ? newVal : toRaw2(newVal);
-            if (shared.hasChanged(newVal, this._rawValue)) {
-              this._rawValue = newVal;
-              this._value = this._shallow ? newVal : convert(newVal);
-              trigger2(toRaw2(this), "set", "value", newVal);
-            }
-          }
-        };
-        function createRef(rawValue, shallow = false) {
-          if (isRef(rawValue)) {
+        function createRef(rawValue, shallow) {
+          if (/* @__PURE__ */ isRef(rawValue)) {
             return rawValue;
           }
           return new RefImpl(rawValue, shallow);
         }
+        var RefImpl = class {
+          constructor(value, isShallow2) {
+            this.dep = new Dep();
+            this["__v_isRef"] = true;
+            this["__v_isShallow"] = false;
+            this._rawValue = isShallow2 ? value : toRaw2(value);
+            this._value = isShallow2 ? value : toReactive(value);
+            this["__v_isShallow"] = isShallow2;
+          }
+          get value() {
+            {
+              this.dep.track({
+                target: this,
+                type: "get",
+                key: "value"
+              });
+            }
+            return this._value;
+          }
+          set value(newValue) {
+            const oldValue = this._rawValue;
+            const useDirectValue = this["__v_isShallow"] || isShallow(newValue) || isReadonly(newValue);
+            newValue = useDirectValue ? newValue : toRaw2(newValue);
+            if (shared.hasChanged(newValue, oldValue)) {
+              this._rawValue = newValue;
+              this._value = useDirectValue ? newValue : toReactive(newValue);
+              {
+                this.dep.trigger({
+                  target: this,
+                  type: "set",
+                  key: "value",
+                  newValue,
+                  oldValue
+                });
+              }
+            }
+          }
+        };
         function triggerRef(ref2) {
-          trigger2(toRaw2(ref2), "set", "value", ref2.value);
+          if (ref2.dep) {
+            {
+              ref2.dep.trigger({
+                target: ref2,
+                type: "set",
+                key: "value",
+                newValue: ref2._value
+              });
+            }
+          }
         }
         function unref(ref2) {
-          return isRef(ref2) ? ref2.value : ref2;
+          return /* @__PURE__ */ isRef(ref2) ? ref2.value : ref2;
+        }
+        function toValue(source) {
+          return shared.isFunction(source) ? source() : unref(source);
         }
         var shallowUnwrapHandlers = {
-          get: (target, key, receiver) => unref(Reflect.get(target, key, receiver)),
+          get: (target, key, receiver) => key === "__v_raw" ? target : unref(Reflect.get(target, key, receiver)),
           set: (target, key, value, receiver) => {
             const oldValue = target[key];
-            if (isRef(oldValue) && !isRef(value)) {
+            if (/* @__PURE__ */ isRef(oldValue) && !/* @__PURE__ */ isRef(value)) {
               oldValue.value = value;
               return true;
             } else {
@@ -1189,13 +2159,15 @@ var require_module_cjs = __commonJS({
         }
         var CustomRefImpl = class {
           constructor(factory) {
-            this.__v_isRef = true;
-            const { get: get3, set: set3 } = factory(() => track2(this, "get", "value"), () => trigger2(this, "set", "value"));
-            this._get = get3;
-            this._set = set3;
+            this["__v_isRef"] = true;
+            this._value = void 0;
+            const dep = this.dep = new Dep();
+            const { get: get2, set: set2 } = factory(dep.track.bind(dep), dep.trigger.bind(dep));
+            this._get = get2;
+            this._set = set2;
           }
           get value() {
-            return this._get();
+            return this._value = this._get();
           }
           set value(newVal) {
             this._set(newVal);
@@ -1206,100 +2178,418 @@ var require_module_cjs = __commonJS({
         }
         function toRefs(object) {
           if (!isProxy(object)) {
-            console.warn(`toRefs() expects a reactive object but received a plain one.`);
+            warn2(`toRefs() expects a reactive object but received a plain one.`);
           }
           const ret = shared.isArray(object) ? new Array(object.length) : {};
           for (const key in object) {
-            ret[key] = toRef(object, key);
+            ret[key] = propertyToRef(object, key);
           }
           return ret;
         }
         var ObjectRefImpl = class {
-          constructor(_object, _key) {
+          constructor(_object, key, _defaultValue) {
             this._object = _object;
-            this._key = _key;
-            this.__v_isRef = true;
+            this._defaultValue = _defaultValue;
+            this["__v_isRef"] = true;
+            this._value = void 0;
+            this._key = shared.isSymbol(key) ? key : String(key);
+            this._raw = toRaw2(_object);
+            let shallow = true;
+            let obj = _object;
+            if (!shared.isArray(_object) || shared.isSymbol(this._key) || !shared.isIntegerKey(this._key)) {
+              do {
+                shallow = !isProxy(obj) || isShallow(obj);
+              } while (shallow && (obj = obj["__v_raw"]));
+            }
+            this._shallow = shallow;
           }
           get value() {
-            return this._object[this._key];
+            let val = this._object[this._key];
+            if (this._shallow) {
+              val = unref(val);
+            }
+            return this._value = val === void 0 ? this._defaultValue : val;
           }
           set value(newVal) {
+            if (this._shallow && /* @__PURE__ */ isRef(this._raw[this._key])) {
+              const nestedRef = this._object[this._key];
+              if (/* @__PURE__ */ isRef(nestedRef)) {
+                nestedRef.value = newVal;
+                return;
+              }
+            }
             this._object[this._key] = newVal;
           }
+          get dep() {
+            return getDepFromReactive(this._raw, this._key);
+          }
         };
-        function toRef(object, key) {
-          return isRef(object[key]) ? object[key] : new ObjectRefImpl(object, key);
-        }
-        var ComputedRefImpl = class {
-          constructor(getter, _setter, isReadonly2) {
-            this._setter = _setter;
-            this._dirty = true;
-            this.__v_isRef = true;
-            this.effect = effect3(getter, {
-              lazy: true,
-              scheduler: () => {
-                if (!this._dirty) {
-                  this._dirty = true;
-                  trigger2(toRaw2(this), "set", "value");
-                }
-              }
-            });
-            this["__v_isReadonly"] = isReadonly2;
+        var GetterRefImpl = class {
+          constructor(_getter) {
+            this._getter = _getter;
+            this["__v_isRef"] = true;
+            this["__v_isReadonly"] = true;
+            this._value = void 0;
           }
           get value() {
-            const self2 = toRaw2(this);
-            if (self2._dirty) {
-              self2._value = this.effect();
-              self2._dirty = false;
-            }
-            track2(self2, "get", "value");
-            return self2._value;
-          }
-          set value(newValue) {
-            this._setter(newValue);
+            return this._value = this._getter();
           }
         };
-        function computed(getterOrOptions) {
+        function toRef(source, key, defaultValue) {
+          if (/* @__PURE__ */ isRef(source)) {
+            return source;
+          } else if (shared.isFunction(source)) {
+            return new GetterRefImpl(source);
+          } else if (shared.isObject(source) && arguments.length > 1) {
+            return propertyToRef(source, key, defaultValue);
+          } else {
+            return /* @__PURE__ */ ref(source);
+          }
+        }
+        function propertyToRef(source, key, defaultValue) {
+          return new ObjectRefImpl(source, key, defaultValue);
+        }
+        var ComputedRefImpl = class {
+          constructor(fn, setter, isSSR) {
+            this.fn = fn;
+            this.setter = setter;
+            this._value = void 0;
+            this.dep = new Dep(this);
+            this.__v_isRef = true;
+            this.deps = void 0;
+            this.depsTail = void 0;
+            this.flags = 16;
+            this.globalVersion = globalVersion - 1;
+            this.next = void 0;
+            this.effect = this;
+            this["__v_isReadonly"] = !setter;
+            this.isSSR = isSSR;
+          }
+          notify() {
+            this.flags |= 16;
+            if (!(this.flags & 8) && activeSub !== this) {
+              batch2(this, true);
+              return true;
+            }
+          }
+          get value() {
+            const link = this.dep.track({
+              target: this,
+              type: "get",
+              key: "value"
+            });
+            refreshComputed(this);
+            if (link) {
+              link.version = this.dep.version;
+            }
+            return this._value;
+          }
+          set value(newValue) {
+            if (this.setter) {
+              this.setter(newValue);
+            } else {
+              warn2("Write operation failed: computed value is readonly");
+            }
+          }
+        };
+        function computed(getterOrOptions, debugOptions, isSSR = false) {
           let getter;
           let setter;
           if (shared.isFunction(getterOrOptions)) {
             getter = getterOrOptions;
-            setter = () => {
-              console.warn("Write operation failed: computed value is readonly");
-            };
           } else {
             getter = getterOrOptions.get;
             setter = getterOrOptions.set;
           }
-          return new ComputedRefImpl(getter, setter, shared.isFunction(getterOrOptions) || !getterOrOptions.set);
+          const cRef = new ComputedRefImpl(getter, setter, isSSR);
+          if (debugOptions && !isSSR) {
+            cRef.onTrack = debugOptions.onTrack;
+            cRef.onTrigger = debugOptions.onTrigger;
+          }
+          return cRef;
         }
+        var TrackOpTypes = {
+          "GET": "get",
+          "HAS": "has",
+          "ITERATE": "iterate"
+        };
+        var TriggerOpTypes = {
+          "SET": "set",
+          "ADD": "add",
+          "DELETE": "delete",
+          "CLEAR": "clear"
+        };
+        var ReactiveFlags = {
+          "SKIP": "__v_skip",
+          "IS_REACTIVE": "__v_isReactive",
+          "IS_READONLY": "__v_isReadonly",
+          "IS_SHALLOW": "__v_isShallow",
+          "RAW": "__v_raw",
+          "IS_REF": "__v_isRef"
+        };
+        var WatchErrorCodes = {
+          "WATCH_GETTER": 2,
+          "2": "WATCH_GETTER",
+          "WATCH_CALLBACK": 3,
+          "3": "WATCH_CALLBACK",
+          "WATCH_CLEANUP": 4,
+          "4": "WATCH_CLEANUP"
+        };
+        var INITIAL_WATCHER_VALUE = {};
+        var cleanupMap = /* @__PURE__ */ new WeakMap();
+        var activeWatcher = void 0;
+        function getCurrentWatcher() {
+          return activeWatcher;
+        }
+        function onWatcherCleanup(cleanupFn, failSilently = false, owner = activeWatcher) {
+          if (owner) {
+            let cleanups2 = cleanupMap.get(owner);
+            if (!cleanups2)
+              cleanupMap.set(owner, cleanups2 = []);
+            cleanups2.push(cleanupFn);
+          } else if (!failSilently) {
+            warn2(
+              `onWatcherCleanup() was called when there was no active watcher to associate with.`
+            );
+          }
+        }
+        function watch2(source, cb, options = shared.EMPTY_OBJ) {
+          const { immediate, deep, once: once2, scheduler: scheduler2, augmentJob, call } = options;
+          const warnInvalidSource = (s) => {
+            (options.onWarn || warn2)(
+              `Invalid watch source: `,
+              s,
+              `A watch source can only be a getter/effect function, a ref, a reactive object, or an array of these types.`
+            );
+          };
+          const reactiveGetter = (source2) => {
+            if (deep)
+              return source2;
+            if (isShallow(source2) || deep === false || deep === 0)
+              return traverse(source2, 1);
+            return traverse(source2);
+          };
+          let effect4;
+          let getter;
+          let cleanup;
+          let boundCleanup;
+          let forceTrigger = false;
+          let isMultiSource = false;
+          if (isRef(source)) {
+            getter = () => source.value;
+            forceTrigger = isShallow(source);
+          } else if (isReactive2(source)) {
+            getter = () => reactiveGetter(source);
+            forceTrigger = true;
+          } else if (shared.isArray(source)) {
+            isMultiSource = true;
+            forceTrigger = source.some((s) => isReactive2(s) || isShallow(s));
+            getter = () => source.map((s) => {
+              if (isRef(s)) {
+                return s.value;
+              } else if (isReactive2(s)) {
+                return reactiveGetter(s);
+              } else if (shared.isFunction(s)) {
+                return call ? call(s, 2) : s();
+              } else {
+                warnInvalidSource(s);
+              }
+            });
+          } else if (shared.isFunction(source)) {
+            if (cb) {
+              getter = call ? () => call(source, 2) : source;
+            } else {
+              getter = () => {
+                if (cleanup) {
+                  pauseTracking();
+                  try {
+                    cleanup();
+                  } finally {
+                    resetTracking();
+                  }
+                }
+                const currentEffect = activeWatcher;
+                activeWatcher = effect4;
+                try {
+                  return call ? call(source, 3, [boundCleanup]) : source(boundCleanup);
+                } finally {
+                  activeWatcher = currentEffect;
+                }
+              };
+            }
+          } else {
+            getter = shared.NOOP;
+            warnInvalidSource(source);
+          }
+          if (cb && deep) {
+            const baseGetter = getter;
+            const depth = deep === true ? Infinity : deep;
+            getter = () => traverse(baseGetter(), depth);
+          }
+          const scope2 = getCurrentScope();
+          const watchHandle = () => {
+            effect4.stop();
+            if (scope2 && scope2.active) {
+              shared.remove(scope2.effects, effect4);
+            }
+          };
+          if (once2 && cb) {
+            const _cb = cb;
+            cb = (...args) => {
+              const res = _cb(...args);
+              watchHandle();
+              return res;
+            };
+          }
+          let oldValue = isMultiSource ? new Array(source.length).fill(INITIAL_WATCHER_VALUE) : INITIAL_WATCHER_VALUE;
+          const job = (immediateFirstRun) => {
+            if (!(effect4.flags & 1) || !effect4.dirty && !immediateFirstRun) {
+              return;
+            }
+            if (cb) {
+              const newValue = effect4.run();
+              if (immediateFirstRun || deep || forceTrigger || (isMultiSource ? newValue.some((v, i) => shared.hasChanged(v, oldValue[i])) : shared.hasChanged(newValue, oldValue))) {
+                if (cleanup) {
+                  cleanup();
+                }
+                const currentWatcher = activeWatcher;
+                activeWatcher = effect4;
+                try {
+                  const args = [
+                    newValue,
+                    oldValue === INITIAL_WATCHER_VALUE ? void 0 : isMultiSource && oldValue[0] === INITIAL_WATCHER_VALUE ? [] : oldValue,
+                    boundCleanup
+                  ];
+                  oldValue = newValue;
+                  call ? call(cb, 3, args) : cb(...args);
+                } finally {
+                  activeWatcher = currentWatcher;
+                }
+              }
+            } else {
+              effect4.run();
+            }
+          };
+          if (augmentJob) {
+            augmentJob(job);
+          }
+          effect4 = new ReactiveEffect(getter);
+          effect4.scheduler = scheduler2 ? () => scheduler2(job, false) : job;
+          boundCleanup = (fn) => onWatcherCleanup(fn, false, effect4);
+          cleanup = effect4.onStop = () => {
+            const cleanups2 = cleanupMap.get(effect4);
+            if (cleanups2) {
+              if (call) {
+                call(cleanups2, 4);
+              } else {
+                for (const cleanup2 of cleanups2)
+                  cleanup2();
+              }
+              cleanupMap.delete(effect4);
+            }
+          };
+          {
+            effect4.onTrack = options.onTrack;
+            effect4.onTrigger = options.onTrigger;
+          }
+          if (cb) {
+            if (immediate) {
+              job(true);
+            } else {
+              oldValue = effect4.run();
+            }
+          } else if (scheduler2) {
+            scheduler2(job.bind(null, true), true);
+          } else {
+            effect4.run();
+          }
+          watchHandle.pause = effect4.pause.bind(effect4);
+          watchHandle.resume = effect4.resume.bind(effect4);
+          watchHandle.stop = watchHandle;
+          return watchHandle;
+        }
+        function traverse(value, depth = Infinity, seen) {
+          if (depth <= 0 || !shared.isObject(value) || value["__v_skip"]) {
+            return value;
+          }
+          seen = seen || /* @__PURE__ */ new Map();
+          if ((seen.get(value) || 0) >= depth) {
+            return value;
+          }
+          seen.set(value, depth);
+          depth--;
+          if (isRef(value)) {
+            traverse(value.value, depth, seen);
+          } else if (shared.isArray(value)) {
+            for (let i = 0; i < value.length; i++) {
+              traverse(value[i], depth, seen);
+            }
+          } else if (shared.isSet(value) || shared.isMap(value)) {
+            value.forEach((v) => {
+              traverse(v, depth, seen);
+            });
+          } else if (shared.isPlainObject(value)) {
+            for (const key in value) {
+              traverse(value[key], depth, seen);
+            }
+            for (const key of Object.getOwnPropertySymbols(value)) {
+              if (Object.prototype.propertyIsEnumerable.call(value, key)) {
+                traverse(value[key], depth, seen);
+              }
+            }
+          }
+          return value;
+        }
+        exports2.ARRAY_ITERATE_KEY = ARRAY_ITERATE_KEY;
+        exports2.EffectFlags = EffectFlags;
+        exports2.EffectScope = EffectScope;
         exports2.ITERATE_KEY = ITERATE_KEY;
+        exports2.MAP_KEY_ITERATE_KEY = MAP_KEY_ITERATE_KEY;
+        exports2.ReactiveEffect = ReactiveEffect;
+        exports2.ReactiveFlags = ReactiveFlags;
+        exports2.TrackOpTypes = TrackOpTypes;
+        exports2.TriggerOpTypes = TriggerOpTypes;
+        exports2.WatchErrorCodes = WatchErrorCodes;
         exports2.computed = computed;
         exports2.customRef = customRef;
         exports2.effect = effect3;
+        exports2.effectScope = effectScope;
         exports2.enableTracking = enableTracking;
+        exports2.getCurrentScope = getCurrentScope;
+        exports2.getCurrentWatcher = getCurrentWatcher;
         exports2.isProxy = isProxy;
         exports2.isReactive = isReactive2;
         exports2.isReadonly = isReadonly;
         exports2.isRef = isRef;
+        exports2.isShallow = isShallow;
         exports2.markRaw = markRaw;
+        exports2.onEffectCleanup = onEffectCleanup;
+        exports2.onScopeDispose = onScopeDispose;
+        exports2.onWatcherCleanup = onWatcherCleanup;
         exports2.pauseTracking = pauseTracking;
         exports2.proxyRefs = proxyRefs;
         exports2.reactive = reactive3;
+        exports2.reactiveReadArray = reactiveReadArray;
         exports2.readonly = readonly;
         exports2.ref = ref;
         exports2.resetTracking = resetTracking;
         exports2.shallowReactive = shallowReactive;
+        exports2.shallowReadArray = shallowReadArray;
         exports2.shallowReadonly = shallowReadonly;
         exports2.shallowRef = shallowRef;
         exports2.stop = stop2;
         exports2.toRaw = toRaw2;
+        exports2.toReactive = toReactive;
+        exports2.toReadonly = toReadonly;
         exports2.toRef = toRef;
         exports2.toRefs = toRefs;
+        exports2.toValue = toValue;
         exports2.track = track2;
+        exports2.traverse = traverse;
         exports2.trigger = trigger2;
         exports2.triggerRef = triggerRef;
         exports2.unref = unref;
+        exports2.watch = watch2;
       }
     });
     var require_reactivity = __commonJS2({
@@ -1322,12 +2612,24 @@ var require_module_cjs = __commonJS({
     var flushing = false;
     var queue = [];
     var lastFlushedIndex = -1;
+    var queueNeedsSort = false;
+    var transactionActive = false;
     function scheduler(callback) {
       queueJob(callback);
     }
+    function startTransaction() {
+      transactionActive = true;
+    }
+    function commitTransaction() {
+      transactionActive = false;
+      queueFlush();
+    }
     function queueJob(job) {
-      if (!queue.includes(job))
+      if (!queue.includes(job)) {
         queue.push(job);
+        if (job._x_schedulerPriority !== void 0)
+          queueNeedsSort = true;
+      }
       queueFlush();
     }
     function dequeueJob(job) {
@@ -1337,6 +2639,8 @@ var require_module_cjs = __commonJS({
     }
     function queueFlush() {
       if (!flushing && !flushPending) {
+        if (transactionActive)
+          return;
         flushPending = true;
         queueMicrotask(flushJobs);
       }
@@ -1345,17 +2649,58 @@ var require_module_cjs = __commonJS({
       flushPending = false;
       flushing = true;
       for (let i = 0; i < queue.length; i++) {
+        if (queueNeedsSort)
+          sortPendingJobs(i);
         queue[i]();
         lastFlushedIndex = i;
       }
       queue.length = 0;
       lastFlushedIndex = -1;
+      queueNeedsSort = false;
       flushing = false;
+    }
+    function sortPendingJobs(start22) {
+      let depths = /* @__PURE__ */ new Map();
+      let sorted = queue.slice(start22).sort((a, b) => compareJobs(a, b, depths));
+      for (let i = 0; i < sorted.length; i++) {
+        queue[start22 + i] = sorted[i];
+      }
+      queueNeedsSort = false;
+    }
+    function compareJobs(a, b, depths) {
+      if (!isStructural(a))
+        return isStructural(b) ? 1 : 0;
+      if (!isStructural(b))
+        return -1;
+      let depthDifference = getElementDepth(a._x_schedulerPriority.el, depths) - getElementDepth(b._x_schedulerPriority.el, depths);
+      return depthDifference || a._x_schedulerPriority.order - b._x_schedulerPriority.order;
+    }
+    function isStructural(job) {
+      return job._x_schedulerPriority !== void 0;
+    }
+    function getElementDepth(el, depths) {
+      if (depths.has(el))
+        return depths.get(el);
+      let depth = 0;
+      let owner = el;
+      while (el) {
+        depth++;
+        if (el._x_teleportBack) {
+          el = el._x_teleportBack;
+        } else if (typeof ShadowRoot === "function" && el.parentNode instanceof ShadowRoot) {
+          el = el.parentNode.host;
+        } else {
+          el = el.parentElement;
+        }
+      }
+      depths.set(owner, depth);
+      return depth;
     }
     var reactive;
     var effect;
     var release;
     var raw;
+    var nextStructuralEffectOrder = 0;
     var shouldSchedule = true;
     function disableEffectScheduling(callback) {
       shouldSchedule = false;
@@ -1380,8 +2725,12 @@ var require_module_cjs = __commonJS({
     function elementBoundEffect(el) {
       let cleanup = () => {
       };
-      let wrappedEffect = (callback) => {
+      let wrappedEffect = (callback, options) => {
+        let priority = (options == null ? void 0 : options.priority) === "structural" ? nextStructuralEffectOrder++ : void 0;
         let effectReference = effect(callback);
+        if (priority !== void 0 && effectReference !== void 0) {
+          effectReference._x_schedulerPriority = { el, order: priority };
+        }
         if (!el._x_effects) {
           el._x_effects = /* @__PURE__ */ new Set();
           el._x_runEffects = () => {
@@ -1404,20 +2753,35 @@ var require_module_cjs = __commonJS({
     function watch(getter, callback) {
       let firstTime = true;
       let oldValue;
+      let oldValueJSON;
       let effectReference = effect(() => {
         let value = getter();
-        JSON.stringify(value);
+        let newJSON = JSON.stringify(value);
         if (!firstTime) {
-          queueMicrotask(() => {
-            callback(value, oldValue);
-            oldValue = value;
-          });
-        } else {
-          oldValue = value;
+          if (typeof value === "object" || value !== oldValue) {
+            let previousValue = typeof oldValue === "object" ? JSON.parse(oldValueJSON) : oldValue;
+            queueMicrotask(() => {
+              callback(value, previousValue);
+            });
+          }
         }
+        oldValue = value;
+        oldValueJSON = newJSON;
         firstTime = false;
       });
-      return () => release(effectReference);
+      return () => {
+        dequeueJob(effectReference);
+        release(effectReference);
+      };
+    }
+    async function transaction(callback) {
+      startTransaction();
+      try {
+        await callback();
+        await Promise.resolve();
+      } finally {
+        commitTransaction();
+      }
     }
     var onAttributeAddeds = [];
     var onElRemoveds = [];
@@ -1484,13 +2848,22 @@ var require_module_cjs = __commonJS({
         }
       });
     }
+    function flushPendingMutations() {
+      while (queuedMutations.length > 0)
+        queuedMutations.shift()();
+      let records = observer.takeRecords();
+      if (records.length > 0)
+        onMutate(records);
+    }
     function mutateDom(callback) {
       if (!currentlyObserving)
         return callback();
       stopObservingMutations();
-      let result = callback();
-      startObservingMutations();
-      return result;
+      try {
+        return callback();
+      } finally {
+        startObservingMutations();
+      }
     }
     var isCollecting = false;
     var deferredMutations = [];
@@ -1602,6 +2975,13 @@ var require_module_cjs = __commonJS({
     function mergeProxies(objects) {
       return new Proxy({ objects }, mergeProxyTrap);
     }
+    function keyInPrototypeChain(obj, key) {
+      if (obj === null || obj === Object.prototype)
+        return null;
+      if (Object.prototype.hasOwnProperty.call(obj, key))
+        return obj;
+      return keyInPrototypeChain(Object.getPrototypeOf(obj), key);
+    }
     var mergeProxyTrap = {
       ownKeys({ objects }) {
         return Array.from(
@@ -1627,9 +3007,14 @@ var require_module_cjs = __commonJS({
         );
       },
       set({ objects }, name, value, thisProxy) {
-        const target = objects.find(
-          (obj) => Object.prototype.hasOwnProperty.call(obj, name)
-        ) || objects[objects.length - 1];
+        let target;
+        for (const obj of objects) {
+          target = keyInPrototypeChain(obj, name);
+          if (target)
+            break;
+        }
+        if (!target)
+          target = objects[objects.length - 1];
         const descriptor = Object.getOwnPropertyDescriptor(target, name);
         if ((descriptor == null ? void 0 : descriptor.set) && (descriptor == null ? void 0 : descriptor.get))
           return descriptor.set.call(thisProxy, value) || true;
@@ -1643,8 +3028,9 @@ var require_module_cjs = __commonJS({
         return acc;
       }, {});
     }
-    function initInterceptors(data2) {
-      let isObject2 = (val) => typeof val === "object" && !Array.isArray(val) && val !== null;
+    function initInterceptors(data2, cleanup = () => {
+    }) {
+      let isObject22 = (val) => typeof val === "object" && !Array.isArray(val) && val !== null;
       let recurse = (obj, basePath = "") => {
         Object.entries(Object.getOwnPropertyDescriptors(obj)).forEach(([key, { value, enumerable }]) => {
           if (enumerable === false || value === void 0)
@@ -1653,9 +3039,9 @@ var require_module_cjs = __commonJS({
             return;
           let path = basePath === "" ? key : `${basePath}.${key}`;
           if (typeof value === "object" && value !== null && value._x_interceptor) {
-            obj[key] = value.initialize(data2, path, key);
+            obj[key] = value.initialize(data2, path, key, cleanup);
           } else {
-            if (isObject2(value) && value !== obj && !(value instanceof Element)) {
+            if (isObject22(value) && value !== obj && !(value instanceof Element)) {
               recurse(value, path);
             }
           }
@@ -1668,18 +3054,18 @@ var require_module_cjs = __commonJS({
       let obj = {
         initialValue: void 0,
         _x_interceptor: true,
-        initialize(data2, path, key) {
-          return callback(this.initialValue, () => get(data2, path), (value) => set(data2, path, value), path, key);
+        initialize(data2, path, key, cleanup) {
+          return callback(this.initialValue, () => get(data2, path), (value) => set(data2, path, value), path, key, cleanup);
         }
       };
       mutateObj(obj);
       return (initialValue) => {
         if (typeof initialValue === "object" && initialValue !== null && initialValue._x_interceptor) {
           let initialize = obj.initialize.bind(obj);
-          obj.initialize = (data2, path, key) => {
-            let innerValue = initialValue.initialize(data2, path, key);
+          obj.initialize = (data2, path, key, cleanup) => {
+            let innerValue = initialValue.initialize(data2, path, key, cleanup);
             obj.initialValue = innerValue;
-            return initialize(data2, path, key);
+            return initialize(data2, path, key, cleanup);
           };
         } else {
           obj.initialValue = initialValue;
@@ -1770,7 +3156,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     function evaluateLater(...args) {
       return theEvaluatorFunction(...args);
     }
-    var theEvaluatorFunction = normalEvaluator;
+    var theEvaluatorFunction = () => {
+    };
     function setEvaluator(newEvaluator) {
       theEvaluatorFunction = newEvaluator;
     }
@@ -1919,14 +3306,14 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       if (el._x_virtualDirectives) {
         let vAttributes = Object.entries(el._x_virtualDirectives).map(([name, value]) => ({ name, value }));
         let staticAttributes = attributesOnly(vAttributes);
-        vAttributes = vAttributes.map((attribute) => {
-          if (staticAttributes.find((attr) => attr.name === attribute.name)) {
+        vAttributes = vAttributes.map((attribute2) => {
+          if (staticAttributes.find((attr) => attr.name === attribute2.name)) {
             return {
-              name: `x-bind:${attribute.name}`,
-              value: `"${attribute.value}"`
+              name: `x-bind:${attribute2.name}`,
+              value: JSON.stringify(String(attribute2.value))
             };
           }
-          return attribute;
+          return attribute2;
         });
         attributes = attributes.concat(vAttributes);
       }
@@ -2036,8 +3423,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     var directiveOrder = [
       "ignore",
       "ref",
-      "data",
       "id",
+      "data",
       "anchor",
       "bind",
       "init",
@@ -2055,16 +3442,6 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       let typeB = directiveOrder.indexOf(b.type) === -1 ? DEFAULT : b.type;
       return directiveOrder.indexOf(typeA) - directiveOrder.indexOf(typeB);
     }
-    function dispatch3(el, name, detail = {}) {
-      el.dispatchEvent(
-        new CustomEvent(name, {
-          detail,
-          bubbles: true,
-          composed: true,
-          cancelable: true
-        })
-      );
-    }
     function walk(el, callback) {
       if (typeof ShadowRoot === "function" && el instanceof ShadowRoot) {
         Array.from(el.children).forEach((el2) => walk(el2, callback));
@@ -2079,6 +3456,161 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         walk(node, callback, false);
         node = node.nextElementSibling;
       }
+    }
+    var isCloning = false;
+    function skipDuringClone(callback, fallback2 = () => {
+    }) {
+      return (...args) => isCloning ? fallback2(...args) : callback(...args);
+    }
+    function onlyDuringClone(callback) {
+      return (...args) => isCloning && callback(...args);
+    }
+    var interceptors2 = [];
+    function interceptClone(callback) {
+      interceptors2.push(callback);
+    }
+    function cloneNode(from, to) {
+      interceptors2.forEach((i) => i(from, to));
+      isCloning = true;
+      dontRegisterReactiveSideEffects(() => {
+        initTree(to, (el, callback) => {
+          callback(el, () => {
+          });
+        });
+      });
+      isCloning = false;
+    }
+    var isCloningLegacy = false;
+    function clone(oldEl, newEl) {
+      if (!newEl._x_dataStack)
+        newEl._x_dataStack = oldEl._x_dataStack;
+      isCloning = true;
+      isCloningLegacy = true;
+      dontRegisterReactiveSideEffects(() => {
+        cloneTree(newEl);
+      });
+      isCloning = false;
+      isCloningLegacy = false;
+    }
+    function cloneTree(el) {
+      let hasRunThroughFirstEl = false;
+      let shallowWalker = (el2, callback) => {
+        walk(el2, (el3, skip) => {
+          if (hasRunThroughFirstEl && isRoot(el3))
+            return skip();
+          hasRunThroughFirstEl = true;
+          callback(el3, skip);
+        });
+      };
+      initTree(el, shallowWalker);
+    }
+    function dontRegisterReactiveSideEffects(callback) {
+      let cache = effect;
+      overrideEffect((callback2, el) => {
+        let storedEffect = cache(callback2);
+        release(storedEffect);
+        return () => {
+        };
+      });
+      callback();
+      overrideEffect(cache);
+    }
+    var activeDefers = 0;
+    function deferInit2(el, promise) {
+      let record = el._x_deferInit;
+      if (!record) {
+        record = el._x_deferInit = {
+          pending: 0,
+          ownsIgnore: !el._x_ignore,
+          queuedAttributes: /* @__PURE__ */ new Map()
+        };
+        if (record.ownsIgnore)
+          el._x_ignore = true;
+        activeDefers++;
+      }
+      record.pending++;
+      Promise.resolve(promise).catch((error2) => {
+        try {
+          handleError(error2, el);
+        } catch (error3) {
+          setTimeout(() => {
+            throw error3;
+          }, 0);
+        }
+      }).then(() => settle(el, record));
+    }
+    function settle(el, record) {
+      record.pending--;
+      if (record.pending > 0)
+        return;
+      flushPendingMutations();
+      if (record.pending > 0)
+        return;
+      if (el._x_deferInit !== record)
+        return;
+      delete el._x_deferInit;
+      if (record.ownsIgnore)
+        delete el._x_ignore;
+      activeDefers--;
+      if (!el.isConnected)
+        return;
+      replayQueuedAttributes(record);
+      initTree(el);
+    }
+    function queueAttributesForDeferredTree(el, attrs) {
+      if (activeDefers === 0)
+        return false;
+      let root = findClosest(el, (i) => i._x_deferInit);
+      if (!root)
+        return false;
+      queueInto(root._x_deferInit, el, attrs.map(({ name }) => name));
+      return true;
+    }
+    function queueInto(record, el, names) {
+      let entry = record.queuedAttributes.get(el);
+      if (!entry || entry.marker !== el._x_marker) {
+        entry = { marker: el._x_marker, names: /* @__PURE__ */ new Set() };
+        record.queuedAttributes.set(el, entry);
+      }
+      names.forEach((name) => entry.names.add(name));
+    }
+    function replayQueuedAttributes(record) {
+      record.queuedAttributes.forEach((entry, el) => {
+        if (!el.isConnected)
+          return;
+        if (!el._x_marker)
+          return;
+        if (el._x_marker !== entry.marker)
+          return;
+        let suspendedAncestor = findClosest(el, (i) => i._x_deferInit);
+        if (suspendedAncestor) {
+          queueInto(suspendedAncestor._x_deferInit, el, Array.from(entry.names));
+          return;
+        }
+        let attrs = Array.from(entry.names).filter((name) => el.hasAttribute(name)).map((name) => ({ name, value: el.getAttribute(name) }));
+        if (attrs.length === 0)
+          return;
+        directives(el, attrs).forEach((handle) => handle());
+      });
+    }
+    interceptClone((from, to) => {
+      if (activeDefers === 0)
+        return;
+      if (!from || from.nodeType !== 1 || !to || to.nodeType !== 1)
+        return;
+      if (findClosest(from, (i) => i._x_deferInit))
+        to._x_ignore = true;
+    });
+    function dispatch3(el, name, detail = {}, options = {}) {
+      return el.dispatchEvent(
+        new CustomEvent(name, {
+          detail,
+          bubbles: true,
+          composed: true,
+          cancelable: true,
+          ...options
+        })
+      );
     }
     function warn(message, ...args) {
       console.warn(`Alpine Warning: ${message}`, ...args);
@@ -2096,6 +3628,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       onElAdded((el) => initTree(el, walk));
       onElRemoved((el) => destroyTree(el));
       onAttributesAdded((el, attrs) => {
+        if (queueAttributesForDeferredTree(el, attrs))
+          return;
         directives(el, attrs).forEach((handle) => handle());
       });
       let outNestedComponents = (el) => !closestRoot(el.parentElement, true);
@@ -2134,7 +3668,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       if (callback(el))
         return el;
       if (el._x_teleportBack)
-        el = el._x_teleportBack;
+        return findClosest(el._x_teleportBack, callback);
       if (el.parentNode instanceof ShadowRoot) {
         return findClosest(el.parentNode.host, callback);
       }
@@ -2225,9 +3759,11 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       }
       return setClassesFromString(el, value);
     }
+    function splitClasses(classString) {
+      return classString.split(/\s/).filter(Boolean);
+    }
     function setClassesFromString(el, classString) {
-      let split = (classString2) => classString2.split(" ").filter(Boolean);
-      let missingClasses = (classString2) => classString2.split(" ").filter((i) => !el.classList.contains(i)).filter(Boolean);
+      let missingClasses = (classString2) => splitClasses(classString2).filter((i) => !el.classList.contains(i)).filter(Boolean);
       let addClassesAndReturnUndo = (classes) => {
         el.classList.add(...classes);
         return () => {
@@ -2238,9 +3774,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       return addClassesAndReturnUndo(missingClasses(classString));
     }
     function setClassesFromObject(el, classObject) {
-      let split = (classString) => classString.split(" ").filter(Boolean);
-      let forAdd = Object.entries(classObject).flatMap(([classString, bool]) => bool ? split(classString) : false).filter(Boolean);
-      let forRemove = Object.entries(classObject).flatMap(([classString, bool]) => !bool ? split(classString) : false).filter(Boolean);
+      let forAdd = Object.entries(classObject).flatMap(([classString, bool]) => bool ? splitClasses(classString) : false).filter(Boolean);
+      let forRemove = Object.entries(classObject).flatMap(([classString, bool]) => !bool ? splitClasses(classString) : false).filter(Boolean);
       let added = [];
       let removed = [];
       forRemove.forEach((i) => {
@@ -2581,64 +4116,6 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       }
       return rawValue;
     }
-    var isCloning = false;
-    function skipDuringClone(callback, fallback2 = () => {
-    }) {
-      return (...args) => isCloning ? fallback2(...args) : callback(...args);
-    }
-    function onlyDuringClone(callback) {
-      return (...args) => isCloning && callback(...args);
-    }
-    var interceptors2 = [];
-    function interceptClone(callback) {
-      interceptors2.push(callback);
-    }
-    function cloneNode(from, to) {
-      interceptors2.forEach((i) => i(from, to));
-      isCloning = true;
-      dontRegisterReactiveSideEffects(() => {
-        initTree(to, (el, callback) => {
-          callback(el, () => {
-          });
-        });
-      });
-      isCloning = false;
-    }
-    var isCloningLegacy = false;
-    function clone(oldEl, newEl) {
-      if (!newEl._x_dataStack)
-        newEl._x_dataStack = oldEl._x_dataStack;
-      isCloning = true;
-      isCloningLegacy = true;
-      dontRegisterReactiveSideEffects(() => {
-        cloneTree(newEl);
-      });
-      isCloning = false;
-      isCloningLegacy = false;
-    }
-    function cloneTree(el) {
-      let hasRunThroughFirstEl = false;
-      let shallowWalker = (el2, callback) => {
-        walk(el2, (el3, skip) => {
-          if (hasRunThroughFirstEl && isRoot(el3))
-            return skip();
-          hasRunThroughFirstEl = true;
-          callback(el3, skip);
-        });
-      };
-      initTree(el, shallowWalker);
-    }
-    function dontRegisterReactiveSideEffects(callback) {
-      let cache = effect;
-      overrideEffect((callback2, el) => {
-        let storedEffect = cache(callback2);
-        release(storedEffect);
-        return () => {
-        };
-      });
-      callback();
-      overrideEffect(cache);
-    }
     function bind(el, name, value, modifiers = []) {
       if (!el._x_bindings)
         el._x_bindings = reactive({});
@@ -2668,13 +4145,6 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         if (el.attributes.value === void 0) {
           el.value = value;
         }
-        if (window.fromModel) {
-          if (typeof value === "boolean") {
-            el.checked = safeParseBoolean(el.value) === value;
-          } else {
-            el.checked = checkedAttrLooseCompare(el.value, value);
-          }
-        }
       } else if (isCheckbox(el)) {
         if (Number.isInteger(value)) {
           el.value = value;
@@ -2689,8 +4159,10 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         }
       } else if (el.tagName === "SELECT") {
         updateSelect(el, value);
+      } else if (el.tagName === "OPTION") {
+        bindAttribute(el, "value", value);
       } else {
-        if (el.value === value)
+        if (el.value === value && (typeof value !== "object" || value === null))
           return;
         el.value = value === void 0 ? "" : value;
       }
@@ -2715,6 +4187,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       } else {
         if (isBooleanAttr(name))
           value = name;
+        if (isObjectAttr(value))
+          value = JSON.stringify(value);
         setIfChanged(el, name, value);
       }
     }
@@ -2785,6 +4259,9 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     }
     function attributeShouldntBePreservedIfFalsy(name) {
       return !["aria-pressed", "aria-checked", "aria-expanded", "aria-selected"].includes(name);
+    }
+    function isObjectAttr(value) {
+      return typeof value === "object" && value !== null;
     }
     function getBinding(el, name, fallback2) {
       if (el._x_bindings && el._x_bindings[name] !== void 0)
@@ -2867,6 +4344,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         innerHash = JSON.stringify(innerGet());
       });
       return () => {
+        dequeueJob(reference);
         release(reference);
       };
     }
@@ -2888,7 +4366,12 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         return stores[name];
       }
       stores[name] = value;
-      initInterceptors(stores[name]);
+      if (typeof value === "object" && value !== null && value._x_interceptor) {
+        stores[name] = value.initialize(stores, name, name, () => {
+        });
+      } else {
+        initInterceptors(stores[name]);
+      }
       if (typeof value === "object" && value !== null && value.hasOwnProperty("init") && typeof value.init === "function") {
         stores[name].init();
       }
@@ -2925,14 +4408,14 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         cleanupRunners.pop()();
       let attributes = Object.entries(obj).map(([name, value]) => ({ name, value }));
       let staticAttributes = attributesOnly(attributes);
-      attributes = attributes.map((attribute) => {
-        if (staticAttributes.find((attr) => attr.name === attribute.name)) {
+      attributes = attributes.map((attribute2) => {
+        if (staticAttributes.find((attr) => attr.name === attribute2.name)) {
           return {
-            name: `x-bind:${attribute.name}`,
-            value: `"${attribute.value}"`
+            name: `x-bind:${attribute2.name}`,
+            value: JSON.stringify(String(attribute2.value))
           };
         }
-        return attribute;
+        return attribute2;
       });
       directives(el, attributes, original).map((handle) => {
         cleanupRunners.push(handle.runCleanups);
@@ -2960,7 +4443,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       });
       return obj;
     }
-    var Alpine24 = {
+    var Alpine27 = {
       get reactive() {
         return reactive;
       },
@@ -2973,7 +4456,10 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       get raw() {
         return raw;
       },
-      version: "3.15.5",
+      get transaction() {
+        return transaction;
+      },
+      version: "3.17.6",
       flushAndStopDeferringMutations,
       dontAutoEvaluateFunctions,
       disableEffectScheduling,
@@ -3008,6 +4494,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       transition,
       setStyles,
       mutateDom,
+      deferInit: deferInit2,
       directive: directive2,
       entangle,
       throttle: throttle2,
@@ -3031,7 +4518,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       data,
       bind: bind2
     };
-    var alpine_default = Alpine24;
+    var alpine_default = Alpine27;
     var import_reactivity10 = __toESM2(require_reactivity());
     magic("nextTick", () => nextTick);
     magic("dispatch", (el) => dispatch3.bind(dispatch3, el));
@@ -3128,7 +4615,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
           return;
         el._x_removeModelListeners["default"]();
         let outerGet = el._x_model.get;
-        let outerSet = el._x_model.set;
+        let outerSet = el._x_model.setWithModifiers;
         let releaseEntanglement = entangle(
           {
             get() {
@@ -3178,8 +4665,8 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         }
       };
       mutateDom(() => {
-        placeInDom(clone2, target, modifiers);
         skipDuringClone(() => {
+          placeInDom(clone2, target, modifiers);
           initTree(clone2);
         })();
       });
@@ -3228,24 +4715,16 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         event = dotSyntax(event);
       if (modifiers.includes("camel"))
         event = camelCase2(event);
-      if (modifiers.includes("passive"))
-        options.passive = true;
       if (modifiers.includes("capture"))
         options.capture = true;
       if (modifiers.includes("window"))
         listenerTarget = window;
       if (modifiers.includes("document"))
         listenerTarget = document;
-      if (modifiers.includes("debounce")) {
-        let nextModifier = modifiers[modifiers.indexOf("debounce") + 1] || "invalid-wait";
-        let wait = isNumeric(nextModifier.split("ms")[0]) ? Number(nextModifier.split("ms")[0]) : 250;
-        handler4 = debounce2(handler4, wait);
+      if (modifiers.includes("passive")) {
+        options.passive = modifiers[modifiers.indexOf("passive") + 1] !== "false";
       }
-      if (modifiers.includes("throttle")) {
-        let nextModifier = modifiers[modifiers.indexOf("throttle") + 1] || "invalid-wait";
-        let wait = isNumeric(nextModifier.split("ms")[0]) ? Number(nextModifier.split("ms")[0]) : 250;
-        handler4 = throttle2(handler4, wait);
-      }
+      handler4 = addDebounceOrThrottle(modifiers, handler4);
       if (modifiers.includes("prevent"))
         handler4 = wrapHandler(handler4, (next, e) => {
           e.preventDefault();
@@ -3280,6 +4759,14 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         handler4 = wrapHandler(handler4, (next, e) => {
           e.target === el && next(e);
         });
+      if (event === "submit") {
+        handler4 = wrapHandler(handler4, (next, e) => {
+          if (e.target._x_pendingModelUpdates) {
+            e.target._x_pendingModelUpdates.forEach((fn) => fn());
+          }
+          next(e);
+        });
+      }
       if (isKeyEvent(event) || isClickEvent(event)) {
         handler4 = wrapHandler(handler4, (next, e) => {
           if (isListeningForASpecificKeyThatHasntBeenPressed(e, modifiers)) {
@@ -3293,13 +4780,26 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         listenerTarget.removeEventListener(event, handler4, options);
       };
     }
+    function addDebounceOrThrottle(modifiers, handler4) {
+      if (modifiers.includes("debounce")) {
+        let nextModifier = modifiers[modifiers.indexOf("debounce") + 1] || "invalid-wait";
+        let wait = isNumeric2(nextModifier.split("ms")[0]) ? Number(nextModifier.split("ms")[0]) : 250;
+        handler4 = debounce2(handler4, wait);
+      }
+      if (modifiers.includes("throttle")) {
+        let nextModifier = modifiers[modifiers.indexOf("throttle") + 1] || "invalid-wait";
+        let wait = isNumeric2(nextModifier.split("ms")[0]) ? Number(nextModifier.split("ms")[0]) : 250;
+        handler4 = throttle2(handler4, wait);
+      }
+      return handler4;
+    }
     function dotSyntax(subject) {
       return subject.replace(/-/g, ".");
     }
     function camelCase2(subject) {
       return subject.toLowerCase().replace(/-(\w)/g, (match, char) => char.toUpperCase());
     }
-    function isNumeric(subject) {
+    function isNumeric2(subject) {
       return !Array.isArray(subject) && !isNaN(subject);
     }
     function kebabCase2(subject) {
@@ -3315,17 +4815,43 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     function isClickEvent(event) {
       return ["contextmenu", "click", "mouse"].some((i) => event.includes(i));
     }
+    var nonKeyModifiers = [
+      "window",
+      "document",
+      "prevent",
+      "stop",
+      "once",
+      "capture",
+      "self",
+      "away",
+      "outside",
+      "passive",
+      "dot",
+      "camel",
+      "preserve-scroll",
+      "blur",
+      "change",
+      "lazy",
+      "number",
+      "boolean",
+      "trim",
+      "fill",
+      "unintrusive",
+      "parent"
+    ];
     function isListeningForASpecificKeyThatHasntBeenPressed(e, modifiers) {
-      let keyModifiers = modifiers.filter((i) => {
-        return !["window", "document", "prevent", "stop", "once", "capture", "self", "away", "outside", "passive", "preserve-scroll", "blur", "change", "lazy"].includes(i);
+      let keyModifiers = modifiers.filter((modifier, index) => {
+        if (modifier === "false" && modifiers[index - 1] === "passive")
+          return false;
+        return !nonKeyModifiers.includes(modifier);
       });
       if (keyModifiers.includes("debounce")) {
         let debounceIndex = keyModifiers.indexOf("debounce");
-        keyModifiers.splice(debounceIndex, isNumeric((keyModifiers[debounceIndex + 1] || "invalid-wait").split("ms")[0]) ? 2 : 1);
+        keyModifiers.splice(debounceIndex, isNumeric2((keyModifiers[debounceIndex + 1] || "invalid-wait").split("ms")[0]) ? 2 : 1);
       }
       if (keyModifiers.includes("throttle")) {
         let debounceIndex = keyModifiers.indexOf("throttle");
-        keyModifiers.splice(debounceIndex, isNumeric((keyModifiers[debounceIndex + 1] || "invalid-wait").split("ms")[0]) ? 2 : 1);
+        keyModifiers.splice(debounceIndex, isNumeric2((keyModifiers[debounceIndex + 1] || "invalid-wait").split("ms")[0]) ? 2 : 1);
       }
       if (keyModifiers.length === 0)
         return false;
@@ -3379,7 +4905,7 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     directive2("model", (el, { modifiers, expression }, { effect: effect3, cleanup }) => {
       let scopeTarget = el;
       if (modifiers.includes("parent")) {
-        scopeTarget = el.parentNode;
+        scopeTarget = findClosest(el, (element) => element !== el);
       }
       let evaluateGet = evaluateLater(scopeTarget, expression);
       let evaluateSet;
@@ -3430,6 +4956,18 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         }
         if (hasBlurModifier) {
           listeners2.push(on3(el, "blur", modifiers, syncValue));
+          if (el.form) {
+            let form = el.form;
+            let syncCallback = () => syncValue({ target: el });
+            if (!form._x_pendingModelUpdates)
+              form._x_pendingModelUpdates = [];
+            form._x_pendingModelUpdates.push(syncCallback);
+            cleanup(() => {
+              if (form._x_pendingModelUpdates) {
+                form._x_pendingModelUpdates.splice(form._x_pendingModelUpdates.indexOf(syncCallback), 1);
+              }
+            });
+          }
         }
         if (hasEnterModifier) {
           listeners2.push(on3(el, "keydown", modifiers, (e) => {
@@ -3467,15 +5005,37 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         },
         set(value) {
           setValue(value);
-        }
+        },
+        setWithModifiers: addDebounceOrThrottle(modifiers, setValue)
       };
       el._x_forceModelUpdate = (value) => {
         if (value === void 0 && typeof expression === "string" && expression.match(/\./))
           value = "";
-        window.fromModel = true;
-        mutateDom(() => bind(el, "value", value));
-        delete window.fromModel;
+        mutateDom(() => {
+          if (isCheckbox(el)) {
+            if (Array.isArray(value)) {
+              el.checked = value.some((val) => val == el.value);
+            } else {
+              el.checked = !!value;
+            }
+          } else if (isRadio(el)) {
+            if (typeof value === "boolean") {
+              el.checked = safeParseBoolean(el.value) === value;
+            } else {
+              el.checked = el.value == value;
+            }
+          } else {
+            bind(el, "value", value);
+          }
+        });
       };
+      if (el.tagName === "SELECT") {
+        let observer2 = new MutationObserver(() => {
+          el._x_forceModelUpdate(getValue());
+        });
+        observer2.observe(el, { childList: true });
+        cleanup(() => observer2.disconnect());
+      }
       effect3(() => {
         let value = getValue();
         if (modifiers.includes("unintrusive") && document.activeElement.isSameNode(el))
@@ -3541,18 +5101,22 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     }
     function safeParseNumber(rawValue) {
       let number = rawValue ? parseFloat(rawValue) : null;
-      return isNumeric2(number) ? number : rawValue;
+      return isNumeric22(number) ? number : rawValue;
     }
     function checkedAttrLooseCompare2(valueA, valueB) {
       return valueA == valueB;
     }
-    function isNumeric2(subject) {
+    function isNumeric22(subject) {
       return !Array.isArray(subject) && !isNaN(subject);
     }
     function isGetterSetter(value) {
       return value !== null && typeof value === "object" && typeof value.get === "function" && typeof value.set === "function";
     }
-    directive2("cloak", (el) => queueMicrotask(() => mutateDom(() => el.removeAttribute(prefix("cloak")))));
+    directive2("cloak", (el) => {
+      if (isCloning)
+        return el.removeAttribute(prefix("cloak"));
+      queueMicrotask(() => mutateDom(() => el.removeAttribute(prefix("cloak"))));
+    });
     addInitSelector(() => `[${prefix("init")}]`);
     directive2("init", skipDuringClone((el, { expression }, { evaluate: evaluate2 }) => {
       if (typeof expression === "string") {
@@ -3575,13 +5139,14 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       effect3(() => {
         evaluate2((value) => {
           mutateDom(() => {
-            el.innerHTML = value;
+            Array.from(el.children).forEach((child) => destroyTree(child));
+            el.innerHTML = value != null ? value : "";
             el._x_ignoreSelf = true;
             initTree(el);
             delete el._x_ignoreSelf;
           });
         });
-      });
+      }, { priority: "structural" });
     });
     mapAttributes(startingWith(":", into(prefix("bind:"))));
     var handler2 = (el, { value, modifiers, expression, original }, { effect: effect3, cleanup }) => {
@@ -3623,8 +5188,12 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       el._x_keyExpression = expression;
     }
     addRootSelector(() => `[${prefix("data")}]`);
+    var dataForReconciliation = Symbol();
     directive2("data", (el, { expression }, { cleanup }) => {
       if (shouldSkipRegisteringDataDuringClone(el))
+        return;
+      let dataToReconcile = el[dataForReconciliation];
+      if ((dataToReconcile == null ? void 0 : dataToReconcile.expression) === expression)
         return;
       expression = expression === "" ? "{}" : expression;
       let magicContext = {};
@@ -3635,15 +5204,53 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       if (data2 === void 0 || data2 === true)
         data2 = {};
       injectMagics(data2, el);
-      let reactiveData = reactive(data2);
-      initInterceptors(reactiveData);
+      let reactiveData;
+      if (dataToReconcile == null ? void 0 : dataToReconcile.reactiveData) {
+        reactiveData = dataToReconcile.reactiveData;
+        reconcileData(reactiveData, data2);
+        let initialized = { expression };
+        el[dataForReconciliation] = initialized;
+        queueMicrotask(() => {
+          if (el[dataForReconciliation] === initialized) {
+            delete el[dataForReconciliation];
+          }
+        });
+      } else {
+        reactiveData = reactive(data2);
+      }
+      initInterceptors(reactiveData, cleanup);
       let undo = addScopeToNode(el, reactiveData);
-      reactiveData["init"] && evaluate(el, reactiveData["init"]);
+      skipDuringClone(() => {
+        reactiveData["init"] && evaluate(el, reactiveData["init"]);
+      })();
       cleanup(() => {
         reactiveData["destroy"] && evaluate(el, reactiveData["destroy"]);
         undo();
+        let removed = { reactiveData };
+        el[dataForReconciliation] = removed;
+        queueMicrotask(() => {
+          if (el[dataForReconciliation] === removed) {
+            delete el[dataForReconciliation];
+          }
+        });
       });
     });
+    function reconcileData(target, source) {
+      Object.keys(source).forEach((key) => {
+        let descriptor = Object.getOwnPropertyDescriptor(source, key);
+        let existingDescriptor = Object.getOwnPropertyDescriptor(target, key);
+        if (descriptor.get || descriptor.set || (existingDescriptor == null ? void 0 : existingDescriptor.get) || (existingDescriptor == null ? void 0 : existingDescriptor.set)) {
+          if (existingDescriptor)
+            delete target[key];
+          if (!existingDescriptor)
+            target[key] = void 0;
+          descriptor.get || descriptor.set ? Object.defineProperty(target, key, descriptor) : target[key] = source[key];
+        } else {
+          target[key] = source[key];
+        }
+      });
+      Object.keys(target).filter((key) => !Object.prototype.hasOwnProperty.call(source, key)).forEach((key) => delete target[key]);
+    }
     interceptClone((from, to) => {
       if (from._x_dataStack) {
         to._x_dataStack = from._x_dataStack;
@@ -3706,150 +5313,111 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         firstTime = false;
       }));
     });
-    directive2("for", (el, { expression }, { effect: effect3, cleanup }) => {
+    directive2("for", skipDuringClone((el, { expression }, { effect: effect3, cleanup }) => {
       let iteratorNames = parseForExpression(expression);
       let evaluateItems = evaluateLater(el, iteratorNames.items);
       let evaluateKey = evaluateLater(
         el,
         el._x_keyExpression || "index"
       );
-      el._x_prevKeys = [];
-      el._x_lookup = {};
-      effect3(() => loop(el, iteratorNames, evaluateItems, evaluateKey));
+      el._x_lookup = /* @__PURE__ */ new Map();
+      effect3(() => loop(el, iteratorNames, evaluateItems, evaluateKey), { priority: "structural" });
       cleanup(() => {
-        Object.values(el._x_lookup).forEach((el2) => mutateDom(
-          () => {
+        el._x_lookup.forEach(
+          (el2) => mutateDom(() => {
             destroyTree(el2);
             el2.remove();
-          }
-        ));
-        delete el._x_prevKeys;
+          })
+        );
         delete el._x_lookup;
+        delete el._x_lastRenderedEl;
       });
-    });
-    function loop(el, iteratorNames, evaluateItems, evaluateKey) {
-      let isObject2 = (i) => typeof i === "object" && !Array.isArray(i);
-      let templateEl = el;
+    }));
+    function refreshScope(scope2) {
+      return (newScope) => {
+        Object.entries(newScope).forEach(([key, value]) => {
+          scope2[key] = value;
+        });
+      };
+    }
+    function loop(templateEl, iteratorNames, evaluateItems, evaluateKey) {
       evaluateItems((items) => {
-        if (isNumeric3(items) && items >= 0) {
-          items = Array.from(Array(items).keys(), (i) => i + 1);
-        }
-        if (items === void 0)
+        if (isNumeric3(items))
+          items = Array.from({ length: items }, (_, i) => i + 1);
+        if (items === void 0 || items === null)
           items = [];
-        let lookup = el._x_lookup;
-        let prevKeys = el._x_prevKeys;
-        let scopes = [];
-        let keys = [];
-        if (isObject2(items)) {
-          items = Object.entries(items).map(([key, value]) => {
-            let scope2 = getIterationScopeVariables(iteratorNames, value, key, items);
-            evaluateKey((value2) => {
-              if (keys.includes(value2))
-                warn("Duplicate key on x-for", el);
-              keys.push(value2);
-            }, { scope: { index: key, ...scope2 } });
-            scopes.push(scope2);
+        if (items instanceof Set)
+          items = Array.from(items);
+        if (items instanceof Map)
+          items = Array.from(items);
+        let oldLookup = templateEl._x_lookup;
+        let lookup = /* @__PURE__ */ new Map();
+        templateEl._x_lookup = lookup;
+        let hasStringKeys = isObject2(items);
+        let scopeEntries = Object.entries(items).map(([index, item]) => {
+          if (!hasStringKeys)
+            index = parseInt(index);
+          let scope2 = getIterationScopeVariables(iteratorNames, item, index, items);
+          let key;
+          evaluateKey((innerKey) => {
+            if (typeof innerKey === "object")
+              warn("x-for key cannot be an object, it must be a string or an integer", templateEl);
+            if (oldLookup.has(innerKey)) {
+              lookup.set(innerKey, oldLookup.get(innerKey));
+              oldLookup.delete(innerKey);
+            }
+            key = innerKey;
+          }, { scope: { index, ...scope2 } });
+          return [key, scope2];
+        });
+        mutateDom(() => {
+          oldLookup.forEach((el) => {
+            destroyTree(el);
+            el.remove();
           });
-        } else {
-          for (let i = 0; i < items.length; i++) {
-            let scope2 = getIterationScopeVariables(iteratorNames, items[i], i, items);
-            evaluateKey((value) => {
-              if (keys.includes(value))
-                warn("Duplicate key on x-for", el);
-              keys.push(value);
-            }, { scope: { index: i, ...scope2 } });
-            scopes.push(scope2);
-          }
-        }
-        let adds = [];
-        let moves = [];
-        let removes = [];
-        let sames = [];
-        for (let i = 0; i < prevKeys.length; i++) {
-          let key = prevKeys[i];
-          if (keys.indexOf(key) === -1)
-            removes.push(key);
-        }
-        prevKeys = prevKeys.filter((key) => !removes.includes(key));
-        let lastKey = "template";
-        for (let i = 0; i < keys.length; i++) {
-          let key = keys[i];
-          let prevIndex = prevKeys.indexOf(key);
-          if (prevIndex === -1) {
-            prevKeys.splice(i, 0, key);
-            adds.push([lastKey, i]);
-          } else if (prevIndex !== i) {
-            let keyInSpot = prevKeys.splice(i, 1)[0];
-            let keyForSpot = prevKeys.splice(prevIndex - 1, 1)[0];
-            prevKeys.splice(i, 0, keyForSpot);
-            prevKeys.splice(prevIndex, 0, keyInSpot);
-            moves.push([keyInSpot, keyForSpot]);
+          let added = /* @__PURE__ */ new Set();
+          let prev = templateEl;
+          scopeEntries.forEach(([key, scope2]) => {
+            if (lookup.has(key)) {
+              let el = lookup.get(key);
+              el._x_refreshXForScope(scope2);
+              if (prev.nextElementSibling !== el) {
+                if (prev.nextElementSibling)
+                  el.replaceWith(prev.nextElementSibling);
+                prev.after(el);
+              }
+              prev = el;
+              if (el._x_currentIfEl) {
+                if (el.nextElementSibling !== el._x_currentIfEl)
+                  prev.after(el._x_currentIfEl);
+                prev = el._x_currentIfEl;
+              }
+              return;
+            }
+            if (templateEl.content.children.length > 1)
+              warn("x-for templates require a single root element, additional elements will be ignored.", templateEl);
+            let clone2 = document.importNode(templateEl.content, true).firstElementChild;
+            let reactiveScope = reactive(scope2);
+            addScopeToNode(clone2, reactiveScope, templateEl);
+            clone2._x_refreshXForScope = refreshScope(reactiveScope);
+            lookup.set(key, clone2);
+            added.add(clone2);
+            prev.after(clone2);
+            prev = clone2;
+          });
+          added.forEach((clone2) => initTree(clone2));
+          if (prev !== templateEl) {
+            templateEl._x_lastRenderedEl = prev;
           } else {
-            sames.push(key);
+            delete templateEl._x_lastRenderedEl;
           }
-          lastKey = key;
-        }
-        for (let i = 0; i < removes.length; i++) {
-          let key = removes[i];
-          if (!(key in lookup))
-            continue;
-          mutateDom(() => {
-            destroyTree(lookup[key]);
-            lookup[key].remove();
-          });
-          delete lookup[key];
-        }
-        for (let i = 0; i < moves.length; i++) {
-          let [keyInSpot, keyForSpot] = moves[i];
-          let elInSpot = lookup[keyInSpot];
-          let elForSpot = lookup[keyForSpot];
-          let marker = document.createElement("div");
-          mutateDom(() => {
-            if (!elForSpot)
-              warn(`x-for ":key" is undefined or invalid`, templateEl, keyForSpot, lookup);
-            elForSpot.after(marker);
-            elInSpot.after(elForSpot);
-            elForSpot._x_currentIfEl && elForSpot.after(elForSpot._x_currentIfEl);
-            marker.before(elInSpot);
-            elInSpot._x_currentIfEl && elInSpot.after(elInSpot._x_currentIfEl);
-            marker.remove();
-          });
-          elForSpot._x_refreshXForScope(scopes[keys.indexOf(keyForSpot)]);
-        }
-        for (let i = 0; i < adds.length; i++) {
-          let [lastKey2, index] = adds[i];
-          let lastEl = lastKey2 === "template" ? templateEl : lookup[lastKey2];
-          if (lastEl._x_currentIfEl)
-            lastEl = lastEl._x_currentIfEl;
-          let scope2 = scopes[index];
-          let key = keys[index];
-          let clone2 = document.importNode(templateEl.content, true).firstElementChild;
-          let reactiveScope = reactive(scope2);
-          addScopeToNode(clone2, reactiveScope, templateEl);
-          clone2._x_refreshXForScope = (newScope) => {
-            Object.entries(newScope).forEach(([key2, value]) => {
-              reactiveScope[key2] = value;
-            });
-          };
-          mutateDom(() => {
-            lastEl.after(clone2);
-            skipDuringClone(() => initTree(clone2))();
-          });
-          if (typeof key === "object") {
-            warn("x-for key cannot be an object, it must be a string or an integer", templateEl);
-          }
-          lookup[key] = clone2;
-        }
-        for (let i = 0; i < sames.length; i++) {
-          lookup[sames[i]]._x_refreshXForScope(scopes[keys.indexOf(sames[i])]);
-        }
-        templateEl._x_prevKeys = keys;
+        });
       });
     }
     function parseForExpression(expression) {
       let forIteratorRE = /,([^,\}\]]*)(?:,([^,\}\]]*))?$/;
       let stripParensRE = /^\s*\(|\)\s*$/g;
-      let forAliasRE = /([\s\S]*?)\s+(?:in|of)\s+([\s\S]*)/;
+      let forAliasRE = /([\s\S]*?)\b(?:in|of)\b([\s\S]*)/;
       let inMatch = expression.match(forAliasRE);
       if (!inMatch)
         return;
@@ -3890,19 +5458,24 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       return scopeVariables;
     }
     function isNumeric3(subject) {
-      return !Array.isArray(subject) && !isNaN(subject);
+      return typeof subject !== "object" && !isNaN(subject);
+    }
+    function isObject2(subject) {
+      return typeof subject === "object" && !Array.isArray(subject);
     }
     function handler3() {
     }
     handler3.inline = (el, { expression }, { cleanup }) => {
       let root = closestRoot(el);
+      if (!root)
+        return;
       if (!root._x_refs)
         root._x_refs = {};
       root._x_refs[expression] = el;
       cleanup(() => delete root._x_refs[expression]);
     };
     directive2("ref", handler3);
-    directive2("if", (el, { expression }, { effect: effect3, cleanup }) => {
+    directive2("if", skipDuringClone((el, { expression }, { effect: effect3, cleanup }) => {
       if (el.tagName.toLowerCase() !== "template")
         warn("x-if can only be used on a <template> tag", el);
       let evaluate2 = evaluateLater(el, expression);
@@ -3913,15 +5486,17 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
         addScopeToNode(clone2, {}, el);
         mutateDom(() => {
           el.after(clone2);
-          skipDuringClone(() => initTree(clone2))();
+          initTree(clone2);
         });
         el._x_currentIfEl = clone2;
+        el._x_lastRenderedEl = clone2;
         el._x_undoIf = () => {
           mutateDom(() => {
             destroyTree(clone2);
             clone2.remove();
           });
           delete el._x_currentIfEl;
+          delete el._x_lastRenderedEl;
         };
         return clone2;
       };
@@ -3933,9 +5508,9 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
       };
       effect3(() => evaluate2((value) => {
         value ? show() : hide();
-      }));
+      }), { priority: "structural" });
       cleanup(() => el._x_undoIf && el._x_undoIf());
-    });
+    }));
     directive2("id", (el, { expression }, { evaluate: evaluate2 }) => {
       let names = evaluate2(expression);
       names.forEach((name) => setIdRoot(el, name));
@@ -3970,7 +5545,22 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     }
     alpine_default.setEvaluator(normalEvaluator);
     alpine_default.setRawEvaluator(normalRawEvaluator);
-    alpine_default.setReactivityEngine({ reactive: import_reactivity10.reactive, effect: import_reactivity10.effect, release: import_reactivity10.stop, raw: import_reactivity10.toRaw });
+    alpine_default.setReactivityEngine({
+      reactive: import_reactivity10.reactive,
+      effect: (callback, options = {}) => {
+        let runner;
+        runner = (0, import_reactivity10.effect)(callback, {
+          scheduler: () => {
+            if (!runner)
+              return;
+            options.scheduler ? options.scheduler(runner) : runner();
+          }
+        });
+        return runner;
+      },
+      release: import_reactivity10.stop,
+      raw: import_reactivity10.toRaw
+    });
     var src_default2 = alpine_default;
     var module_default2 = src_default2;
   }
@@ -4002,8 +5592,8 @@ var require_module_cjs2 = __commonJS({
       default: () => module_default2
     });
     module.exports = __toCommonJS(module_exports);
-    function src_default2(Alpine24) {
-      Alpine24.directive("collapse", collapse3);
+    function src_default2(Alpine27) {
+      Alpine27.directive("collapse", collapse3);
       collapse3.inline = (el, { modifiers }) => {
         if (!modifiers.includes("min"))
           return;
@@ -4023,7 +5613,7 @@ var require_module_cjs2 = __commonJS({
         if (!el._x_isShown)
           el.style.overflow = "hidden";
         let setFunction = (el2, styles) => {
-          let revertFunction = Alpine24.setStyles(el2, styles);
+          let revertFunction = Alpine27.setStyles(el2, styles);
           return styles.height ? () => {
           } : revertFunction;
         };
@@ -4046,7 +5636,7 @@ var require_module_cjs2 = __commonJS({
             if (current === full) {
               current = floor;
             }
-            Alpine24.transition(el, Alpine24.setStyles, {
+            Alpine27.transition(el, Alpine27.setStyles, {
               during: transitionStyles,
               start: { height: current + "px" },
               end: { height: full + "px" }
@@ -4060,7 +5650,7 @@ var require_module_cjs2 = __commonJS({
           }, after = () => {
           }) {
             let full = el.getBoundingClientRect().height;
-            Alpine24.transition(el, setFunction, {
+            Alpine27.transition(el, setFunction, {
               during: transitionStyles,
               start: { height: full + "px" },
               end: { height: floor + "px" }
@@ -4129,18 +5719,36 @@ var require_module_cjs3 = __commonJS({
     var require_dist = __commonJS2({
       "node_modules/tabbable/dist/index.js"(exports2) {
         "use strict";
-        Object.defineProperty(exports2, "__esModule", { value: true });
-        var candidateSelectors = ["input", "select", "textarea", "a[href]", "button", "[tabindex]:not(slot)", "audio[controls]", "video[controls]", '[contenteditable]:not([contenteditable="false"])', "details>summary:first-of-type", "details"];
+        var candidateSelectors = ["input:not([inert]):not([inert] *)", "select:not([inert]):not([inert] *)", "textarea:not([inert]):not([inert] *)", "a[href]:not([inert]):not([inert] *)", "button:not([inert]):not([inert] *)", "[tabindex]:not(slot):not([inert]):not([inert] *)", "audio[controls]:not([inert]):not([inert] *)", "video[controls]:not([inert]):not([inert] *)", '[contenteditable]:not([contenteditable="false"]):not([inert]):not([inert] *)', "details>summary:first-of-type:not([inert]):not([inert] *)", "details:not([inert]):not([inert] *)"];
         var candidateSelector = /* @__PURE__ */ candidateSelectors.join(",");
         var NoElement = typeof Element === "undefined";
         var matches = NoElement ? function() {
         } : Element.prototype.matches || Element.prototype.msMatchesSelector || Element.prototype.webkitMatchesSelector;
         var getRootNode = !NoElement && Element.prototype.getRootNode ? function(element) {
-          return element.getRootNode();
+          var _element$getRootNode;
+          return element === null || element === void 0 ? void 0 : (_element$getRootNode = element.getRootNode) === null || _element$getRootNode === void 0 ? void 0 : _element$getRootNode.call(element);
         } : function(element) {
-          return element.ownerDocument;
+          return element === null || element === void 0 ? void 0 : element.ownerDocument;
+        };
+        var _isInert = function isInert(node, lookUp) {
+          var _node$getAttribute;
+          if (lookUp === void 0) {
+            lookUp = true;
+          }
+          var inertAtt = node === null || node === void 0 ? void 0 : (_node$getAttribute = node.getAttribute) === null || _node$getAttribute === void 0 ? void 0 : _node$getAttribute.call(node, "inert");
+          var inert = inertAtt === "" || inertAtt === "true";
+          var result = inert || lookUp && node && (typeof node.closest === "function" ? node.closest("[inert]") : _isInert(node.parentNode));
+          return result;
+        };
+        var isContentEditable = function isContentEditable2(node) {
+          var _node$getAttribute2;
+          var attValue = node === null || node === void 0 ? void 0 : (_node$getAttribute2 = node.getAttribute) === null || _node$getAttribute2 === void 0 ? void 0 : _node$getAttribute2.call(node, "contenteditable");
+          return attValue === "" || attValue === "true";
         };
         var getCandidates = function getCandidates2(el, includeContainer, filter) {
+          if (_isInert(el)) {
+            return [];
+          }
           var candidates = Array.prototype.slice.apply(el.querySelectorAll(candidateSelector));
           if (includeContainer && matches.call(el, candidateSelector)) {
             candidates.unshift(el);
@@ -4148,20 +5756,23 @@ var require_module_cjs3 = __commonJS({
           candidates = candidates.filter(filter);
           return candidates;
         };
-        var getCandidatesIteratively = function getCandidatesIteratively2(elements, includeContainer, options) {
+        var _getCandidatesIteratively = function getCandidatesIteratively(elements, includeContainer, options) {
           var candidates = [];
           var elementsToCheck = Array.from(elements);
           while (elementsToCheck.length) {
             var element = elementsToCheck.shift();
+            if (_isInert(element, false)) {
+              continue;
+            }
             if (element.tagName === "SLOT") {
               var assigned = element.assignedElements();
               var content = assigned.length ? assigned : element.children;
-              var nestedCandidates = getCandidatesIteratively2(content, true, options);
+              var nestedCandidates = _getCandidatesIteratively(content, true, options);
               if (options.flatten) {
                 candidates.push.apply(candidates, nestedCandidates);
               } else {
                 candidates.push({
-                  scope: element,
+                  scopeParent: element,
                   candidates: nestedCandidates
                 });
               }
@@ -4171,14 +5782,14 @@ var require_module_cjs3 = __commonJS({
                 candidates.push(element);
               }
               var shadowRoot = element.shadowRoot || typeof options.getShadowRoot === "function" && options.getShadowRoot(element);
-              var validShadowRoot = !options.shadowRootFilter || options.shadowRootFilter(element);
+              var validShadowRoot = !_isInert(shadowRoot, false) && (!options.shadowRootFilter || options.shadowRootFilter(element));
               if (shadowRoot && validShadowRoot) {
-                var _nestedCandidates = getCandidatesIteratively2(shadowRoot === true ? element.children : shadowRoot.children, true, options);
+                var _nestedCandidates = _getCandidatesIteratively(shadowRoot === true ? element.children : shadowRoot.children, true, options);
                 if (options.flatten) {
                   candidates.push.apply(candidates, _nestedCandidates);
                 } else {
                   candidates.push({
-                    scope: element,
+                    scopeParent: element,
                     candidates: _nestedCandidates
                   });
                 }
@@ -4189,13 +5800,26 @@ var require_module_cjs3 = __commonJS({
           }
           return candidates;
         };
-        var getTabindex = function getTabindex2(node, isScope) {
+        var hasTabIndex = function hasTabIndex2(node) {
+          return !isNaN(parseInt(node.getAttribute("tabindex"), 10));
+        };
+        var getTabIndex = function getTabIndex2(node) {
+          if (!node) {
+            throw new Error("No node provided");
+          }
           if (node.tabIndex < 0) {
-            if ((isScope || /^(AUDIO|VIDEO|DETAILS)$/.test(node.tagName) || node.isContentEditable) && isNaN(parseInt(node.getAttribute("tabindex"), 10))) {
+            if ((/^(AUDIO|VIDEO|DETAILS)$/.test(node.tagName) || isContentEditable(node)) && !hasTabIndex(node)) {
               return 0;
             }
           }
           return node.tabIndex;
+        };
+        var getSortOrderTabIndex = function getSortOrderTabIndex2(node, isScope) {
+          var tabIndex = getTabIndex(node);
+          if (tabIndex < 0 && isScope && !hasTabIndex(node)) {
+            return 0;
+          }
+          return tabIndex;
         };
         var sortOrderedTabbables = function sortOrderedTabbables2(a, b) {
           return a.tabIndex === b.tabIndex ? a.documentOrder - b.documentOrder : a.tabIndex - b.tabIndex;
@@ -4247,12 +5871,41 @@ var require_module_cjs3 = __commonJS({
         var isNonTabbableRadio = function isNonTabbableRadio2(node) {
           return isRadio(node) && !isTabbableRadio(node);
         };
+        var isNodeAttached = function isNodeAttached2(node) {
+          var _nodeRoot;
+          var nodeRoot = node && getRootNode(node);
+          var nodeRootHost = (_nodeRoot = nodeRoot) === null || _nodeRoot === void 0 ? void 0 : _nodeRoot.host;
+          var attached = false;
+          if (nodeRoot && nodeRoot !== node) {
+            var _nodeRootHost, _nodeRootHost$ownerDo, _node$ownerDocument;
+            attached = !!((_nodeRootHost = nodeRootHost) !== null && _nodeRootHost !== void 0 && (_nodeRootHost$ownerDo = _nodeRootHost.ownerDocument) !== null && _nodeRootHost$ownerDo !== void 0 && _nodeRootHost$ownerDo.contains(nodeRootHost) || node !== null && node !== void 0 && (_node$ownerDocument = node.ownerDocument) !== null && _node$ownerDocument !== void 0 && _node$ownerDocument.contains(node));
+            while (!attached && nodeRootHost) {
+              var _nodeRoot2, _nodeRootHost2, _nodeRootHost2$ownerD;
+              nodeRoot = getRootNode(nodeRootHost);
+              nodeRootHost = (_nodeRoot2 = nodeRoot) === null || _nodeRoot2 === void 0 ? void 0 : _nodeRoot2.host;
+              attached = !!((_nodeRootHost2 = nodeRootHost) !== null && _nodeRootHost2 !== void 0 && (_nodeRootHost2$ownerD = _nodeRootHost2.ownerDocument) !== null && _nodeRootHost2$ownerD !== void 0 && _nodeRootHost2$ownerD.contains(nodeRootHost));
+            }
+          }
+          return attached;
+        };
         var isZeroArea = function isZeroArea2(node) {
           var _node$getBoundingClie = node.getBoundingClientRect(), width = _node$getBoundingClie.width, height = _node$getBoundingClie.height;
           return width === 0 && height === 0;
         };
         var isHidden = function isHidden2(node, _ref) {
           var displayCheck = _ref.displayCheck, getShadowRoot = _ref.getShadowRoot;
+          if (displayCheck === "full-native") {
+            if ("checkVisibility" in node) {
+              var visible = node.checkVisibility({
+                checkOpacity: false,
+                opacityProperty: false,
+                contentVisibilityAuto: true,
+                visibilityProperty: true,
+                checkVisibilityCSS: true
+              });
+              return !visible;
+            }
+          }
           if (getComputedStyle(node).visibility === "hidden") {
             return true;
           }
@@ -4261,9 +5914,7 @@ var require_module_cjs3 = __commonJS({
           if (matches.call(nodeUnderDetails, "details:not([open]) *")) {
             return true;
           }
-          var nodeRootHost = getRootNode(node).host;
-          var nodeIsAttached = (nodeRootHost === null || nodeRootHost === void 0 ? void 0 : nodeRootHost.ownerDocument.contains(nodeRootHost)) || node.ownerDocument.contains(node);
-          if (!displayCheck || displayCheck === "full") {
+          if (!displayCheck || displayCheck === "full" || displayCheck === "full-native" || displayCheck === "legacy-full") {
             if (typeof getShadowRoot === "function") {
               var originalNode = node;
               while (node) {
@@ -4281,8 +5932,11 @@ var require_module_cjs3 = __commonJS({
               }
               node = originalNode;
             }
-            if (nodeIsAttached) {
+            if (isNodeAttached(node)) {
               return !node.getClientRects().length;
+            }
+            if (displayCheck !== "legacy-full") {
+              return true;
             }
           } else if (displayCheck === "non-zero-area") {
             return isZeroArea(node);
@@ -4314,26 +5968,26 @@ var require_module_cjs3 = __commonJS({
           return true;
         };
         var isNodeMatchingSelectorTabbable = function isNodeMatchingSelectorTabbable2(options, node) {
-          if (isNonTabbableRadio(node) || getTabindex(node) < 0 || !isNodeMatchingSelectorFocusable(options, node)) {
+          if (isNonTabbableRadio(node) || getTabIndex(node) < 0 || !isNodeMatchingSelectorFocusable(options, node)) {
             return false;
           }
           return true;
         };
-        var isValidShadowRootTabbable = function isValidShadowRootTabbable2(shadowHostNode) {
+        var isShadowRootTabbable = function isShadowRootTabbable2(shadowHostNode) {
           var tabIndex = parseInt(shadowHostNode.getAttribute("tabindex"), 10);
           if (isNaN(tabIndex) || tabIndex >= 0) {
             return true;
           }
           return false;
         };
-        var sortByOrder = function sortByOrder2(candidates) {
+        var _sortByOrder = function sortByOrder(candidates) {
           var regularTabbables = [];
           var orderedTabbables = [];
           candidates.forEach(function(item, i) {
-            var isScope = !!item.scope;
-            var element = isScope ? item.scope : item;
-            var candidateTabindex = getTabindex(element, isScope);
-            var elements = isScope ? sortByOrder2(item.candidates) : element;
+            var isScope = !!item.scopeParent;
+            var element = isScope ? item.scopeParent : item;
+            var candidateTabindex = getSortOrderTabIndex(element, isScope);
+            var elements = isScope ? _sortByOrder(item.candidates) : element;
             if (candidateTabindex === 0) {
               isScope ? regularTabbables.push.apply(regularTabbables, elements) : regularTabbables.push(element);
             } else {
@@ -4351,32 +6005,32 @@ var require_module_cjs3 = __commonJS({
             return acc;
           }, []).concat(regularTabbables);
         };
-        var tabbable = function tabbable2(el, options) {
+        var tabbable = function tabbable2(container, options) {
           options = options || {};
           var candidates;
           if (options.getShadowRoot) {
-            candidates = getCandidatesIteratively([el], options.includeContainer, {
+            candidates = _getCandidatesIteratively([container], options.includeContainer, {
               filter: isNodeMatchingSelectorTabbable.bind(null, options),
               flatten: false,
               getShadowRoot: options.getShadowRoot,
-              shadowRootFilter: isValidShadowRootTabbable
+              shadowRootFilter: isShadowRootTabbable
             });
           } else {
-            candidates = getCandidates(el, options.includeContainer, isNodeMatchingSelectorTabbable.bind(null, options));
+            candidates = getCandidates(container, options.includeContainer, isNodeMatchingSelectorTabbable.bind(null, options));
           }
-          return sortByOrder(candidates);
+          return _sortByOrder(candidates);
         };
-        var focusable2 = function focusable3(el, options) {
+        var focusable2 = function focusable3(container, options) {
           options = options || {};
           var candidates;
           if (options.getShadowRoot) {
-            candidates = getCandidatesIteratively([el], options.includeContainer, {
+            candidates = _getCandidatesIteratively([container], options.includeContainer, {
               filter: isNodeMatchingSelectorFocusable.bind(null, options),
               flatten: true,
               getShadowRoot: options.getShadowRoot
             });
           } else {
-            candidates = getCandidates(el, options.includeContainer, isNodeMatchingSelectorFocusable.bind(null, options));
+            candidates = getCandidates(container, options.includeContainer, isNodeMatchingSelectorFocusable.bind(null, options));
           }
           return candidates;
         };
@@ -4390,7 +6044,7 @@ var require_module_cjs3 = __commonJS({
           }
           return isNodeMatchingSelectorTabbable(options, node);
         };
-        var focusableCandidateSelector = /* @__PURE__ */ candidateSelectors.concat("iframe").join(",");
+        var focusableCandidateSelector = /* @__PURE__ */ candidateSelectors.concat("iframe:not([inert]):not([inert] *)").join(",");
         var isFocusable2 = function isFocusable3(node, options) {
           options = options || {};
           if (!node) {
@@ -4402,6 +6056,7 @@ var require_module_cjs3 = __commonJS({
           return isNodeMatchingSelectorFocusable(options, node);
         };
         exports2.focusable = focusable2;
+        exports2.getTabIndex = getTabIndex;
         exports2.isFocusable = isFocusable2;
         exports2.isTabbable = isTabbable;
         exports2.tabbable = tabbable;
@@ -4410,93 +6065,306 @@ var require_module_cjs3 = __commonJS({
     var require_focus_trap = __commonJS2({
       "node_modules/focus-trap/dist/focus-trap.js"(exports2) {
         "use strict";
-        Object.defineProperty(exports2, "__esModule", { value: true });
         var tabbable = require_dist();
-        function ownKeys(object, enumerableOnly) {
-          var keys = Object.keys(object);
-          if (Object.getOwnPropertySymbols) {
-            var symbols = Object.getOwnPropertySymbols(object);
-            enumerableOnly && (symbols = symbols.filter(function(sym) {
-              return Object.getOwnPropertyDescriptor(object, sym).enumerable;
-            })), keys.push.apply(keys, symbols);
-          }
-          return keys;
+        function _arrayLikeToArray(r, a) {
+          (null == a || a > r.length) && (a = r.length);
+          for (var e = 0, n = Array(a); e < a; e++)
+            n[e] = r[e];
+          return n;
         }
-        function _objectSpread2(target) {
-          for (var i = 1; i < arguments.length; i++) {
-            var source = null != arguments[i] ? arguments[i] : {};
-            i % 2 ? ownKeys(Object(source), true).forEach(function(key) {
-              _defineProperty(target, key, source[key]);
-            }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(target, Object.getOwnPropertyDescriptors(source)) : ownKeys(Object(source)).forEach(function(key) {
-              Object.defineProperty(target, key, Object.getOwnPropertyDescriptor(source, key));
+        function _arrayWithoutHoles(r) {
+          if (Array.isArray(r))
+            return _arrayLikeToArray(r);
+        }
+        function asyncGeneratorStep(n, t, e, r, o, a, c) {
+          try {
+            var i = n[a](c), u = i.value;
+          } catch (n2) {
+            return void e(n2);
+          }
+          i.done ? t(u) : Promise.resolve(u).then(r, o);
+        }
+        function _asyncToGenerator(n) {
+          return function() {
+            var t = this, e = arguments;
+            return new Promise(function(r, o) {
+              var a = n.apply(t, e);
+              function _next(n2) {
+                asyncGeneratorStep(a, r, o, _next, _throw, "next", n2);
+              }
+              function _throw(n2) {
+                asyncGeneratorStep(a, r, o, _next, _throw, "throw", n2);
+              }
+              _next(void 0);
             });
-          }
-          return target;
+          };
         }
-        function _defineProperty(obj, key, value) {
-          if (key in obj) {
-            Object.defineProperty(obj, key, {
-              value,
-              enumerable: true,
-              configurable: true,
-              writable: true
-            });
-          } else {
-            obj[key] = value;
+        function _createForOfIteratorHelper(r, e) {
+          var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
+          if (!t) {
+            if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e) {
+              t && (r = t);
+              var n = 0, F = function() {
+              };
+              return {
+                s: F,
+                n: function() {
+                  return n >= r.length ? {
+                    done: true
+                  } : {
+                    done: false,
+                    value: r[n++]
+                  };
+                },
+                e: function(r2) {
+                  throw r2;
+                },
+                f: F
+              };
+            }
+            throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
           }
-          return obj;
-        }
-        var activeFocusTraps = function() {
-          var trapQueue = [];
+          var o, a = true, u = false;
           return {
-            activateTrap: function activateTrap(trap) {
-              if (trapQueue.length > 0) {
-                var activeTrap = trapQueue[trapQueue.length - 1];
-                if (activeTrap !== trap) {
-                  activeTrap.pause();
-                }
-              }
-              var trapIndex = trapQueue.indexOf(trap);
-              if (trapIndex === -1) {
-                trapQueue.push(trap);
-              } else {
-                trapQueue.splice(trapIndex, 1);
-                trapQueue.push(trap);
-              }
+            s: function() {
+              t = t.call(r);
             },
-            deactivateTrap: function deactivateTrap(trap) {
-              var trapIndex = trapQueue.indexOf(trap);
-              if (trapIndex !== -1) {
-                trapQueue.splice(trapIndex, 1);
-              }
-              if (trapQueue.length > 0) {
-                trapQueue[trapQueue.length - 1].unpause();
+            n: function() {
+              var r2 = t.next();
+              return a = r2.done, r2;
+            },
+            e: function(r2) {
+              u = true, o = r2;
+            },
+            f: function() {
+              try {
+                a || null == t.return || t.return();
+              } finally {
+                if (u)
+                  throw o;
               }
             }
           };
-        }();
+        }
+        function _defineProperty(e, r, t) {
+          return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, {
+            value: t,
+            enumerable: true,
+            configurable: true,
+            writable: true
+          }) : e[r] = t, e;
+        }
+        function _iterableToArray(r) {
+          if ("undefined" != typeof Symbol && null != r[Symbol.iterator] || null != r["@@iterator"])
+            return Array.from(r);
+        }
+        function _nonIterableSpread() {
+          throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+        }
+        function ownKeys(e, r) {
+          var t = Object.keys(e);
+          if (Object.getOwnPropertySymbols) {
+            var o = Object.getOwnPropertySymbols(e);
+            r && (o = o.filter(function(r2) {
+              return Object.getOwnPropertyDescriptor(e, r2).enumerable;
+            })), t.push.apply(t, o);
+          }
+          return t;
+        }
+        function _objectSpread2(e) {
+          for (var r = 1; r < arguments.length; r++) {
+            var t = null != arguments[r] ? arguments[r] : {};
+            r % 2 ? ownKeys(Object(t), true).forEach(function(r2) {
+              _defineProperty(e, r2, t[r2]);
+            }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t)) : ownKeys(Object(t)).forEach(function(r2) {
+              Object.defineProperty(e, r2, Object.getOwnPropertyDescriptor(t, r2));
+            });
+          }
+          return e;
+        }
+        function _regenerator() {
+          var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag";
+          function i(r2, n2, o2, i2) {
+            var c2 = n2 && n2.prototype instanceof Generator ? n2 : Generator, u2 = Object.create(c2.prototype);
+            return _regeneratorDefine(u2, "_invoke", function(r3, n3, o3) {
+              var i3, c3, u3, f2 = 0, p = o3 || [], y = false, G = {
+                p: 0,
+                n: 0,
+                v: e,
+                a: d,
+                f: d.bind(e, 4),
+                d: function(t2, r4) {
+                  return i3 = t2, c3 = 0, u3 = e, G.n = r4, a;
+                }
+              };
+              function d(r4, n4) {
+                for (c3 = r4, u3 = n4, t = 0; !y && f2 && !o4 && t < p.length; t++) {
+                  var o4, i4 = p[t], d2 = G.p, l = i4[2];
+                  r4 > 3 ? (o4 = l === n4) && (u3 = i4[(c3 = i4[4]) ? 5 : (c3 = 3, 3)], i4[4] = i4[5] = e) : i4[0] <= d2 && ((o4 = r4 < 2 && d2 < i4[1]) ? (c3 = 0, G.v = n4, G.n = i4[1]) : d2 < l && (o4 = r4 < 3 || i4[0] > n4 || n4 > l) && (i4[4] = r4, i4[5] = n4, G.n = l, c3 = 0));
+                }
+                if (o4 || r4 > 1)
+                  return a;
+                throw y = true, n4;
+              }
+              return function(o4, p2, l) {
+                if (f2 > 1)
+                  throw TypeError("Generator is already running");
+                for (y && 1 === p2 && d(p2, l), c3 = p2, u3 = l; (t = c3 < 2 ? e : u3) || !y; ) {
+                  i3 || (c3 ? c3 < 3 ? (c3 > 1 && (G.n = -1), d(c3, u3)) : G.n = u3 : G.v = u3);
+                  try {
+                    if (f2 = 2, i3) {
+                      if (c3 || (o4 = "next"), t = i3[o4]) {
+                        if (!(t = t.call(i3, u3)))
+                          throw TypeError("iterator result is not an object");
+                        if (!t.done)
+                          return t;
+                        u3 = t.value, c3 < 2 && (c3 = 0);
+                      } else
+                        1 === c3 && (t = i3.return) && t.call(i3), c3 < 2 && (u3 = TypeError("The iterator does not provide a '" + o4 + "' method"), c3 = 1);
+                      i3 = e;
+                    } else if ((t = (y = G.n < 0) ? u3 : r3.call(n3, G)) !== a)
+                      break;
+                  } catch (t2) {
+                    i3 = e, c3 = 1, u3 = t2;
+                  } finally {
+                    f2 = 1;
+                  }
+                }
+                return {
+                  value: t,
+                  done: y
+                };
+              };
+            }(r2, o2, i2), true), u2;
+          }
+          var a = {};
+          function Generator() {
+          }
+          function GeneratorFunction() {
+          }
+          function GeneratorFunctionPrototype() {
+          }
+          t = Object.getPrototypeOf;
+          var c = [][n] ? t(t([][n]())) : (_regeneratorDefine(t = {}, n, function() {
+            return this;
+          }), t), u = GeneratorFunctionPrototype.prototype = Generator.prototype = Object.create(c);
+          function f(e2) {
+            return Object.setPrototypeOf ? Object.setPrototypeOf(e2, GeneratorFunctionPrototype) : (e2.__proto__ = GeneratorFunctionPrototype, _regeneratorDefine(e2, o, "GeneratorFunction")), e2.prototype = Object.create(u), e2;
+          }
+          return GeneratorFunction.prototype = GeneratorFunctionPrototype, _regeneratorDefine(u, "constructor", GeneratorFunctionPrototype), _regeneratorDefine(GeneratorFunctionPrototype, "constructor", GeneratorFunction), GeneratorFunction.displayName = "GeneratorFunction", _regeneratorDefine(GeneratorFunctionPrototype, o, "GeneratorFunction"), _regeneratorDefine(u), _regeneratorDefine(u, o, "Generator"), _regeneratorDefine(u, n, function() {
+            return this;
+          }), _regeneratorDefine(u, "toString", function() {
+            return "[object Generator]";
+          }), (_regenerator = function() {
+            return {
+              w: i,
+              m: f
+            };
+          })();
+        }
+        function _regeneratorDefine(e, r, n, t) {
+          var i = Object.defineProperty;
+          try {
+            i({}, "", {});
+          } catch (e2) {
+            i = 0;
+          }
+          _regeneratorDefine = function(e2, r2, n2, t2) {
+            function o(r3, n3) {
+              _regeneratorDefine(e2, r3, function(e3) {
+                return this._invoke(r3, n3, e3);
+              });
+            }
+            r2 ? i ? i(e2, r2, {
+              value: n2,
+              enumerable: !t2,
+              configurable: !t2,
+              writable: !t2
+            }) : e2[r2] = n2 : (o("next", 0), o("throw", 1), o("return", 2));
+          }, _regeneratorDefine(e, r, n, t);
+        }
+        function _toConsumableArray(r) {
+          return _arrayWithoutHoles(r) || _iterableToArray(r) || _unsupportedIterableToArray(r) || _nonIterableSpread();
+        }
+        function _toPrimitive(t, r) {
+          if ("object" != typeof t || !t)
+            return t;
+          var e = t[Symbol.toPrimitive];
+          if (void 0 !== e) {
+            var i = e.call(t, r);
+            if ("object" != typeof i)
+              return i;
+            throw new TypeError("@@toPrimitive must return a primitive value.");
+          }
+          return ("string" === r ? String : Number)(t);
+        }
+        function _toPropertyKey(t) {
+          var i = _toPrimitive(t, "string");
+          return "symbol" == typeof i ? i : i + "";
+        }
+        function _unsupportedIterableToArray(r, a) {
+          if (r) {
+            if ("string" == typeof r)
+              return _arrayLikeToArray(r, a);
+            var t = {}.toString.call(r).slice(8, -1);
+            return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0;
+          }
+        }
+        var activeFocusTraps = {
+          getActiveTrap: function getActiveTrap(trapStack) {
+            if ((trapStack === null || trapStack === void 0 ? void 0 : trapStack.length) > 0) {
+              return trapStack[trapStack.length - 1];
+            }
+            return null;
+          },
+          activateTrap: function activateTrap(trapStack, trap) {
+            var activeTrap = activeFocusTraps.getActiveTrap(trapStack);
+            if (trap !== activeTrap) {
+              activeFocusTraps.pauseTrap(trapStack);
+            }
+            var trapIndex = trapStack.indexOf(trap);
+            if (trapIndex === -1) {
+              trapStack.push(trap);
+            } else {
+              trapStack.splice(trapIndex, 1);
+              trapStack.push(trap);
+            }
+          },
+          deactivateTrap: function deactivateTrap(trapStack, trap) {
+            var trapIndex = trapStack.indexOf(trap);
+            if (trapIndex !== -1) {
+              trapStack.splice(trapIndex, 1);
+            }
+            activeFocusTraps.unpauseTrap(trapStack);
+          },
+          pauseTrap: function pauseTrap(trapStack) {
+            var activeTrap = activeFocusTraps.getActiveTrap(trapStack);
+            activeTrap === null || activeTrap === void 0 || activeTrap._setPausedState(true);
+          },
+          unpauseTrap: function unpauseTrap(trapStack) {
+            var activeTrap = activeFocusTraps.getActiveTrap(trapStack);
+            if (activeTrap && !activeTrap._isManuallyPaused()) {
+              activeTrap._setPausedState(false);
+            }
+          }
+        };
         var isSelectableInput = function isSelectableInput2(node) {
           return node.tagName && node.tagName.toLowerCase() === "input" && typeof node.select === "function";
         };
         var isEscapeEvent = function isEscapeEvent2(e) {
-          return e.key === "Escape" || e.key === "Esc" || e.keyCode === 27;
+          return (e === null || e === void 0 ? void 0 : e.key) === "Escape" || (e === null || e === void 0 ? void 0 : e.key) === "Esc" || (e === null || e === void 0 ? void 0 : e.keyCode) === 27;
         };
         var isTabEvent = function isTabEvent2(e) {
-          return e.key === "Tab" || e.keyCode === 9;
+          return (e === null || e === void 0 ? void 0 : e.key) === "Tab" || (e === null || e === void 0 ? void 0 : e.keyCode) === 9;
+        };
+        var isKeyForward = function isKeyForward2(e) {
+          return isTabEvent(e) && !e.shiftKey;
+        };
+        var isKeyBackward = function isKeyBackward2(e) {
+          return isTabEvent(e) && e.shiftKey;
         };
         var delay = function delay2(fn) {
           return setTimeout(fn, 0);
-        };
-        var findIndex = function findIndex2(arr, fn) {
-          var idx = -1;
-          arr.every(function(value, i) {
-            if (fn(value)) {
-              idx = i;
-              return false;
-            }
-            return true;
-          });
-          return idx;
         };
         var valueOrHandler = function valueOrHandler2(value) {
           for (var _len = arguments.length, params = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
@@ -4507,42 +6375,50 @@ var require_module_cjs3 = __commonJS({
         var getActualTarget = function getActualTarget2(event) {
           return event.target.shadowRoot && typeof event.composedPath === "function" ? event.composedPath()[0] : event.target;
         };
+        var internalTrapStack = [];
         var createFocusTrap2 = function createFocusTrap3(elements, userOptions) {
           var doc = (userOptions === null || userOptions === void 0 ? void 0 : userOptions.document) || document;
+          var trapStack = (userOptions === null || userOptions === void 0 ? void 0 : userOptions.trapStack) || internalTrapStack;
           var config = _objectSpread2({
             returnFocusOnDeactivate: true,
             escapeDeactivates: true,
-            delayInitialFocus: true
+            delayInitialFocus: true,
+            isolateSubtrees: false,
+            isKeyForward,
+            isKeyBackward
           }, userOptions);
           var state = {
             containers: [],
             containerGroups: [],
             tabbableGroups: [],
+            adjacentElements: /* @__PURE__ */ new Set(),
+            alreadySilent: /* @__PURE__ */ new Set(),
             nodeFocusedBeforeActivation: null,
             mostRecentlyFocusedNode: null,
             active: false,
             paused: false,
-            delayInitialFocusTimer: void 0
+            manuallyPaused: false,
+            delayInitialFocusTimer: void 0,
+            recentNavEvent: void 0
           };
           var trap;
           var getOption = function getOption2(configOverrideOptions, optionName, configOptionName) {
             return configOverrideOptions && configOverrideOptions[optionName] !== void 0 ? configOverrideOptions[optionName] : config[configOptionName || optionName];
           };
-          var findContainerIndex = function findContainerIndex2(element) {
+          var findContainerIndex = function findContainerIndex2(element, event) {
+            var composedPath = typeof (event === null || event === void 0 ? void 0 : event.composedPath) === "function" ? event.composedPath() : void 0;
             return state.containerGroups.findIndex(function(_ref) {
               var container = _ref.container, tabbableNodes = _ref.tabbableNodes;
-              return container.contains(element) || tabbableNodes.find(function(node) {
+              return container.contains(element) || (composedPath === null || composedPath === void 0 ? void 0 : composedPath.includes(container)) || tabbableNodes.find(function(node) {
                 return node === element;
               });
             });
           };
           var getNodeForOption = function getNodeForOption2(optionName) {
+            var _ref2 = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {}, _ref2$hasFallback = _ref2.hasFallback, hasFallback = _ref2$hasFallback === void 0 ? false : _ref2$hasFallback, _ref2$params = _ref2.params, params = _ref2$params === void 0 ? [] : _ref2$params;
             var optionValue = config[optionName];
             if (typeof optionValue === "function") {
-              for (var _len2 = arguments.length, params = new Array(_len2 > 1 ? _len2 - 1 : 0), _key2 = 1; _key2 < _len2; _key2++) {
-                params[_key2 - 1] = arguments[_key2];
-              }
-              optionValue = optionValue.apply(void 0, params);
+              optionValue = optionValue.apply(void 0, _toConsumableArray(params));
             }
             if (optionValue === true) {
               optionValue = void 0;
@@ -4555,19 +6431,27 @@ var require_module_cjs3 = __commonJS({
             }
             var node = optionValue;
             if (typeof optionValue === "string") {
-              node = doc.querySelector(optionValue);
+              try {
+                node = doc.querySelector(optionValue);
+              } catch (err) {
+                throw new Error("`".concat(optionName, '` appears to be an invalid selector; error="').concat(err.message, '"'));
+              }
               if (!node) {
-                throw new Error("`".concat(optionName, "` as selector refers to no known node"));
+                if (!hasFallback) {
+                  throw new Error("`".concat(optionName, "` as selector refers to no known node"));
+                }
               }
             }
             return node;
           };
           var getInitialFocusNode = function getInitialFocusNode2() {
-            var node = getNodeForOption("initialFocus");
+            var node = getNodeForOption("initialFocus", {
+              hasFallback: true
+            });
             if (node === false) {
               return false;
             }
-            if (node === void 0) {
+            if (node === void 0 || node && !tabbable.isFocusable(node, config.tabbableOptions)) {
               if (findContainerIndex(doc.activeElement) >= 0) {
                 node = doc.activeElement;
               } else {
@@ -4575,6 +6459,8 @@ var require_module_cjs3 = __commonJS({
                 var firstTabbableNode = firstTabbableGroup && firstTabbableGroup.firstTabbableNode;
                 node = firstTabbableNode || getNodeForOption("fallbackFocus");
               }
+            } else if (node === null) {
+              node = getNodeForOption("fallbackFocus");
             }
             if (!node) {
               throw new Error("Your focus-trap needs to have at least one focusable element");
@@ -4585,28 +6471,40 @@ var require_module_cjs3 = __commonJS({
             state.containerGroups = state.containers.map(function(container) {
               var tabbableNodes = tabbable.tabbable(container, config.tabbableOptions);
               var focusableNodes = tabbable.focusable(container, config.tabbableOptions);
+              var firstTabbableNode = tabbableNodes.length > 0 ? tabbableNodes[0] : void 0;
+              var lastTabbableNode = tabbableNodes.length > 0 ? tabbableNodes[tabbableNodes.length - 1] : void 0;
+              var firstDomTabbableNode = focusableNodes.find(function(node) {
+                return tabbable.isTabbable(node);
+              });
+              var lastDomTabbableNode = focusableNodes.slice().reverse().find(function(node) {
+                return tabbable.isTabbable(node);
+              });
+              var posTabIndexesFound = !!tabbableNodes.find(function(node) {
+                return tabbable.getTabIndex(node) > 0;
+              });
               return {
                 container,
                 tabbableNodes,
                 focusableNodes,
-                firstTabbableNode: tabbableNodes.length > 0 ? tabbableNodes[0] : null,
-                lastTabbableNode: tabbableNodes.length > 0 ? tabbableNodes[tabbableNodes.length - 1] : null,
+                posTabIndexesFound,
+                firstTabbableNode,
+                lastTabbableNode,
+                firstDomTabbableNode,
+                lastDomTabbableNode,
                 nextTabbableNode: function nextTabbableNode(node) {
                   var forward = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : true;
-                  var nodeIdx = focusableNodes.findIndex(function(n) {
-                    return n === node;
-                  });
+                  var nodeIdx = tabbableNodes.indexOf(node);
                   if (nodeIdx < 0) {
-                    return void 0;
-                  }
-                  if (forward) {
-                    return focusableNodes.slice(nodeIdx + 1).find(function(n) {
-                      return tabbable.isTabbable(n, config.tabbableOptions);
+                    if (forward) {
+                      return focusableNodes.slice(focusableNodes.indexOf(node) + 1).find(function(el) {
+                        return tabbable.isTabbable(el);
+                      });
+                    }
+                    return focusableNodes.slice(0, focusableNodes.indexOf(node)).reverse().find(function(el) {
+                      return tabbable.isTabbable(el);
                     });
                   }
-                  return focusableNodes.slice(0, nodeIdx).reverse().find(function(n) {
-                    return tabbable.isTabbable(n, config.tabbableOptions);
-                  });
+                  return tabbableNodes[nodeIdx + (forward ? 1 : -1)];
                 }
               };
             });
@@ -4616,16 +6514,31 @@ var require_module_cjs3 = __commonJS({
             if (state.tabbableGroups.length <= 0 && !getNodeForOption("fallbackFocus")) {
               throw new Error("Your focus-trap must have at least one container with at least one tabbable node in it at all times");
             }
+            if (state.containerGroups.find(function(g) {
+              return g.posTabIndexesFound;
+            }) && state.containerGroups.length > 1) {
+              throw new Error("At least one node with a positive tabindex was found in one of your focus-trap's multiple containers. Positive tabindexes are only supported in single-container focus-traps.");
+            }
           };
-          var tryFocus = function tryFocus2(node) {
+          var _getActiveElement = function getActiveElement(el) {
+            var activeElement = el.activeElement;
+            if (!activeElement) {
+              return;
+            }
+            if (activeElement.shadowRoot && activeElement.shadowRoot.activeElement !== null) {
+              return _getActiveElement(activeElement.shadowRoot);
+            }
+            return activeElement;
+          };
+          var _tryFocus = function tryFocus(node) {
             if (node === false) {
               return;
             }
-            if (node === doc.activeElement) {
+            if (node === _getActiveElement(document)) {
               return;
             }
             if (!node || !node.focus) {
-              tryFocus2(getInitialFocusNode());
+              _tryFocus(getInitialFocusNode());
               return;
             }
             node.focus({
@@ -4637,53 +6550,28 @@ var require_module_cjs3 = __commonJS({
             }
           };
           var getReturnFocusNode = function getReturnFocusNode2(previousActiveElement) {
-            var node = getNodeForOption("setReturnFocus", previousActiveElement);
+            var node = getNodeForOption("setReturnFocus", {
+              params: [previousActiveElement]
+            });
             return node ? node : node === false ? false : previousActiveElement;
           };
-          var checkPointerDown = function checkPointerDown2(e) {
-            var target = getActualTarget(e);
-            if (findContainerIndex(target) >= 0) {
-              return;
-            }
-            if (valueOrHandler(config.clickOutsideDeactivates, e)) {
-              trap.deactivate({
-                returnFocus: config.returnFocusOnDeactivate && !tabbable.isFocusable(target, config.tabbableOptions)
-              });
-              return;
-            }
-            if (valueOrHandler(config.allowOutsideClick, e)) {
-              return;
-            }
-            e.preventDefault();
-          };
-          var checkFocusIn = function checkFocusIn2(e) {
-            var target = getActualTarget(e);
-            var targetContained = findContainerIndex(target) >= 0;
-            if (targetContained || target instanceof Document) {
-              if (targetContained) {
-                state.mostRecentlyFocusedNode = target;
-              }
-            } else {
-              e.stopImmediatePropagation();
-              tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());
-            }
-          };
-          var checkTab = function checkTab2(e) {
-            var target = getActualTarget(e);
+          var findNextNavNode = function findNextNavNode2(_ref3) {
+            var target = _ref3.target, event = _ref3.event, _ref3$isBackward = _ref3.isBackward, isBackward = _ref3$isBackward === void 0 ? false : _ref3$isBackward;
+            target = target || getActualTarget(event);
             updateTabbableNodes();
             var destinationNode = null;
             if (state.tabbableGroups.length > 0) {
-              var containerIndex = findContainerIndex(target);
+              var containerIndex = findContainerIndex(target, event);
               var containerGroup = containerIndex >= 0 ? state.containerGroups[containerIndex] : void 0;
               if (containerIndex < 0) {
-                if (e.shiftKey) {
+                if (isBackward) {
                   destinationNode = state.tabbableGroups[state.tabbableGroups.length - 1].lastTabbableNode;
                 } else {
                   destinationNode = state.tabbableGroups[0].firstTabbableNode;
                 }
-              } else if (e.shiftKey) {
-                var startOfGroupIndex = findIndex(state.tabbableGroups, function(_ref2) {
-                  var firstTabbableNode = _ref2.firstTabbableNode;
+              } else if (isBackward) {
+                var startOfGroupIndex = state.tabbableGroups.findIndex(function(_ref4) {
+                  var firstTabbableNode = _ref4.firstTabbableNode;
                   return target === firstTabbableNode;
                 });
                 if (startOfGroupIndex < 0 && (containerGroup.container === target || tabbable.isFocusable(target, config.tabbableOptions) && !tabbable.isTabbable(target, config.tabbableOptions) && !containerGroup.nextTabbableNode(target, false))) {
@@ -4692,11 +6580,13 @@ var require_module_cjs3 = __commonJS({
                 if (startOfGroupIndex >= 0) {
                   var destinationGroupIndex = startOfGroupIndex === 0 ? state.tabbableGroups.length - 1 : startOfGroupIndex - 1;
                   var destinationGroup = state.tabbableGroups[destinationGroupIndex];
-                  destinationNode = destinationGroup.lastTabbableNode;
+                  destinationNode = tabbable.getTabIndex(target) >= 0 ? destinationGroup.lastTabbableNode : destinationGroup.lastDomTabbableNode;
+                } else if (!isTabEvent(event)) {
+                  destinationNode = containerGroup.nextTabbableNode(target, false);
                 }
               } else {
-                var lastOfGroupIndex = findIndex(state.tabbableGroups, function(_ref3) {
-                  var lastTabbableNode = _ref3.lastTabbableNode;
+                var lastOfGroupIndex = state.tabbableGroups.findIndex(function(_ref5) {
+                  var lastTabbableNode = _ref5.lastTabbableNode;
                   return target === lastTabbableNode;
                 });
                 if (lastOfGroupIndex < 0 && (containerGroup.container === target || tabbable.isFocusable(target, config.tabbableOptions) && !tabbable.isTabbable(target, config.tabbableOptions) && !containerGroup.nextTabbableNode(target))) {
@@ -4705,31 +6595,119 @@ var require_module_cjs3 = __commonJS({
                 if (lastOfGroupIndex >= 0) {
                   var _destinationGroupIndex = lastOfGroupIndex === state.tabbableGroups.length - 1 ? 0 : lastOfGroupIndex + 1;
                   var _destinationGroup = state.tabbableGroups[_destinationGroupIndex];
-                  destinationNode = _destinationGroup.firstTabbableNode;
+                  destinationNode = tabbable.getTabIndex(target) >= 0 ? _destinationGroup.firstTabbableNode : _destinationGroup.firstDomTabbableNode;
+                } else if (!isTabEvent(event)) {
+                  destinationNode = containerGroup.nextTabbableNode(target);
                 }
               }
             } else {
               destinationNode = getNodeForOption("fallbackFocus");
             }
+            return destinationNode;
+          };
+          var checkPointerDown = function checkPointerDown2(e) {
+            var target = getActualTarget(e);
+            if (findContainerIndex(target, e) >= 0) {
+              return;
+            }
+            if (valueOrHandler(config.clickOutsideDeactivates, e)) {
+              trap.deactivate({
+                returnFocus: config.returnFocusOnDeactivate
+              });
+              return;
+            }
+            if (valueOrHandler(config.allowOutsideClick, e)) {
+              return;
+            }
+            e.preventDefault();
+          };
+          var checkFocusIn = function checkFocusIn2(event) {
+            var target = getActualTarget(event);
+            var targetContained = findContainerIndex(target, event) >= 0;
+            if (targetContained || target instanceof Document) {
+              if (targetContained) {
+                state.mostRecentlyFocusedNode = target;
+              }
+            } else {
+              event.stopImmediatePropagation();
+              var nextNode;
+              var navAcrossContainers = true;
+              if (state.mostRecentlyFocusedNode) {
+                if (tabbable.getTabIndex(state.mostRecentlyFocusedNode) > 0) {
+                  var mruContainerIdx = findContainerIndex(state.mostRecentlyFocusedNode);
+                  var tabbableNodes = state.containerGroups[mruContainerIdx].tabbableNodes;
+                  if (tabbableNodes.length > 0) {
+                    var mruTabIdx = tabbableNodes.findIndex(function(node) {
+                      return node === state.mostRecentlyFocusedNode;
+                    });
+                    if (mruTabIdx >= 0) {
+                      if (config.isKeyForward(state.recentNavEvent)) {
+                        if (mruTabIdx + 1 < tabbableNodes.length) {
+                          nextNode = tabbableNodes[mruTabIdx + 1];
+                          navAcrossContainers = false;
+                        }
+                      } else {
+                        if (mruTabIdx - 1 >= 0) {
+                          nextNode = tabbableNodes[mruTabIdx - 1];
+                          navAcrossContainers = false;
+                        }
+                      }
+                    }
+                  }
+                } else {
+                  if (!state.containerGroups.some(function(g) {
+                    return g.tabbableNodes.some(function(n) {
+                      return tabbable.getTabIndex(n) > 0;
+                    });
+                  })) {
+                    navAcrossContainers = false;
+                  }
+                }
+              } else {
+                navAcrossContainers = false;
+              }
+              if (navAcrossContainers) {
+                nextNode = findNextNavNode({
+                  target: state.mostRecentlyFocusedNode,
+                  isBackward: config.isKeyBackward(state.recentNavEvent)
+                });
+              }
+              if (nextNode) {
+                _tryFocus(nextNode);
+              } else {
+                _tryFocus(state.mostRecentlyFocusedNode || getInitialFocusNode());
+              }
+            }
+            state.recentNavEvent = void 0;
+          };
+          var checkKeyNav = function checkKeyNav2(event) {
+            var isBackward = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
+            state.recentNavEvent = event;
+            var destinationNode = findNextNavNode({
+              event,
+              isBackward
+            });
             if (destinationNode) {
-              e.preventDefault();
-              tryFocus(destinationNode);
+              if (isTabEvent(event)) {
+                event.preventDefault();
+              }
+              _tryFocus(destinationNode);
             }
           };
-          var checkKey = function checkKey2(e) {
-            if (isEscapeEvent(e) && valueOrHandler(config.escapeDeactivates, e) !== false) {
-              e.preventDefault();
-              trap.deactivate();
-              return;
+          var checkTabKey = function checkTabKey2(event) {
+            if (config.isKeyForward(event) || config.isKeyBackward(event)) {
+              checkKeyNav(event, config.isKeyBackward(event));
             }
-            if (isTabEvent(e)) {
-              checkTab(e);
-              return;
+          };
+          var checkEscapeKey = function checkEscapeKey2(event) {
+            if (isEscapeEvent(event) && valueOrHandler(config.escapeDeactivates, event) !== false) {
+              event.preventDefault();
+              trap.deactivate();
             }
           };
           var checkClick = function checkClick2(e) {
             var target = getActualTarget(e);
-            if (findContainerIndex(target) >= 0) {
+            if (findContainerIndex(target, e) >= 0) {
               return;
             }
             if (valueOrHandler(config.clickOutsideDeactivates, e)) {
@@ -4743,12 +6721,21 @@ var require_module_cjs3 = __commonJS({
           };
           var addListeners = function addListeners2() {
             if (!state.active) {
-              return;
+              return Promise.resolve();
             }
-            activeFocusTraps.activateTrap(trap);
-            state.delayInitialFocusTimer = config.delayInitialFocus ? delay(function() {
-              tryFocus(getInitialFocusNode());
-            }) : tryFocus(getInitialFocusNode());
+            activeFocusTraps.activateTrap(trapStack, trap);
+            var promise;
+            if (config.delayInitialFocus) {
+              promise = new Promise(function(resolve) {
+                state.delayInitialFocusTimer = delay(function() {
+                  _tryFocus(getInitialFocusNode());
+                  resolve();
+                });
+              });
+            } else {
+              promise = Promise.resolve();
+              _tryFocus(getInitialFocusNode());
+            }
             doc.addEventListener("focusin", checkFocusIn, true);
             doc.addEventListener("mousedown", checkPointerDown, {
               capture: true,
@@ -4762,11 +6749,62 @@ var require_module_cjs3 = __commonJS({
               capture: true,
               passive: false
             });
-            doc.addEventListener("keydown", checkKey, {
+            doc.addEventListener("keydown", checkTabKey, {
               capture: true,
               passive: false
             });
-            return trap;
+            doc.addEventListener("keydown", checkEscapeKey);
+            return promise;
+          };
+          var collectAdjacentElements = function collectAdjacentElements2(containers) {
+            if (state.active && !state.paused) {
+              trap._setSubtreeIsolation(false);
+            }
+            state.adjacentElements.clear();
+            state.alreadySilent.clear();
+            var containerAncestors = /* @__PURE__ */ new Set();
+            var adjacentElements = /* @__PURE__ */ new Set();
+            var _iterator = _createForOfIteratorHelper(containers), _step;
+            try {
+              for (_iterator.s(); !(_step = _iterator.n()).done; ) {
+                var container = _step.value;
+                containerAncestors.add(container);
+                var insideShadowRoot = typeof ShadowRoot !== "undefined" && container.getRootNode() instanceof ShadowRoot;
+                var current = container;
+                while (current) {
+                  containerAncestors.add(current);
+                  var parent = current.parentElement;
+                  var siblings = [];
+                  if (parent) {
+                    siblings = parent.children;
+                  } else if (!parent && insideShadowRoot) {
+                    siblings = current.getRootNode().children;
+                    parent = current.getRootNode().host;
+                    insideShadowRoot = typeof ShadowRoot !== "undefined" && parent.getRootNode() instanceof ShadowRoot;
+                  }
+                  var _iterator2 = _createForOfIteratorHelper(siblings), _step2;
+                  try {
+                    for (_iterator2.s(); !(_step2 = _iterator2.n()).done; ) {
+                      var child = _step2.value;
+                      adjacentElements.add(child);
+                    }
+                  } catch (err) {
+                    _iterator2.e(err);
+                  } finally {
+                    _iterator2.f();
+                  }
+                  current = parent;
+                }
+              }
+            } catch (err) {
+              _iterator.e(err);
+            } finally {
+              _iterator.f();
+            }
+            containerAncestors.forEach(function(el) {
+              adjacentElements["delete"](el);
+            });
+            state.adjacentElements = adjacentElements;
           };
           var removeListeners = function removeListeners2() {
             if (!state.active) {
@@ -4776,8 +6814,35 @@ var require_module_cjs3 = __commonJS({
             doc.removeEventListener("mousedown", checkPointerDown, true);
             doc.removeEventListener("touchstart", checkPointerDown, true);
             doc.removeEventListener("click", checkClick, true);
-            doc.removeEventListener("keydown", checkKey, true);
+            doc.removeEventListener("keydown", checkTabKey, true);
+            doc.removeEventListener("keydown", checkEscapeKey);
             return trap;
+          };
+          var checkDomRemoval = function checkDomRemoval2(mutations) {
+            var isFocusedNodeRemoved = mutations.some(function(mutation) {
+              var removedNodes = Array.from(mutation.removedNodes);
+              return removedNodes.some(function(node) {
+                return node === state.mostRecentlyFocusedNode;
+              });
+            });
+            if (isFocusedNodeRemoved) {
+              _tryFocus(getInitialFocusNode());
+            }
+          };
+          var mutationObserver = typeof window !== "undefined" && "MutationObserver" in window ? new MutationObserver(checkDomRemoval) : void 0;
+          var updateObservedNodes = function updateObservedNodes2() {
+            if (!mutationObserver) {
+              return;
+            }
+            mutationObserver.disconnect();
+            if (state.active && !state.paused) {
+              state.containers.map(function(container) {
+                mutationObserver.observe(container, {
+                  subtree: true,
+                  childList: true
+                });
+              });
+            }
           };
           trap = {
             get active() {
@@ -4793,29 +6858,57 @@ var require_module_cjs3 = __commonJS({
               var onActivate = getOption(activateOptions, "onActivate");
               var onPostActivate = getOption(activateOptions, "onPostActivate");
               var checkCanFocusTrap = getOption(activateOptions, "checkCanFocusTrap");
-              if (!checkCanFocusTrap) {
-                updateTabbableNodes();
+              var preexistingTrap = activeFocusTraps.getActiveTrap(trapStack);
+              var revertState = false;
+              if (preexistingTrap && !preexistingTrap.paused) {
+                var _preexistingTrap$_set;
+                (_preexistingTrap$_set = preexistingTrap._setSubtreeIsolation) === null || _preexistingTrap$_set === void 0 || _preexistingTrap$_set.call(preexistingTrap, false);
+                revertState = true;
               }
-              state.active = true;
-              state.paused = false;
-              state.nodeFocusedBeforeActivation = doc.activeElement;
-              if (onActivate) {
-                onActivate();
-              }
-              var finishActivation = function finishActivation2() {
-                if (checkCanFocusTrap) {
+              try {
+                if (!checkCanFocusTrap) {
                   updateTabbableNodes();
                 }
-                addListeners();
-                if (onPostActivate) {
-                  onPostActivate();
+                state.active = true;
+                state.paused = false;
+                state.nodeFocusedBeforeActivation = _getActiveElement(doc);
+                onActivate === null || onActivate === void 0 || onActivate();
+                var finishActivation = /* @__PURE__ */ function() {
+                  var _ref6 = _asyncToGenerator(/* @__PURE__ */ _regenerator().m(function _callee() {
+                    return _regenerator().w(function(_context) {
+                      while (1)
+                        switch (_context.n) {
+                          case 0:
+                            if (checkCanFocusTrap) {
+                              updateTabbableNodes();
+                            }
+                            _context.n = 1;
+                            return addListeners();
+                          case 1:
+                            trap._setSubtreeIsolation(true);
+                            updateObservedNodes();
+                            onPostActivate === null || onPostActivate === void 0 || onPostActivate();
+                          case 2:
+                            return _context.a(2);
+                        }
+                    }, _callee);
+                  }));
+                  return function finishActivation2() {
+                    return _ref6.apply(this, arguments);
+                  };
+                }();
+                if (checkCanFocusTrap) {
+                  checkCanFocusTrap(state.containers.concat()).then(finishActivation, finishActivation);
+                  return this;
                 }
-              };
-              if (checkCanFocusTrap) {
-                checkCanFocusTrap(state.containers.concat()).then(finishActivation, finishActivation);
-                return this;
+                finishActivation();
+              } catch (error2) {
+                if (preexistingTrap === activeFocusTraps.getActiveTrap(trapStack) && revertState) {
+                  var _preexistingTrap$_set2;
+                  (_preexistingTrap$_set2 = preexistingTrap._setSubtreeIsolation) === null || _preexistingTrap$_set2 === void 0 || _preexistingTrap$_set2.call(preexistingTrap, true);
+                }
+                throw error2;
               }
-              finishActivation();
               return this;
             },
             deactivate: function deactivate(deactivateOptions) {
@@ -4829,25 +6922,26 @@ var require_module_cjs3 = __commonJS({
               }, deactivateOptions);
               clearTimeout(state.delayInitialFocusTimer);
               state.delayInitialFocusTimer = void 0;
+              if (!state.paused) {
+                trap._setSubtreeIsolation(false);
+              }
+              state.alreadySilent.clear();
               removeListeners();
               state.active = false;
               state.paused = false;
-              activeFocusTraps.deactivateTrap(trap);
+              updateObservedNodes();
+              activeFocusTraps.deactivateTrap(trapStack, trap);
               var onDeactivate = getOption(options, "onDeactivate");
               var onPostDeactivate = getOption(options, "onPostDeactivate");
               var checkCanReturnFocus = getOption(options, "checkCanReturnFocus");
               var returnFocus = getOption(options, "returnFocus", "returnFocusOnDeactivate");
-              if (onDeactivate) {
-                onDeactivate();
-              }
+              onDeactivate === null || onDeactivate === void 0 || onDeactivate();
               var finishDeactivation = function finishDeactivation2() {
                 delay(function() {
                   if (returnFocus) {
-                    tryFocus(getReturnFocusNode(state.nodeFocusedBeforeActivation));
+                    _tryFocus(getReturnFocusNode(state.nodeFocusedBeforeActivation));
                   }
-                  if (onPostDeactivate) {
-                    onPostDeactivate();
-                  }
+                  onPostDeactivate === null || onPostDeactivate === void 0 || onPostDeactivate();
                 });
               };
               if (returnFocus && checkCanReturnFocus) {
@@ -4857,34 +6951,131 @@ var require_module_cjs3 = __commonJS({
               finishDeactivation();
               return this;
             },
-            pause: function pause() {
-              if (state.paused || !state.active) {
+            pause: function pause(pauseOptions) {
+              if (!state.active) {
                 return this;
               }
-              state.paused = true;
-              removeListeners();
-              return this;
+              state.manuallyPaused = true;
+              return this._setPausedState(true, pauseOptions);
             },
-            unpause: function unpause() {
-              if (!state.paused || !state.active) {
+            unpause: function unpause(unpauseOptions) {
+              if (!state.active) {
                 return this;
               }
-              state.paused = false;
-              updateTabbableNodes();
-              addListeners();
-              return this;
+              state.manuallyPaused = false;
+              if (trapStack[trapStack.length - 1] !== this) {
+                return this;
+              }
+              return this._setPausedState(false, unpauseOptions);
             },
             updateContainerElements: function updateContainerElements(containerElements) {
               var elementsAsArray = [].concat(containerElements).filter(Boolean);
               state.containers = elementsAsArray.map(function(element) {
                 return typeof element === "string" ? doc.querySelector(element) : element;
               });
+              if (config.isolateSubtrees) {
+                collectAdjacentElements(state.containers);
+              }
               if (state.active) {
                 updateTabbableNodes();
+                if (!state.paused) {
+                  trap._setSubtreeIsolation(true);
+                }
               }
+              updateObservedNodes();
               return this;
             }
           };
+          Object.defineProperties(trap, {
+            _isManuallyPaused: {
+              value: function value() {
+                return state.manuallyPaused;
+              }
+            },
+            _setPausedState: {
+              value: function value(paused, options) {
+                if (state.paused === paused) {
+                  return this;
+                }
+                state.paused = paused;
+                if (paused) {
+                  var onPause = getOption(options, "onPause");
+                  var onPostPause = getOption(options, "onPostPause");
+                  onPause === null || onPause === void 0 || onPause();
+                  removeListeners();
+                  trap._setSubtreeIsolation(false);
+                  updateObservedNodes();
+                  onPostPause === null || onPostPause === void 0 || onPostPause();
+                } else {
+                  var onUnpause = getOption(options, "onUnpause");
+                  var onPostUnpause = getOption(options, "onPostUnpause");
+                  onUnpause === null || onUnpause === void 0 || onUnpause();
+                  var finishUnpause = /* @__PURE__ */ function() {
+                    var _ref7 = _asyncToGenerator(/* @__PURE__ */ _regenerator().m(function _callee2() {
+                      return _regenerator().w(function(_context2) {
+                        while (1)
+                          switch (_context2.n) {
+                            case 0:
+                              updateTabbableNodes();
+                              _context2.n = 1;
+                              return addListeners();
+                            case 1:
+                              trap._setSubtreeIsolation(true);
+                              updateObservedNodes();
+                              onPostUnpause === null || onPostUnpause === void 0 || onPostUnpause();
+                            case 2:
+                              return _context2.a(2);
+                          }
+                      }, _callee2);
+                    }));
+                    return function finishUnpause2() {
+                      return _ref7.apply(this, arguments);
+                    };
+                  }();
+                  finishUnpause();
+                }
+                return this;
+              }
+            },
+            _setSubtreeIsolation: {
+              value: function value(isEnabled) {
+                if (config.isolateSubtrees) {
+                  state.adjacentElements.forEach(function(el) {
+                    var _el$getAttribute;
+                    if (isEnabled) {
+                      switch (config.isolateSubtrees) {
+                        case "aria-hidden":
+                          if (el.ariaHidden === "true" || ((_el$getAttribute = el.getAttribute("aria-hidden")) === null || _el$getAttribute === void 0 ? void 0 : _el$getAttribute.toLowerCase()) === "true") {
+                            state.alreadySilent.add(el);
+                          }
+                          el.setAttribute("aria-hidden", "true");
+                          break;
+                        default:
+                          if (el.inert || el.hasAttribute("inert")) {
+                            state.alreadySilent.add(el);
+                          }
+                          el.setAttribute("inert", true);
+                          break;
+                      }
+                    } else {
+                      if (state.alreadySilent.has(el))
+                        ;
+                      else {
+                        switch (config.isolateSubtrees) {
+                          case "aria-hidden":
+                            el.removeAttribute("aria-hidden");
+                            break;
+                          default:
+                            el.removeAttribute("inert");
+                            break;
+                        }
+                      }
+                    }
+                  });
+                }
+              }
+            }
+          });
           trap.updateContainerElements(elements);
           return trap;
         };
@@ -4899,14 +7090,14 @@ var require_module_cjs3 = __commonJS({
     module.exports = __toCommonJS(module_exports);
     var import_focus_trap = __toESM2(require_focus_trap());
     var import_tabbable = __toESM2(require_dist());
-    function src_default2(Alpine24) {
+    function src_default2(Alpine27) {
       let lastFocused;
       let currentFocused;
       window.addEventListener("focusin", () => {
         lastFocused = currentFocused;
         currentFocused = document.activeElement;
       });
-      Alpine24.magic("focus", (el) => {
+      Alpine27.magic("focus", (el) => {
         let within = el;
         return {
           __noscroll: false,
@@ -5010,7 +7201,7 @@ var require_module_cjs3 = __commonJS({
           }
         };
       });
-      Alpine24.directive("trap", Alpine24.skipDuringClone(
+      Alpine27.directive("trap", Alpine27.skipDuringClone(
         (el, { expression, modifiers }, { effect, evaluateLater, cleanup }) => {
           let evaluator = evaluateLater(expression);
           let oldValue = false;
@@ -5030,7 +7221,7 @@ var require_module_cjs3 = __commonJS({
           }
           if (modifiers.includes("inert")) {
             options.onPostActivate = () => {
-              Alpine24.nextTick(() => {
+              Alpine27.nextTick(() => {
                 undoInert = setInert(el);
               });
             };
@@ -5099,7 +7290,13 @@ var require_module_cjs3 = __commonJS({
       let overflow = document.documentElement.style.overflow;
       let paddingRight = document.documentElement.style.paddingRight;
       let scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+      let scrollbarGutter = window.getComputedStyle(document.documentElement).scrollbarGutter;
       document.documentElement.style.overflow = "hidden";
+      if (scrollbarGutter && scrollbarGutter !== "auto") {
+        return () => {
+          document.documentElement.style.overflow = overflow;
+        };
+      }
       document.documentElement.style.paddingRight = `${scrollbarWidth}px`;
       return () => {
         document.documentElement.style.overflow = overflow;
@@ -5136,13 +7333,19 @@ var require_module_cjs4 = __commonJS({
       intersect: () => src_default2
     });
     module.exports = __toCommonJS(module_exports);
-    function src_default2(Alpine24) {
-      Alpine24.directive("intersect", Alpine24.skipDuringClone((el, { value, expression, modifiers }, { evaluateLater, cleanup }) => {
+    function src_default2(Alpine27) {
+      Alpine27.directive("intersect", Alpine27.skipDuringClone((el, { value, expression, modifiers }, { evaluateLater, cleanup }) => {
         let evaluate = evaluateLater(expression);
+        let threshold = getThreshold(modifiers);
         let options = {
           rootMargin: getRootMargin(modifiers),
-          threshold: getThreshold(modifiers)
+          threshold,
+          root: modifiers.includes("parent") ? el.parentElement : null
         };
+        if (modifiers.includes("dwell")) {
+          observeForDwell(el, value, modifiers, evaluate, cleanup, options, threshold);
+          return;
+        }
         let observer = new IntersectionObserver((entries) => {
           entries.forEach((entry) => {
             if (entry.isIntersecting === (value === "leave"))
@@ -5156,6 +7359,97 @@ var require_module_cjs4 = __commonJS({
           observer.disconnect();
         });
       }));
+    }
+    function observeForDwell(el, value, modifiers, evaluate, cleanup, options, threshold) {
+      let dwellTimeout;
+      let lastEntry;
+      let hasEvaluated = false;
+      let isConfirmingDwell = false;
+      let duration = getDwellDuration(modifiers);
+      let observer;
+      let clearDwellTimeout = () => {
+        clearTimeout(dwellTimeout);
+        dwellTimeout = void 0;
+      };
+      let completeDwell = () => {
+        isConfirmingDwell = false;
+        if (!lastEntry || document.hidden || !meetsDwellThreshold(lastEntry, value, threshold))
+          return;
+        hasEvaluated = true;
+        evaluate();
+        if (modifiers.includes("once")) {
+          observer.disconnect();
+          document.removeEventListener("visibilitychange", handleVisibilityChange);
+        }
+      };
+      let observe = () => {
+        observer && observer.disconnect();
+        observer = new IntersectionObserver(handleEntries, options);
+        observer.observe(el);
+      };
+      let confirmDwell = () => {
+        dwellTimeout = void 0;
+        if (document.hidden)
+          return;
+        let pendingEntries = observer.takeRecords();
+        if (pendingEntries.some((entry) => !meetsDwellThreshold(entry, value, threshold))) {
+          handleEntries(pendingEntries);
+          return;
+        }
+        isConfirmingDwell = true;
+        lastEntry = void 0;
+        observe();
+      };
+      let beginDwell = () => {
+        if (dwellTimeout !== void 0 || hasEvaluated || document.hidden || !lastEntry)
+          return;
+        if (!meetsDwellThreshold(lastEntry, value, threshold))
+          return;
+        dwellTimeout = setTimeout(confirmDwell, duration);
+      };
+      let handleEntries = (entries) => {
+        entries.forEach((entry) => {
+          lastEntry = entry;
+          if (!meetsDwellThreshold(entry, value, threshold)) {
+            clearDwellTimeout();
+            hasEvaluated = false;
+            isConfirmingDwell = false;
+            return;
+          }
+          if (isConfirmingDwell) {
+            completeDwell();
+            return;
+          }
+          beginDwell();
+        });
+      };
+      let handleVisibilityChange = () => {
+        if (document.hidden) {
+          clearDwellTimeout();
+          lastEntry = void 0;
+          hasEvaluated = false;
+          isConfirmingDwell = false;
+          observer.disconnect();
+          return;
+        }
+        observe();
+      };
+      observe();
+      document.addEventListener("visibilitychange", handleVisibilityChange);
+      cleanup(() => {
+        clearDwellTimeout();
+        observer.disconnect();
+        document.removeEventListener("visibilitychange", handleVisibilityChange);
+      });
+    }
+    function meetsDwellThreshold(entry, value, threshold) {
+      let meetsThreshold = threshold === 0 ? entry.isIntersecting : entry.isIntersecting && entry.intersectionRatio >= threshold;
+      return value === "leave" ? !meetsThreshold : meetsThreshold;
+    }
+    function getDwellDuration(modifiers) {
+      let rawDuration = modifiers[modifiers.indexOf("dwell") + 1] || "";
+      let match = rawDuration.match(/^([0-9]+)(ms)?$/);
+      return match ? Number(match[1]) : 250;
     }
     function getThreshold(modifiers) {
       if (modifiers.includes("full"))
@@ -6197,8 +8491,8 @@ var require_module_cjs5 = __commonJS({
         node = node.nextElementSibling;
       }
     }
-    function src_default2(Alpine24) {
-      Alpine24.directive("sort", (el, { value, modifiers, expression }, { effect, evaluate, cleanup }) => {
+    function src_default2(Alpine27) {
+      Alpine27.directive("sort", (el, { value, modifiers, expression }, { effect, evaluate, cleanup }) => {
         if (value === "config") {
           return;
         }
@@ -6214,9 +8508,13 @@ var require_module_cjs5 = __commonJS({
           el._x_sort_key = evaluate(expression);
           return;
         }
+        let handleSelector = "[x-sort\\:handle],[wire\\:sort\\:handle]";
         let preferences = {
           hideGhost: !modifiers.includes("ghost"),
-          useHandles: !!el.querySelector("[x-sort\\:handle],[wire\\:sort\\:handle]"),
+          useHandles: !!el.querySelector(handleSelector) || Array.from(el.querySelectorAll("template:not(svg template)")).some((tmpl) => {
+            var _a;
+            return (_a = tmpl.content) == null ? void 0 : _a.querySelector(handleSelector);
+          }),
           group: getGroupName(el, modifiers)
         };
         let handleSort = generateSortHandler(expression, evaluate);
@@ -6356,13 +8654,17 @@ var require_module_cjs6 = __commonJS({
       resize: () => src_default2
     });
     module.exports = __toCommonJS(module_exports);
-    function src_default2(Alpine24) {
-      Alpine24.directive("resize", Alpine24.skipDuringClone((el, { value, expression, modifiers }, { evaluateLater, cleanup }) => {
+    function src_default2(Alpine27) {
+      Alpine27.directive("resize", Alpine27.skipDuringClone((el, { value, expression, modifiers }, { evaluateLater, cleanup }) => {
         let evaluator = evaluateLater(expression);
         let evaluate = (width, height) => {
           evaluator(() => {
           }, { scope: { "$width": width, "$height": height } });
         };
+        if (modifiers.includes("viewport")) {
+          onViewportResize(evaluate, cleanup);
+          return;
+        }
         let off = modifiers.includes("document") ? onDocumentResize(evaluate) : onElResize(el, evaluate);
         cleanup(() => off());
       }));
@@ -6374,6 +8676,17 @@ var require_module_cjs6 = __commonJS({
       });
       observer.observe(el);
       return () => observer.disconnect();
+    }
+    function onViewportResize(callback, cleanup) {
+      let viewport = window.visualViewport;
+      if (!viewport) {
+        cleanup(onElResize(document.documentElement, callback));
+        return;
+      }
+      let evaluate = () => callback(viewport.width, viewport.height);
+      viewport.addEventListener("resize", evaluate);
+      cleanup(() => viewport.removeEventListener("resize", evaluate));
+      evaluate();
     }
     var documentResizeObserver;
     var documentResizeObserverCallbacks = /* @__PURE__ */ new Set();
@@ -7601,54 +9914,67 @@ var require_module_cjs7 = __commonJS({
         platform: platformWithCache
       });
     };
-    function src_default2(Alpine24) {
-      Alpine24.magic("anchor", (el) => {
+    function src_default2(Alpine27) {
+      Alpine27.magic("anchor", (el) => {
         if (!el._x_anchor)
           throw "Alpine: No x-anchor directive found on element using $anchor...";
         return el._x_anchor;
       });
-      Alpine24.interceptClone((from, to) => {
+      Alpine27.interceptClone((from, to) => {
         if (from && from._x_anchor && !to._x_anchor) {
           to._x_anchor = from._x_anchor;
         }
       });
-      Alpine24.directive("anchor", Alpine24.skipDuringClone(
-        (el, { expression, modifiers, value }, { cleanup, evaluate: evaluate2 }) => {
-          let { placement, offsetValue, unstyled } = getOptions(modifiers);
-          el._x_anchor = Alpine24.reactive({ x: 0, y: 0 });
-          let reference = evaluate2(expression);
-          if (!reference)
-            throw "Alpine: no element provided to x-anchor...";
-          let compute = () => {
-            let previousValue;
-            computePosition2(reference, el, {
-              placement,
-              middleware: [flip(), shift({ padding: 5 }), offset(offsetValue)]
-            }).then(({ x, y }) => {
-              unstyled || setStyles(el, x, y);
-              if (JSON.stringify({ x, y }) !== previousValue) {
-                el._x_anchor.x = x;
-                el._x_anchor.y = y;
-              }
-              previousValue = JSON.stringify({ x, y });
-            });
-          };
-          let release = autoUpdate(reference, el, () => compute());
-          cleanup(() => release());
+      Alpine27.directive("anchor", Alpine27.skipDuringClone(
+        (el, { expression, modifiers, value }, { evaluate: evaluate2, effect, cleanup }) => {
+          let { placement, offsetValue, unstyled, strategy, allowFlip } = getOptions(modifiers);
+          el._x_anchor = Alpine27.reactive({ x: 0, y: 0 });
+          let previousReference = null;
+          let release = null;
+          effect(() => {
+            let reference = evaluate2(expression);
+            if (!reference)
+              return;
+            if (previousReference !== reference) {
+              if (release)
+                release();
+              previousReference = reference;
+              let compute = () => {
+                let previousValue;
+                computePosition2(reference, el, {
+                  placement,
+                  strategy,
+                  middleware: [allowFlip && flip(), shift({ padding: 5 }), offset(offsetValue)]
+                }).then(({ x, y }) => {
+                  unstyled || setStyles(el, x, y, strategy);
+                  if (JSON.stringify({ x, y }) !== previousValue) {
+                    el._x_anchor.x = x;
+                    el._x_anchor.y = y;
+                  }
+                  previousValue = JSON.stringify({ x, y });
+                });
+              };
+              release = autoUpdate(reference, el, () => compute());
+            }
+          });
+          cleanup(() => {
+            if (release)
+              release();
+          });
         },
         (el, { expression, modifiers, value }, { cleanup, evaluate: evaluate2 }) => {
-          let { placement, offsetValue, unstyled } = getOptions(modifiers);
+          let { placement, offsetValue, unstyled, strategy } = getOptions(modifiers);
           if (el._x_anchor) {
-            unstyled || setStyles(el, el._x_anchor.x, el._x_anchor.y);
+            unstyled || setStyles(el, el._x_anchor.x, el._x_anchor.y, strategy);
           }
         }
       ));
     }
-    function setStyles(el, x, y) {
+    function setStyles(el, x, y, strategy = "absolute") {
       Object.assign(el.style, {
         left: x + "px",
         top: y + "px",
-        position: "absolute"
+        position: strategy
       });
     }
     function getOptions(modifiers) {
@@ -7660,7 +9986,9 @@ var require_module_cjs7 = __commonJS({
         offsetValue = modifiers[idx + 1] !== void 0 ? Number(modifiers[idx + 1]) : offsetValue;
       }
       let unstyled = modifiers.includes("no-style");
-      return { placement, offsetValue, unstyled };
+      let allowFlip = !modifiers.includes("noflip");
+      let strategy = modifiers.includes("fixed") ? "fixed" : "absolute";
+      return { placement, offsetValue, unstyled, strategy, allowFlip };
     }
     var module_default2 = src_default2;
   }
@@ -8076,7 +10404,11 @@ var require_module_cjs8 = __commonJS({
         for (let i = domAttributes.length - 1; i >= 0; i--) {
           let name = domAttributes[i].name;
           if (!to.hasAttribute(name)) {
-            from.removeAttribute(name);
+            if (name === "open" && from.nodeName === "DIALOG" && from.open) {
+              from.close();
+            } else {
+              from.removeAttribute(name);
+            }
           }
         }
         for (let i = toAttributes.length - 1; i >= 0; i--) {
@@ -8210,6 +10542,9 @@ var require_module_cjs8 = __commonJS({
           }
           let currentFromNext = currentFrom && getNextSibling(from, currentFrom);
           context.patch(currentFrom, currentTo);
+          if (currentFrom._x_lastRenderedEl) {
+            currentFromNext = getNextSibling(from, currentFrom._x_lastRenderedEl);
+          }
           currentTo = currentTo && getNextSibling(to, currentTo);
           currentFrom = currentFromNext;
         }
@@ -8328,7 +10663,8 @@ var require_module_cjs8 = __commonJS({
         if (!name.includes("@")) {
           return original.call(this, name, value);
         }
-        hostDiv.innerHTML = `<span ${name}="${value}"></span>`;
+        let escapedValue = value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        hostDiv.innerHTML = `<span ${name}="${escapedValue}"></span>`;
         let attr = hostDiv.firstElementChild.getAttributeNode(name);
         hostDiv.firstElementChild.removeAttributeNode(attr);
         this.setAttributeNode(attr);
@@ -8343,9 +10679,9 @@ var require_module_cjs8 = __commonJS({
       to.setAttribute("id", fromId);
       to.id = fromId;
     }
-    function src_default2(Alpine24) {
-      Alpine24.morph = morph3;
-      Alpine24.morphBetween = morphBetween;
+    function src_default2(Alpine27) {
+      Alpine27.morph = morph3;
+      Alpine27.morphBetween = morphBetween;
     }
     var module_default2 = src_default2;
   }
@@ -8374,21 +10710,23 @@ var require_module_cjs9 = __commonJS({
     var module_exports = {};
     __export(module_exports, {
       default: () => module_default2,
-      mask: () => src_default2,
-      stripDown: () => stripDown
+      formatInput: () => formatInput,
+      mask: () => src_default2
     });
     module.exports = __toCommonJS(module_exports);
-    function src_default2(Alpine24) {
-      Alpine24.directive("mask", (el, { value, expression }, { effect, evaluateLater, cleanup }) => {
+    function src_default2(Alpine27) {
+      Alpine27.directive("mask", (el, { value, expression }, { effect, evaluateLater, cleanup }) => {
         let templateFn = () => expression;
         let lastInputValue = "";
+        let undoModelUpdate = () => {
+        };
         queueMicrotask(() => {
           if (["function", "dynamic"].includes(value)) {
             let evaluator = evaluateLater(expression);
             effect(() => {
               templateFn = (input) => {
                 let result;
-                Alpine24.dontAutoEvaluateFunctions(() => {
+                Alpine27.dontAutoEvaluateFunctions(() => {
                   evaluator((value2) => {
                     result = typeof value2 === "function" ? value2(input) : value2;
                   }, { scope: {
@@ -8404,16 +10742,38 @@ var require_module_cjs9 = __commonJS({
             processInputValue(el, false);
           }
           if (el._x_model) {
-            if (el._x_model.get() === el.value)
-              return;
-            if (el._x_model.get() === null && el.value === "")
-              return;
-            el._x_model.set(el.value);
+            if (el._x_model.get() !== el.value) {
+              if (!(el._x_model.get() === null && el.value === "")) {
+                el._x_model.set(el.value);
+              }
+            }
+            let updater = el._x_forceModelUpdate;
+            let update = (value2) => {
+              if (value2 === void 0) {
+                lastInputValue = "";
+                return updater(value2);
+              }
+              value2 = String(value2);
+              let template = templateFn(value2);
+              if (template && template !== "false") {
+                value2 = formatInput(template, value2);
+              }
+              lastInputValue = value2;
+              updater(value2);
+              el._x_model.set(value2);
+            };
+            el._x_forceModelUpdate = update;
+            undoModelUpdate = () => {
+              if (el._x_forceModelUpdate === update) {
+                el._x_forceModelUpdate = updater;
+              }
+            };
           }
         });
         const controller = new AbortController();
         cleanup(() => {
           controller.abort();
+          undoModelUpdate();
         });
         el.addEventListener("input", () => processInputValue(el), {
           signal: controller.signal,
@@ -8429,7 +10789,7 @@ var require_module_cjs9 = __commonJS({
             return lastInputValue = el2.value;
           }
           let setInput = () => {
-            lastInputValue = el2.value = formatInput(input, template);
+            lastInputValue = el2.value = formatInput(template, input);
           };
           if (shouldRestoreCursor) {
             restoreCursorPosition(el2, template, () => {
@@ -8439,13 +10799,6 @@ var require_module_cjs9 = __commonJS({
             setInput();
           }
         }
-        function formatInput(input, template) {
-          if (input === "")
-            return "";
-          let strippedDownInput = stripDown(template, input);
-          let rebuiltInput = buildUp(template, strippedDownInput);
-          return rebuiltInput;
-        }
       }).before("model");
     }
     function restoreCursorPosition(el, template, callback) {
@@ -8453,62 +10806,36 @@ var require_module_cjs9 = __commonJS({
       let unformattedValue = el.value;
       callback();
       let beforeLeftOfCursorBeforeFormatting = unformattedValue.slice(0, cursorPosition);
-      let newPosition = buildUp(
+      let newPosition = formatInput(
         template,
-        stripDown(
-          template,
-          beforeLeftOfCursorBeforeFormatting
-        )
+        beforeLeftOfCursorBeforeFormatting
       ).length;
       el.setSelectionRange(newPosition, newPosition);
     }
-    function stripDown(template, input) {
-      let inputToBeStripped = input;
+    var regexes = {
+      "9": /[0-9]/,
+      "a": /[a-zA-Z]/,
+      "*": /[a-zA-Z0-9]/
+    };
+    function formatInput(template, input) {
+      let templateMark = 0;
+      let inputMark = 0;
       let output = "";
-      let regexes = {
-        "9": /[0-9]/,
-        "a": /[a-zA-Z]/,
-        "*": /[a-zA-Z0-9]/
-      };
-      let wildcardTemplate = "";
-      for (let i = 0; i < template.length; i++) {
-        if (["9", "a", "*"].includes(template[i])) {
-          wildcardTemplate += template[i];
-          continue;
-        }
-        for (let j = 0; j < inputToBeStripped.length; j++) {
-          if (inputToBeStripped[j] === template[i]) {
-            inputToBeStripped = inputToBeStripped.slice(0, j) + inputToBeStripped.slice(j + 1);
-            break;
+      while (templateMark < template.length && inputMark < input.length) {
+        let templateChar = template[templateMark];
+        let inputChar = input[inputMark];
+        if (templateChar in regexes) {
+          if (regexes[templateChar].test(inputChar)) {
+            output += inputChar;
+            templateMark++;
           }
+          inputMark++;
+        } else {
+          output += templateChar;
+          templateMark++;
+          if (templateChar === input[inputMark])
+            inputMark++;
         }
-      }
-      for (let i = 0; i < wildcardTemplate.length; i++) {
-        let found = false;
-        for (let j = 0; j < inputToBeStripped.length; j++) {
-          if (regexes[wildcardTemplate[i]].test(inputToBeStripped[j])) {
-            output += inputToBeStripped[j];
-            inputToBeStripped = inputToBeStripped.slice(0, j) + inputToBeStripped.slice(j + 1);
-            found = true;
-            break;
-          }
-        }
-        if (!found)
-          break;
-      }
-      return output;
-    }
-    function buildUp(template, input) {
-      let clean = Array.from(input);
-      let output = "";
-      for (let i = 0; i < template.length; i++) {
-        if (!["9", "a", "*"].includes(template[i])) {
-          output += template[i];
-          continue;
-        }
-        if (clean.length === 0)
-          break;
-        output += clean.shift();
       }
       return output;
     }
@@ -8596,6 +10923,11 @@ var WeakBag = class {
     return this.get(key).forEach(callback);
   }
 };
+function arrayPull(array, item) {
+  let index = array.indexOf(item);
+  if (index !== -1)
+    array.splice(index, 1);
+}
 function dispatch(target, name, detail = {}, bubbles = true) {
   target.dispatchEvent(
     new CustomEvent(name, {
@@ -8650,10 +10982,33 @@ function dataSet(object, key, value) {
   }
   let firstSegment = segments.shift();
   let restOfSegments = segments.join(".");
+  let nextSegment = segments[0];
   if (object[firstSegment] === void 0) {
     object[firstSegment] = {};
   }
+  if (isArray(object[firstSegment]) && isNumeric(nextSegment) && parseInt(nextSegment) > object[firstSegment].length) {
+    object[firstSegment] = { ...object[firstSegment] };
+  }
   dataSet(object[firstSegment], restOfSegments, value);
+}
+function isNumeric(subject) {
+  return !isNaN(parseInt(subject));
+}
+function dataDelete(object, key) {
+  let segments = parsePathSegments(key);
+  if (segments.length === 1) {
+    if (Array.isArray(object)) {
+      object.splice(segments[0], 1);
+    } else {
+      delete object[segments[0]];
+    }
+    return;
+  }
+  let firstSegment = segments.shift();
+  let restOfSegments = segments.join(".");
+  if (object[firstSegment] !== void 0) {
+    dataDelete(object[firstSegment], restOfSegments);
+  }
 }
 function diff(left, right, diffs = {}, path = "") {
   if (left === right)
@@ -8667,6 +11022,11 @@ function diff(left, right, diffs = {}, path = "") {
     return diffs;
   }
   let leftKeys = Object.keys(left);
+  let rightKeys = Object.keys(right);
+  if (isObject(left) && leftKeys.some((key, i) => key !== rightKeys[i])) {
+    diffs[path] = right;
+    return diffs;
+  }
   Object.entries(right).forEach(([key, value]) => {
     diffs = { ...diffs, ...diff(left[key], right[key], diffs, path === "" ? key : `${path}.${key}`) };
     leftKeys = leftKeys.filter((i) => i !== key);
@@ -8723,6 +11083,12 @@ function diffRecursive(left, right, path, diffs, rootLeft, rootRight) {
     diffs[path] = dataGet(rootRight, path);
     return { changed: true, consolidated: true };
   }
+  if (isObject(left) && leftKeys.length === rightKeys.length && leftKeys.some((key, i) => key !== rightKeys[i])) {
+    if (path !== "") {
+      diffs[path] = dataGet(rootRight, path);
+      return { changed: true, consolidated: true };
+    }
+  }
   let keysMatch = leftKeys.every((k) => rightKeys.includes(k));
   if (!keysMatch && !convertedToObject) {
     if (path !== "") {
@@ -8747,7 +11113,40 @@ function diffRecursive(left, right, path, diffs, rootLeft, rootRight) {
     return { changed: true, consolidated: true };
   }
   Object.assign(diffs, childDiffs);
-  return { changed: changedCount > 0, consolidated: consolidatedCount > 0 };
+  return { changed: changedCount > 0, consolidated: consolidatedCount > 0 || convertedToObject };
+}
+function diffAndPatchRecursive(left, right, target) {
+  let leftKeys = new Set(Object.keys(left || {}));
+  let rightKeys = Object.keys(right);
+  if (!isArray(target) && [...leftKeys].some((key, i) => key !== rightKeys[i])) {
+    for (let key of Object.keys(target))
+      delete target[key];
+    for (let key of rightKeys)
+      target[key] = right[key];
+    return;
+  }
+  rightKeys.forEach((key) => {
+    leftKeys.delete(key);
+    if (deeplyEqual(left?.[key], right[key]))
+      return;
+    if (isObjecty(left?.[key]) && isObjecty(right[key]) && isObjecty(target[key]) && isArray(right[key]) === isArray(target[key])) {
+      diffAndPatchRecursive(left[key], right[key], target[key]);
+    } else {
+      target[key] = right[key];
+    }
+  });
+  let removedKeys = [...leftKeys];
+  removedKeys.sort((a, b) => {
+    let aNum = parseInt(a) || 0;
+    let bNum = parseInt(b) || 0;
+    return bNum - aNum;
+  }).forEach((key) => {
+    if (isArray(target)) {
+      target.splice(parseInt(key), 1);
+    } else {
+      delete target[key];
+    }
+  });
 }
 function extractData(payload) {
   let value = isSynthetic(payload) ? payload[0] : payload;
@@ -8788,6 +11187,33 @@ function getNonce() {
     return nonce;
   }
   return null;
+}
+function replaceNoncesInHtml(html, nonces) {
+  let nonce2 = getNonce();
+  if (!nonce2)
+    return html;
+  for (let newNonce of nonces) {
+    if (newNonce === nonce2)
+      continue;
+    html = html.replaceAll(`nonce="${newNonce}"`, `nonce="${nonce2}"`);
+  }
+  return html;
+}
+function getNoncesFromCspHeaders(headers) {
+  let policies = [
+    headers.get("Content-Security-Policy"),
+    headers.get("Content-Security-Policy-Report-Only")
+  ].join(" ");
+  return Array.from(policies.matchAll(/'nonce-([^']+)'/g), (match) => match[1]);
+}
+function cloneScriptTag(el) {
+  let script = document.createElement("script");
+  script.textContent = el.textContent;
+  script.async = el.async;
+  for (let attr of el.attributes) {
+    script.setAttribute(attr.name, attr.value);
+  }
+  return script;
 }
 function getModuleUrl() {
   return document.querySelector("[data-module-url]")?.getAttribute("data-module-url") ?? window.livewireScriptConfig["moduleUrl"] ?? null;
@@ -8861,7 +11287,7 @@ function handleFileUpload(el, property, component, cleanup) {
     }
   };
   el.addEventListener("change", eventHandler);
-  component.$wire.$watch(property, (value) => {
+  let unwatch = component.$wire.$watch(property, (value) => {
     if (!el.isConnected)
       return;
     if (value === null || value === "") {
@@ -8879,6 +11305,8 @@ function handleFileUpload(el, property, component, cleanup) {
   cleanup(() => {
     el.removeEventListener("change", eventHandler);
     el.removeEventListener("click", clearFileInputValue);
+    el.removeEventListener("livewire-upload-cancel", clearFileInputValue);
+    unwatch();
   });
 }
 var UploadManager = class {
@@ -8980,6 +11408,9 @@ var UploadManager = class {
         errors = request.response;
       }
       this.component.$wire.call("_uploadErrored", name, errors, this.uploadBag.first(name).multiple);
+    });
+    request.addEventListener("error", () => {
+      this.component.$wire.call("_uploadErrored", name, null, this.uploadBag.first(name).multiple);
     });
     this.uploadBag.first(name).request = request;
     request.send(formData);
@@ -9156,8 +11587,26 @@ function cloneIfObject(value) {
   return typeof value === "object" ? JSON.parse(JSON.stringify(value)) : value;
 }
 
-// js/$wire.js
+// js/features/supportWatch.js
 var import_alpinejs2 = __toESM(require_module_cjs());
+function generateWatchFunction(component, cleanup) {
+  return (path, callback) => {
+    let getter = () => dataGet(component.reactive, path);
+    let unwatch = import_alpinejs2.default.watch(getter, callback);
+    if (cleanup) {
+      cleanup(unwatch);
+      return unwatch;
+    }
+    let removeCleanup = component.addCleanup(unwatch);
+    return () => {
+      removeCleanup();
+      unwatch();
+    };
+  };
+}
+
+// js/$wire.js
+var import_alpinejs6 = __toESM(require_module_cjs());
 
 // js/hooks.js
 var listeners = [];
@@ -9217,6 +11666,8 @@ function coordinateNetworkInteractions(messageBus2) {
     }
   });
   interceptPartition(({ message, compileRequest }) => {
+    if (!message.hasActionForComponent())
+      return;
     let component = message.component;
     let bundledMessages = [];
     component.getDeepChildrenWithBindings((child) => {
@@ -9233,7 +11684,8 @@ function coordinateNetworkInteractions(messageBus2) {
     if (isRenderless) {
       action.metadata.renderless = true;
     }
-    let message = messageBus2.activeMessageMatchingScope(action);
+    let activeMessages = messageBus2.activeMessagesMatchingScope(action);
+    let message = activeMessages[0];
     if (message) {
       if (message.isAsync() || action.isAsync())
         return;
@@ -9243,8 +11695,12 @@ function coordinateNetworkInteractions(messageBus2) {
       if (Array.from(message.actions).every((action2) => action2.metadata.type === "poll")) {
         return message.cancel();
       }
-      if (Array.from(message.actions).every((action2) => action2.metadata.type === "model.live")) {
-        if (action.metadata.type === "model.live") {
+      let bothAreModelLive = action.metadata.type === "model.live" && Array.from(message.actions).every((action2) => action2.metadata.type === "model.live");
+      if (bothAreModelLive) {
+        let incomingHasBoundChildren = componentHasBoundChildren(action.component);
+        let outgoingHasBoundChildren = Array.from(message.actions).some((activeAction) => componentHasBoundChildren(activeAction.component));
+        if (!incomingHasBoundChildren && !outgoingHasBoundChildren) {
+          activeMessages.filter((message2) => Array.from(message2.actions).every((action2) => action2.metadata.type === "model.live")).forEach((message2) => action.supersedes.add(message2));
           return;
         }
       }
@@ -9254,6 +11710,13 @@ function coordinateNetworkInteractions(messageBus2) {
       });
     }
   });
+}
+function componentHasBoundChildren(component) {
+  let hasBoundChildren = false;
+  component.getDeepChildrenWithBindings(() => {
+    hasBoundChildren = true;
+  });
+  return hasBoundChildren;
 }
 
 // js/request/request.js
@@ -9360,9 +11823,10 @@ var MessageInterceptor = class {
   };
   onError = () => {
   };
-  onStream = () => {
-  };
+  onStream = null;
   onSuccess = () => {
+  };
+  onSkipped = () => {
   };
   onFinish = () => {
   };
@@ -9371,6 +11835,8 @@ var MessageInterceptor = class {
   onEffect = () => {
   };
   onMorph = async () => {
+  };
+  onMorphed = () => {
   };
   onRender = () => {
   };
@@ -9392,6 +11858,7 @@ var MessageInterceptor = class {
       onError: (callback2) => this.onError = callback2,
       onStream: (callback2) => this.onStream = callback2,
       onSuccess: (callback2) => this.onSuccess = callback2,
+      onSkipped: (callback2) => this.onSkipped = callback2,
       onFinish: (callback2) => this.onFinish = callback2
     });
   }
@@ -9449,19 +11916,19 @@ var InterceptorRegistry = class {
   addInterceptor(component, callback) {
     this.messageInterceptorCallbacksByComponent.add(component, callback);
     return () => {
-      this.messageInterceptorCallbacksByComponent.delete(component, callback);
+      arrayPull(this.messageInterceptorCallbacksByComponent.get(component), callback);
     };
   }
   addMessageInterceptor(callback) {
     this.messageInterceptorCallbacks.push(callback);
     return () => {
-      this.messageInterceptorCallbacks.splice(this.messageInterceptorCallbacks.indexOf(callback), 1);
+      arrayPull(this.messageInterceptorCallbacks, callback);
     };
   }
   addRequestInterceptor(callback) {
     this.requestInterceptorCallbacks.push(callback);
     return () => {
-      this.requestInterceptorCallbacks.splice(this.requestInterceptorCallbacks.indexOf(callback), 1);
+      arrayPull(this.requestInterceptorCallbacks, callback);
     };
   }
   getMessageInterceptors(message) {
@@ -9474,7 +11941,7 @@ var InterceptorRegistry = class {
     });
   }
   getRequestInterceptors(request) {
-    return this.requestInterceptorCallbacks.map((callback) => {
+    return Array.from(this.requestInterceptorCallbacks).map((callback) => {
       return new RequestInterceptor(request, callback);
     });
   }
@@ -9611,7 +12078,10 @@ var MessageBus = class {
     });
   }
   activeMessageMatchingScope(action) {
-    return Array.from(this.activeMessages).find((message) => this.matchesScope(message, action));
+    return this.activeMessagesMatchingScope(action)[0];
+  }
+  activeMessagesMatchingScope(action) {
+    return Array.from(this.activeMessages).filter((message) => this.matchesScope(message, action));
   }
   matchesScope(message, action) {
     return message.scope === scopeSymbolFromAction(action);
@@ -9638,6 +12108,8 @@ var Message = class {
   pendingReturnsMeta = {};
   interceptors = [];
   cancelled = false;
+  skipped = false;
+  superseded = false;
   request = null;
   _scope = null;
   get scope() {
@@ -9710,6 +12182,12 @@ var Message = class {
   isCancelled() {
     return this.cancelled;
   }
+  markSkipped() {
+    this.skipped = true;
+  }
+  isSkipped() {
+    return this.skipped;
+  }
   isAsync() {
     return Array.from(this.actions).every((action) => action.isAsync());
   }
@@ -9751,8 +12229,11 @@ var Message = class {
     Array.from(this.actions).forEach((action) => action.invokeOnFinish());
     this.invokeOnFinish();
   }
-  invokeOnStream({ json }) {
-    this.interceptors.forEach((interceptor) => interceptor.onStream({ json }));
+  async invokeOnStream({ json }) {
+    for (let interceptor of this.interceptors) {
+      if (interceptor.onStream)
+        await interceptor.onStream({ json });
+    }
   }
   invokeOnSuccess() {
     this.interceptors.forEach((interceptor) => {
@@ -9761,11 +12242,18 @@ var Message = class {
         onSync: (callback) => interceptor.onSync = callback,
         onEffect: (callback) => interceptor.onEffect = callback,
         onMorph: (callback) => interceptor.onMorph = callback,
+        onMorphed: (callback) => interceptor.onMorphed = callback,
         onRender: (callback) => interceptor.onRender = callback
       });
     });
-    this.pendingReturns = this.responsePayload.effects["returns"] || [];
-    this.pendingReturnsMeta = this.responsePayload.effects["returnsMeta"] || {};
+    this.pendingReturns = [];
+    this.pendingReturnsMeta = {};
+    if (Object.prototype.hasOwnProperty.call(this.responsePayload.effects, "returns") && this.responsePayload.effects["returns"]) {
+      this.pendingReturns = this.responsePayload.effects["returns"];
+    }
+    if (Object.prototype.hasOwnProperty.call(this.responsePayload.effects, "returnsMeta") && this.responsePayload.effects["returnsMeta"]) {
+      this.pendingReturnsMeta = this.responsePayload.effects["returnsMeta"];
+    }
   }
   invokeOnSync() {
     this.interceptors.forEach((interceptor) => interceptor.onSync());
@@ -9774,15 +12262,22 @@ var Message = class {
     this.interceptors.forEach((interceptor) => interceptor.onEffect());
   }
   async invokeOnMorph() {
-    await Promise.all(
-      this.interceptors.map((interceptor) => interceptor.onMorph())
-    );
+    for (let interceptor of this.interceptors) {
+      await interceptor.onMorph();
+    }
+  }
+  invokeOnMorphed() {
+    this.interceptors.forEach((interceptor) => interceptor.onMorphed());
   }
   invokeOnRender() {
     this.interceptors.forEach((interceptor) => interceptor.onRender());
   }
   invokeOnFinish() {
     this.interceptors.forEach((interceptor) => interceptor.onFinish());
+  }
+  invokeOnSkipped() {
+    this.interceptors.forEach((interceptor) => interceptor.onSkipped());
+    Array.from(this.actions).forEach((action) => action.invokeOnFinish());
   }
   rejectActionPromises({ status, body, json, errors }) {
     Array.from(this.actions).forEach((action) => {
@@ -9798,6 +12293,12 @@ var Message = class {
       let meta = returnsMeta[index];
       if (meta?.errors) {
         action.rejectPromise({ status: 422, body: null, json: null, errors: meta.errors });
+        action.invokeOnFinish();
+        resolvedActions.add(action);
+        return;
+      }
+      if (meta?.status) {
+        action.rejectPromise({ status: meta.status, body: null, json: null, errors: null });
         action.invokeOnFinish();
         resolvedActions.add(action);
         return;
@@ -9820,6 +12321,7 @@ var Message = class {
 // js/request/action.js
 var Action = class {
   squashedActions = /* @__PURE__ */ new Set();
+  supersedes = /* @__PURE__ */ new Set();
   onSendCallbacks = [];
   onCancelCallbacks = [];
   onSuccessCallbacks = [];
@@ -9839,7 +12341,8 @@ var Action = class {
     this.promise = new Promise((resolve, reject) => {
       this.promiseResolution = { resolve, reject };
     });
-    this.promise._livewireAction = this;
+    this.promise.catch(() => {
+    });
   }
   cancel() {
     if (this.cancelled)
@@ -10040,6 +12543,10 @@ var interceptors = new InterceptorRegistry();
 var messageBus = new MessageBus();
 var actionInterceptors = [];
 var partitionInterceptors = [];
+var sessionExpired = false;
+function sessionIsExpired() {
+  return sessionExpired;
+}
 function setNextActionOrigin(origin) {
   outstandingActionOrigin = origin;
 }
@@ -10052,7 +12559,7 @@ function setNextActionInterceptor(callback) {
 function interceptAction(callback) {
   actionInterceptors.push(callback);
   return () => {
-    actionInterceptors.splice(actionInterceptors.indexOf(callback), 1);
+    arrayPull(actionInterceptors, callback);
   };
 }
 function interceptMessage(callback) {
@@ -10064,7 +12571,7 @@ function interceptRequest(callback) {
 function interceptPartition(callback) {
   partitionInterceptors.push(callback);
   return () => {
-    partitionInterceptors.splice(partitionInterceptors.indexOf(callback), 1);
+    arrayPull(partitionInterceptors, callback);
   };
 }
 function interceptComponentAction(component, actionNameOrCallback, maybeCallback) {
@@ -10118,7 +12625,7 @@ function fireAction(component, method, params = [], metadata = {}) {
   if (component.__isWireProxy)
     component = component.__instance;
   let action = constructAction(component, method, params, metadata);
-  actionInterceptors.forEach((callback) => {
+  Array.from(actionInterceptors).forEach((callback) => {
     callback({
       action,
       onSend: (cb) => action.onSendCallbacks.push(cb),
@@ -10166,12 +12673,20 @@ function createOrAddToOutstandingMessage(action) {
 function sendMessages() {
   let requests = /* @__PURE__ */ new Set();
   messageBus.eachPendingMessage((message) => {
-    partitionInterceptors.forEach((callback) => {
+    Array.from(partitionInterceptors).forEach((callback) => {
       callback({
         message,
         compileRequest: (messages2) => {
-          if (Array.from(requests).some((request2) => Array.from(request2.messages).some((message2) => messages2.includes(message2)))) {
-            throw new Error("A request already contains one of the messages in this array");
+          let existingRequest = Array.from(requests).find(
+            (request2) => messages2.some((message2) => request2.messages.has(message2))
+          );
+          if (existingRequest) {
+            messages2.forEach((message2) => {
+              if (!existingRequest.messages.has(message2)) {
+                existingRequest.addMessage(message2);
+              }
+            });
+            return existingRequest;
           }
           let request = new MessageRequest();
           messages2.forEach((message2) => request.addMessage(message2));
@@ -10274,13 +12789,13 @@ function sendMessages() {
         request.invokeOnStream({ response });
         let finalResponse = "";
         try {
-          finalResponse = await interceptStreamAndReturnFinalResponse(response, (json) => {
+          finalResponse = await interceptStreamAndReturnFinalResponse(response, async (json) => {
             let componentId = json.id;
-            request.messages.forEach((message) => {
+            for (let message of request.messages) {
               if (message.component.id === componentId) {
-                message.invokeOnStream({ json });
+                await message.invokeOnStream({ json });
               }
-            });
+            }
             trigger("stream", json);
           });
         } catch (e) {
@@ -10298,8 +12813,17 @@ function sendMessages() {
         if (preventDefault)
           return;
         if (response.status === 419) {
+          if (sessionExpired)
+            return;
+          sessionExpired = true;
           confirm(
             "This page has expired.\nWould you like to refresh the page?"
+          ) && window.location.reload();
+          return;
+        }
+        if (response.ok && responseBody.trim() === "") {
+          confirm(
+            "The server returned an empty response.\nWould you like to refresh the page?"
           ) && window.location.reload();
           return;
         }
@@ -10329,37 +12853,56 @@ function sendMessages() {
           messageResponsePayloads.forEach((payload) => {
             if (message.isCancelled())
               return;
+            if (payload.skip) {
+              if (payload.id === message.component.id) {
+                if (discardIfSuperseded(message))
+                  return;
+                supersedeOlderMessages(message);
+                message.responsePayload = payload;
+                message.markSkipped();
+                message.invokeOnSkipped();
+                message.resolveActionPromises([], []);
+                message.invokeOnFinish();
+              }
+              return;
+            }
             let { snapshot: snapshotEncoded, effects } = payload;
             let snapshot = JSON.parse(snapshotEncoded);
             if (snapshot.memo.id === message.component.id) {
+              if (discardIfSuperseded(message))
+                return;
+              supersedeOlderMessages(message);
               message.responsePayload = { snapshot, effects };
               message.invokeOnSuccess();
               if (message.isCancelled())
                 return;
-              message.component.mergeNewSnapshot(snapshotEncoded, effects, message.updates);
-              message.invokeOnSync();
-              if (message.isCancelled())
-                return;
-              message.component.processEffects(effects, request);
-              message.invokeOnEffect();
-              if (message.isCancelled())
-                return;
-              queueMicrotask(() => {
+              let morphed = false;
+              Alpine.transaction(async () => {
+                message.component.mergeNewSnapshot(snapshotEncoded, effects, message.updates);
+                message.invokeOnSync();
                 if (message.isCancelled())
                   return;
-                message.invokeOnMorph().finally(() => {
-                  if (!message.isCancelled()) {
-                    message.resolveActionPromises(
-                      message.pendingReturns,
-                      message.pendingReturnsMeta
-                    );
-                    message.invokeOnFinish();
-                  }
-                  requestAnimationFrame(() => {
-                    if (message.isCancelled())
-                      return;
-                    message.invokeOnRender();
-                  });
+                message.component.processEffects(effects, request);
+                message.invokeOnEffect();
+                if (message.isCancelled())
+                  return;
+                await message.invokeOnMorph();
+                morphed = true;
+                message.invokeOnMorphed();
+              }).finally(() => {
+                if (!message.isCancelled()) {
+                  message.resolveActionPromises(
+                    message.pendingReturns,
+                    message.pendingReturnsMeta
+                  );
+                  message.invokeOnFinish();
+                }
+                if (!morphed)
+                  return;
+                requestAnimationFrame(() => {
+                  if (message.isCancelled())
+                    return;
+                  message.invokeOnRender();
                 });
               });
             }
@@ -10367,6 +12910,18 @@ function sendMessages() {
         });
       }
     });
+  });
+}
+function discardIfSuperseded(message) {
+  if (!message.superseded)
+    return false;
+  message.resolveActionPromises([], []);
+  message.invokeOnFinish();
+  return true;
+}
+function supersedeOlderMessages(message) {
+  message.actions.forEach((action) => {
+    action.supersedes.forEach((olderMessage) => olderMessage.superseded = true);
   });
 }
 async function sendRequest(request, handlers) {
@@ -10403,6 +12958,13 @@ async function sendRequest(request, handlers) {
   }
   if (response.redirected) {
     handlers.redirect(response.url);
+    handlers.finish();
+    return;
+  }
+  if (responseBody.trim() === "") {
+    handlers.error({ response, responseBody });
+    handlers.finish();
+    return;
   }
   if (contentIsFromDump(responseBody)) {
     let dump;
@@ -10429,9 +12991,9 @@ async function interceptStreamAndReturnFinalResponse(response, callback) {
     let decoder = new TextDecoder();
     let output = decoder.decode(chunk);
     let [streams, remaining] = extractStreamObjects(remainingResponse + output);
-    streams.forEach((stream) => {
-      callback(stream);
-    });
+    for (let stream of streams) {
+      await callback(stream);
+    }
     remainingResponse = remaining;
     if (done)
       return remainingResponse;
@@ -10467,7 +13029,7 @@ async function sendNavigateRequest(uri, callback, errorCallback) {
     let destination = getDestination(uri, response);
     let html = await response.text();
     let status = response.status;
-    callback(html, destination, status);
+    callback(html, destination, status, response.headers);
   } catch (error2) {
     errorCallback(error2);
     throw error2;
@@ -10487,10 +13049,19 @@ function createUrlObjectFromString(urlString) {
 registerLegacyEventSupport(interceptRequest, interceptMessage);
 
 // js/features/supportErrors.js
+var import_alpinejs3 = __toESM(require_module_cjs());
 function getErrorsObject(component) {
+  let state = component.__errorsState ??= import_alpinejs3.default.reactive({
+    clientErrors: null
+  });
+  component.__lastErrorsSnapshot ??= component.snapshot;
   return {
     messages() {
-      return component.snapshot.memo.errors;
+      if (component.__lastErrorsSnapshot !== component.snapshot) {
+        state.clientErrors = null;
+        component.__lastErrorsSnapshot = component.snapshot;
+      }
+      return state.clientErrors ??= component.snapshot.memo.errors;
     },
     keys() {
       return Object.keys(this.messages());
@@ -10530,7 +13101,7 @@ function getErrorsObject(component) {
       return Array.isArray(firstMessage) ? firstMessage[0] : firstMessage;
     },
     get(key) {
-      return component.snapshot.memo.errors[key] || [];
+      return this.messages()[key] || [];
     },
     all() {
       return Object.values(this.messages()).flat();
@@ -10548,6 +13119,15 @@ function getErrorsObject(component) {
       return Object.values(this.messages()).reduce((total, array) => {
         return total + array.length;
       }, 0);
+    },
+    clear(field = null) {
+      if (field === null) {
+        state.clientErrors = {};
+      } else {
+        let errors = { ...state.clientErrors ?? component.snapshot.memo.errors };
+        delete errors[field];
+        state.clientErrors = errors;
+      }
     }
   };
 }
@@ -10759,8 +13339,8 @@ function toggleBooleanStateDirective(el, directive2, isTruthy, cachedDisplay = n
 
 // js/directives/wire-dirty.js
 var refreshDirtyStatesByComponent = new WeakBag();
-on("commit", ({ component, respond }) => {
-  respond(() => {
+on("commit", ({ component, succeed }) => {
+  succeed(() => {
     setTimeout(() => {
       refreshDirtyStatesByComponent.each(component, (i) => i(false));
     });
@@ -10790,10 +13370,12 @@ function checkDirty(component, targets) {
     isDirty = JSON.stringify(component.canonical) !== JSON.stringify(component.reactive);
   } else if (Array.isArray(targets)) {
     for (let i = 0; i < targets.length; i++) {
-      if (isDirty)
-        break;
       let target = targets[i];
-      isDirty = JSON.stringify(dataGet(component.canonical, target)) !== JSON.stringify(dataGet(component.reactive, target));
+      let canonical = JSON.stringify(dataGet(component.canonical, target));
+      let reactive = JSON.stringify(dataGet(component.reactive, target));
+      if (canonical !== reactive) {
+        isDirty = true;
+      }
     }
   } else {
     isDirty = JSON.stringify(dataGet(component.canonical, targets)) !== JSON.stringify(dataGet(component.reactive, targets));
@@ -10815,29 +13397,98 @@ function dirtyTargets(el) {
 }
 
 // js/features/supportJsModules.js
+var import_alpinejs4 = __toESM(require_module_cjs());
 var pendingComponentAssets = /* @__PURE__ */ new WeakMap();
-on("effect", ({ component, effects }) => {
-  let scriptModuleHash = effects.scriptModule;
-  if (scriptModuleHash) {
-    let encodedName = component.name.replace(/\./g, "--").replace(/::/g, "---").replace(/:/g, "----");
-    let path = `${getModuleUrl()}/js/${encodedName}.js?v=${scriptModuleHash}`;
-    pendingComponentAssets.set(component, Alpine.reactive({
-      loading: true,
-      afterLoaded: []
-    }));
-    import(
-      /* @vite-ignore */
-      path
-    ).then((module) => {
-      module.run.call(component.$wire, component.$wire, component.$wire.js);
-      pendingComponentAssets.get(component).loading = false;
-      pendingComponentAssets.get(component).afterLoaded.forEach((callback) => callback());
-      pendingComponentAssets.delete(component);
+var morphGates = /* @__PURE__ */ new WeakMap();
+on("effect", ({ component, effects, request }) => {
+  if (effects.childScriptModules) {
+    effects.childScriptModules.forEach(({ name, hash }) => {
+      import(
+        /* @vite-ignore */
+        modulePath(name, hash)
+      ).catch(() => {
+      });
     });
   }
+  let scriptModuleHash;
+  if (Object.prototype.hasOwnProperty.call(effects, "scriptModule")) {
+    scriptModuleHash = effects.scriptModule;
+  }
+  if (!scriptModuleHash)
+    return;
+  let path = modulePath(component.name, scriptModuleHash);
+  let pending = import_alpinejs4.default.reactive({
+    loading: true,
+    afterLoaded: []
+  });
+  pendingComponentAssets.set(component, pending);
+  let modulePromise = import(
+    /* @vite-ignore */
+    path
+  );
+  let ready = Promise.all([modulePromise, morphGateFor(component, request)]).then(([module]) => {
+    if (!component.el.isConnected)
+      return;
+    module.run.call(component.$wire, component.$wire, component.$wire.js);
+    pending.loading = false;
+    pending.afterLoaded.forEach((callback) => callback());
+  }).catch((error2) => {
+    console.error(`Livewire: The script module for the [${component.name}] component failed:`, error2);
+  }).finally(() => {
+    pending.loading = false;
+    pendingComponentAssets.delete(component);
+  });
+  deferInit(component.el, ready);
+});
+function deferInit(el, promise) {
+  if (import_alpinejs4.default.deferInit)
+    import_alpinejs4.default.deferInit(el, promise);
+}
+function modulePath(name, hash) {
+  let encodedName = name.replace(/\./g, "--").replace(/::/g, "---").replace(/:/g, "----");
+  return `${getModuleUrl()}/js/${encodedName}.js?v=${hash}`;
+}
+var processingMessages = /* @__PURE__ */ new WeakMap();
+function morphGateFor(component, request) {
+  if (!request)
+    return Promise.resolve();
+  let message = processingMessages.get(component);
+  if (!message)
+    return Promise.resolve();
+  if (!morphGates.has(message)) {
+    let resolve;
+    let promise = new Promise((r) => resolve = r);
+    morphGates.set(message, { promise, resolve });
+  }
+  return morphGates.get(message).promise;
+}
+function releaseMorphGate(message) {
+  let gate = morphGates.get(message);
+  if (!gate)
+    return;
+  morphGates.delete(message);
+  gate.resolve();
+}
+interceptMessage(({ message, onSuccess, onCancel, onFailure, onError, onFinish }) => {
+  onSuccess(({ onSync, onMorphed }) => {
+    onSync(() => processingMessages.set(message.component, message));
+    onMorphed(() => releaseMorphGate(message));
+  });
+  onCancel(() => releaseMorphGate(message));
+  onFailure(() => releaseMorphGate(message));
+  onError(() => releaseMorphGate(message));
+  onFinish(() => {
+    if (processingMessages.get(message.component) === message) {
+      processingMessages.delete(message.component);
+    }
+    releaseMorphGate(message);
+  });
 });
 function assetIsPendingFor(component) {
   return pendingComponentAssets.has(component) && pendingComponentAssets.get(component).loading;
+}
+function treeIsSuspendedFor(component) {
+  return !!import_alpinejs4.default.deferInit && assetIsPendingFor(component);
 }
 function runAfterAssetIsLoadedFor(component, callback) {
   if (assetIsPendingFor(component)) {
@@ -10845,6 +13496,101 @@ function runAfterAssetIsLoadedFor(component, callback) {
   } else {
     callback();
   }
+}
+
+// js/evaluator.js
+var import_alpinejs5 = __toESM(require_module_cjs());
+function getAlpineScopeKeys(el) {
+  let keys = [];
+  let currentEl = el;
+  while (currentEl) {
+    if (currentEl._x_dataStack && currentEl._x_dataStack.length > 0) {
+      let ownScope = currentEl._x_dataStack[0];
+      for (let key of Object.keys(ownScope)) {
+        if (!keys.includes(key) && !key.startsWith("$"))
+          keys.push(key);
+      }
+    }
+    if (currentEl.hasAttribute && currentEl.hasAttribute("wire:id"))
+      break;
+    currentEl = currentEl.parentElement;
+  }
+  return keys;
+}
+function evaluateExpression(el, expression, options = {}) {
+  if (!expression || expression.trim() === "")
+    return;
+  try {
+    let result = import_alpinejs5.default.evaluateRaw(el, expression, options);
+    if (result instanceof Promise) {
+      result.catch(() => {
+      });
+    }
+    return result;
+  } catch (error2) {
+    reportExpressionError(error2, expression, el);
+  }
+}
+var reactiveExpressionEvaluationDepth = 0;
+function isEvaluatingReactiveExpression() {
+  return reactiveExpressionEvaluationDepth > 0;
+}
+function evaluateReactiveExpression(el, expression, options = {}) {
+  reactiveExpressionEvaluationDepth++;
+  try {
+    return evaluateActionExpression(el, expression, options);
+  } finally {
+    reactiveExpressionEvaluationDepth--;
+  }
+}
+function evaluateActionExpression(el, expression, options = {}) {
+  if (!expression || expression.trim() === "")
+    return;
+  let contextualExpression = contextualizeExpression(expression, el, !isEvaluatingReactiveExpression());
+  try {
+    return import_alpinejs5.default.evaluateRaw(el, contextualExpression, options);
+  } catch (error2) {
+    reportExpressionError(error2, expression, el);
+  }
+}
+function reportExpressionError(error2, expression, el) {
+  console.warn(`Livewire Expression Error: ${error2.message}
+
+${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
+  console.error(error2);
+}
+function contextualizeExpression(expression, el, preferWireAction = false) {
+  let SKIP = ["JSON", "true", "false", "null", "undefined", "this", "$wire", "$event"];
+  let alpineScopeKeys = [];
+  if (el) {
+    alpineScopeKeys = getAlpineScopeKeys(el);
+    SKIP.push(...alpineScopeKeys);
+  }
+  let protectedExpressions = [];
+  let actionTargetOffset = preferWireAction ? getActionTargetOffset(expression) : null;
+  let result = expression.replace(/(["'`])(?:(?!\1)[^\\]|\\.)*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m) => {
+    protectedExpressions.push(m);
+    return `___${protectedExpressions.length - 1}___`;
+  });
+  result = result.replace(/(^|[^.\w$])(\$?[a-zA-Z_]\w*)/g, (m, pre, ident, offset) => {
+    let isWireActionTarget = alpineScopeKeys.includes(ident) && offset + pre.length === actionTargetOffset;
+    if (SKIP.includes(ident) && !isWireActionTarget || /^___\d+___$/.test(ident))
+      return pre + ident;
+    if (result[offset + m.length] === ":")
+      return pre + ident;
+    return pre + "$wire." + ident;
+  });
+  return result.replace(/___(\d+)___/g, (m, i) => protectedExpressions[i]);
+}
+function getActionTargetOffset(expression) {
+  let actionTarget = expression.match(/^(\s*)([a-zA-Z_]\w*)/);
+  if (!actionTarget)
+    return null;
+  let remainder = expression.slice(actionTarget[0].length);
+  let significantRemainder = remainder.replace(/^(?:(?:\s+)|(?:\/\*[\s\S]*?\*\/)|(?:\/\/[^\n]*(?:\n|$)))*/, "");
+  if (significantRemainder !== "" && !significantRemainder.startsWith("(") && !significantRemainder.startsWith(";"))
+    return null;
+  return actionTarget[1].length;
 }
 
 // js/$wire.js
@@ -10881,6 +13627,8 @@ var aliases = {
   "interceptRequest": "$interceptRequest",
   "dispatchTo": "$dispatchTo",
   "dispatchSelf": "$dispatchSelf",
+  "dispatchEl": "$dispatchEl",
+  "dispatchRef": "$dispatchRef",
   "removeUpload": "$removeUpload",
   "cancelUpload": "$cancelUpload",
   "uploadMultiple": "$uploadMultiple"
@@ -10891,12 +13639,14 @@ function generateWireObject(component, state) {
     get(target, property) {
       if (property === "__instance")
         return component;
-      if (property in aliases) {
+      if (Object.hasOwn(aliases, property)) {
         return getProperty(component, aliases[property]);
-      } else if (property in properties) {
+      } else if (Object.hasOwn(properties, property)) {
         return getProperty(component, property);
       } else if (property in state) {
         return state[property];
+      } else if (property === "toJSON") {
+        return () => component.toJSON();
       } else if (!["then"].includes(property)) {
         return getFallback(component)(property);
       }
@@ -10915,20 +13665,33 @@ function getProperty(component, name) {
 function getFallback(component) {
   return fallback(component);
 }
-import_alpinejs2.default.magic("wire", (el, { cleanup }) => {
+import_alpinejs6.default.magic("wire", (el, { cleanup }) => {
   let component;
   return new Proxy({}, {
     get(target, property) {
-      if (!component)
-        component = findComponentByEl(el);
+      if (!component) {
+        try {
+          component = findComponentByEl(el);
+        } catch (e) {
+          return () => {
+          };
+        }
+      }
       if (["$entangle", "entangle"].includes(property)) {
         return generateEntangleFunction(component, cleanup);
+      } else if (["$watch", "watch"].includes(property)) {
+        return generateWatchFunction(component, cleanup);
       }
       return component.$wire[property];
     },
     set(target, property, value) {
-      if (!component)
-        component = findComponentByEl(el);
+      if (!component) {
+        try {
+          component = findComponentByEl(el);
+        } catch (e) {
+          return true;
+        }
+      }
       component.$wire[property] = value;
       return true;
     }
@@ -10946,7 +13709,7 @@ wireProperty("$js", (component) => {
   let fn = component.addJsAction.bind(component);
   let jsActions = component.getJsActions();
   Object.keys(jsActions).forEach((name) => {
-    fn[name] = component.getJsAction(name);
+    fn[name] = jsActions[name];
   });
   return new Proxy(fn, {
     set(target, property, value) {
@@ -10970,7 +13733,7 @@ wireProperty("$js", (component) => {
     }
   });
 });
-wireProperty("$set", (component) => async (property, value, live = true) => {
+wireProperty("$set", (component) => (property, value, live = true) => {
   dataSet(component.reactive, property, value);
   if (live) {
     component.queueUpdate(property, value);
@@ -10990,7 +13753,7 @@ wireProperty("$refs", (component) => {
   });
 });
 wireProperty("$dirty", (component) => (property) => {
-  let reactive = import_alpinejs2.default.reactive({ dirty: false });
+  let reactive = import_alpinejs6.default.reactive({ dirty: false });
   interceptComponentMessage(component, ({ onFinish }) => {
     onFinish(() => {
       queueMicrotask(() => {
@@ -10998,7 +13761,7 @@ wireProperty("$dirty", (component) => (property) => {
       });
     });
   });
-  import_alpinejs2.default.effect(() => {
+  import_alpinejs6.default.effect(() => {
     reactive.dirty = checkDirty(component, property);
   });
   return reactive.dirty;
@@ -11016,13 +13779,12 @@ wireProperty("$interceptRequest", (component) => (actionNameOrCallback, maybeCal
   return interceptComponentRequest(component, actionNameOrCallback, maybeCallback);
 });
 wireProperty("$errors", (component) => getErrorsObject(component));
-wireProperty("$call", (component) => async (method, ...params) => {
-  return await component.$wire[method](...params);
+wireProperty("$call", (component) => (method, ...params) => {
+  return component.$wire[method](...params);
 });
-wireProperty("$island", (component) => async (name, options = {}) => {
-  return fireAction(component, "$refresh", [], {
-    island: { name, ...options }
-  });
+wireProperty("$island", (component) => (name, options = {}) => {
+  setNextActionMetadata({ island: { name, mode: "morph", ...options } });
+  return component.$wire;
 });
 wireProperty("$entangle", (component) => (name, live = false) => {
   return generateEntangleFunction(component)(name, live);
@@ -11031,23 +13793,26 @@ wireProperty("$toggle", (component) => (name, live = true) => {
   return component.$wire.set(name, !component.$wire.get(name), live);
 });
 wireProperty("$watch", (component) => (path, callback) => {
-  let getter = () => {
-    return dataGet(component.reactive, path);
-  };
-  let unwatch = import_alpinejs2.default.watch(getter, callback);
-  component.addCleanup(unwatch);
-  return unwatch;
+  return generateWatchFunction(component)(path, callback);
 });
 wireProperty("$effect", (component) => (callback) => {
-  let effect = import_alpinejs2.default.effect(callback);
+  let effect = import_alpinejs6.default.effect(callback);
   component.addCleanup(effect);
   return effect;
 });
-wireProperty("$refresh", (component) => async () => {
-  return fireAction(component, "$refresh");
+wireProperty("$refresh", (component) => () => {
+  try {
+    return fireAction(component, "$refresh");
+  } catch (error2) {
+    return Promise.reject(error2);
+  }
 });
-wireProperty("$commit", (component) => async () => {
-  return fireAction(component, "$commit");
+wireProperty("$commit", (component) => () => {
+  try {
+    return fireAction(component, "$commit");
+  } catch (error2) {
+    return Promise.reject(error2);
+  }
 });
 wireProperty("$on", (component) => (...params) => listen2(component, ...params));
 wireProperty("$hook", (component) => (name, callback) => {
@@ -11063,6 +13828,8 @@ wireProperty("$hook", (component) => (name, callback) => {
 wireProperty("$dispatch", (component) => (...params) => dispatch2(component, ...params));
 wireProperty("$dispatchSelf", (component) => (...params) => dispatchSelf(component, ...params));
 wireProperty("$dispatchTo", () => (...params) => dispatchTo(...params));
+wireProperty("$dispatchEl", (component) => (...params) => dispatchEl(component, ...params));
+wireProperty("$dispatchRef", (component) => (...params) => dispatchRef(component, ...params));
 wireProperty("$upload", (component) => (...params) => upload(component, ...params));
 wireProperty("$uploadMultiple", (component) => (...params) => uploadMultiple(component, ...params));
 wireProperty("$removeUpload", (component) => (...params) => removeUpload(component, ...params));
@@ -11071,7 +13838,9 @@ var parentMemo = /* @__PURE__ */ new WeakMap();
 wireProperty("$parent", (component) => {
   if (parentMemo.has(component))
     return parentMemo.get(component).$wire;
-  let parent = component.parent;
+  let parent = findComponentByEl(component.el.parentElement, false);
+  if (!parent)
+    return;
   parentMemo.set(component, parent);
   return parent.$wire;
 });
@@ -11093,6 +13862,10 @@ wireFallback((component) => (property) => (...params) => {
     if (typeof overrides[property] === "function") {
       return overrides[property](params);
     }
+  }
+  if (isEvaluatingReactiveExpression()) {
+    console.warn(`Livewire: Cannot call server method "${property}" from a reactive binding like wire:text, wire:show, or wire:bind.`, component.el);
+    return Promise.resolve();
   }
   return fireAction(component, property, params);
 });
@@ -11123,7 +13896,6 @@ var Component = class {
     this.$wire = generateWireObject(this, this.reactive);
     el.$wire = this.$wire;
     this.cleanups = [];
-    this.processEffects(this.effects);
   }
   addActionContext(context) {
     if (context.el || context.directive) {
@@ -11147,10 +13919,7 @@ var Component = class {
     this.effects = effects;
     this.canonical = extractData(deepClone(snapshot.data));
     let newData = extractData(deepClone(snapshot.data));
-    Object.entries(dirty).forEach(([key, value]) => {
-      let rootKey = key.split(".")[0];
-      this.reactive[rootKey] = newData[rootKey];
-    });
+    diffAndPatchRecursive(updatedOldCanonical, newData, this.reactive);
     return dirty;
   }
   queueUpdate(propertyName, value) {
@@ -11159,13 +13928,13 @@ var Component = class {
   mergeQueuedUpdates(diff2) {
     Object.entries(this.queuedUpdates).forEach(([updateKey, updateValue]) => {
       Object.entries(diff2).forEach(([diffKey, diffValue]) => {
-        if (diffKey.startsWith(updateKey)) {
+        if (diffKey === updateKey || diffKey.startsWith(updateKey + ".")) {
           delete diff2[diffKey];
         }
       });
       diff2[updateKey] = updateValue;
     });
-    this.queuedUpdates = [];
+    this.queuedUpdates = {};
     return diff2;
   }
   getUpdates() {
@@ -11227,6 +13996,8 @@ var Component = class {
   }
   getDeepChildrenWithBindings(callback) {
     this.getDeepChildren((child) => {
+      if (child.isLazy && !child.hasBeenLazyLoaded)
+        return;
       if (child.hasReactiveProps() || child.hasWireModelableBindings()) {
         callback(child);
       }
@@ -11262,12 +14033,18 @@ var Component = class {
   inscribeSnapshotAndEffectsOnElement() {
     let el = this.el;
     el.setAttribute("wire:snapshot", this.snapshotEncoded);
-    let effects = this.originalEffects.listeners ? { listeners: this.originalEffects.listeners } : {};
-    if (this.originalEffects.url) {
+    let effects = {};
+    if (Object.prototype.hasOwnProperty.call(this.originalEffects, "listeners") && this.originalEffects.listeners) {
+      effects.listeners = this.originalEffects.listeners;
+    }
+    if (Object.prototype.hasOwnProperty.call(this.originalEffects, "url") && this.originalEffects.url) {
       effects.url = this.originalEffects.url;
     }
-    if (this.originalEffects.scripts) {
+    if (Object.prototype.hasOwnProperty.call(this.originalEffects, "scripts") && this.originalEffects.scripts) {
       effects.scripts = this.originalEffects.scripts;
+    }
+    if (Object.prototype.hasOwnProperty.call(this.originalEffects, "scriptModule") && this.originalEffects.scriptModule) {
+      effects.scriptModule = this.originalEffects.scriptModule;
     }
     el.setAttribute("wire:effects", JSON.stringify(effects));
     el.setAttribute("wire:key", this.key);
@@ -11282,10 +14059,25 @@ var Component = class {
     return this.jsActions[name].bind(this.$wire);
   }
   getJsActions() {
-    return this.jsActions;
+    let actions = {};
+    for (let key of Object.keys(this.jsActions)) {
+      actions[key] = this.getJsAction(key);
+    }
+    return actions;
+  }
+  toJSON() {
+    return {
+      id: this.id,
+      name: this.name,
+      key: this.key,
+      data: Object.fromEntries(Object.entries(this.ephemeral))
+    };
   }
   addCleanup(cleanup) {
     this.cleanups.push(cleanup);
+    return () => {
+      arrayPull(this.cleanups, cleanup);
+    };
   }
   cleanup() {
     delete this.el.__livewire;
@@ -11300,7 +14092,7 @@ function closestFragment(el, { isMatch, hasReachedBoundary }) {
   if (!hasReachedBoundary)
     hasReachedBoundary = () => false;
   let current = el;
-  while (current) {
+  while (current && !hasReachedBoundary({ el: current })) {
     let sibling = current.previousSibling;
     let foundEndMarker = [];
     while (sibling) {
@@ -11320,9 +14112,6 @@ function closestFragment(el, { isMatch, hasReachedBoundary }) {
       sibling = sibling.previousSibling;
     }
     current = current.parentElement;
-    if (current && hasReachedBoundary({ el: current })) {
-      break;
-    }
   }
   return null;
 }
@@ -11444,6 +14233,8 @@ function initComponent(el) {
   let cleanup = (i) => component.addCleanup(i);
   trigger("component.init", { component, cleanup });
   components[component.id] = component;
+  component.processEffects(component.effects);
+  trigger("component.initialized", { component });
   return component;
 }
 function destroyComponent(id) {
@@ -11575,7 +14366,7 @@ var import_collapse = __toESM(require_module_cjs2());
 var import_focus = __toESM(require_module_cjs3());
 
 // node_modules/@alpinejs/persist/dist/module.esm.js
-function src_default(Alpine24) {
+function src_default(Alpine27) {
   let persist = () => {
     let alias;
     let storage;
@@ -11586,19 +14377,21 @@ function src_default(Alpine24) {
       console.warn("Alpine: $persist is using temporary storage since localStorage is unavailable.");
       let dummy = /* @__PURE__ */ new Map();
       storage = {
-        getItem: dummy.get.bind(dummy),
+        getItem: (key) => dummy.has(key) ? dummy.get(key) : null,
         setItem: dummy.set.bind(dummy)
       };
     }
-    return Alpine24.interceptor((initialValue, getter, setter, path, key) => {
+    return Alpine27.interceptor((initialValue, getter, setter, path, key, cleanup = () => {
+    }) => {
       let lookup = alias || `_x_${path}`;
       let initial = storageHas(lookup, storage) ? storageGet(lookup, storage) : initialValue;
       setter(initial);
-      Alpine24.effect(() => {
+      let effect = Alpine27.effect(() => {
         let value = getter();
         storageSet(lookup, value, storage);
         setter(value);
       });
+      cleanup(() => Alpine27.release(effect));
       return initial;
     }, (func) => {
       func.as = (key) => {
@@ -11610,12 +14403,12 @@ function src_default(Alpine24) {
       };
     });
   };
-  Object.defineProperty(Alpine24, "$persist", { get: () => persist() });
-  Alpine24.magic("persist", persist);
-  Alpine24.persist = (key, { get, set }, storage = localStorage) => {
+  Object.defineProperty(Alpine27, "$persist", { get: () => persist() });
+  Alpine27.magic("persist", persist);
+  Alpine27.persist = (key, { get, set }, storage = localStorage) => {
     let initial = storageHas(key, storage) ? storageGet(key, storage) : get();
     set(initial);
-    Alpine24.effect(() => {
+    Alpine27.effect(() => {
       let value = get();
       storageSet(key, value, storage);
       set(value);
@@ -11623,7 +14416,8 @@ function src_default(Alpine24) {
   };
 }
 function storageHas(key, storage) {
-  return storage.getItem(key) !== null;
+  let value = storage.getItem(key);
+  return value !== null && value !== void 0;
 }
 function storageGet(key, storage) {
   let value = storage.getItem(key);
@@ -11632,6 +14426,10 @@ function storageGet(key, storage) {
   return JSON.parse(value);
 }
 function storageSet(key, value, storage) {
+  if (value === void 0) {
+    storage.removeItem?.(key);
+    return;
+  }
   storage.setItem(key, JSON.stringify(value));
 }
 var module_default = src_default;
@@ -11688,7 +14486,12 @@ var HistoryCoordinator = class {
     this.errorHandlers[key] = callback;
   }
   getUrl() {
-    return this.url ?? new URL(window.location.href);
+    if (this.url) {
+      if (this.url instanceof URL)
+        this.url.hash = window.location.hash;
+      return this.url;
+    }
+    return new URL(window.location.href);
   }
   replaceState(url, updates) {
     this.url = url;
@@ -11702,7 +14505,7 @@ var HistoryCoordinator = class {
     });
   }
   writeToHistory(method, url, callback) {
-    let state = window.history.state || {};
+    let state = window.history.state ? { ...window.history.state } : {};
     if (!state.alpine)
       state.alpine = {};
     state = callback(state);
@@ -11729,6 +14532,7 @@ var Snapshot = class {
 };
 var snapshotCache = {
   currentKey: null,
+  currentDocumentId: Math.random(),
   currentUrl: null,
   keys: [],
   lookup: {},
@@ -11775,7 +14579,7 @@ function updateCurrentPageHtmlInSnapshotCacheForLaterBackButtonClicks(key, url) 
   let html = document.documentElement.outerHTML;
   snapshotCache.replace(key, new Snapshot(url, html));
 }
-function whenTheBackOrForwardButtonIsClicked(registerFallback, handleHtml) {
+function whenTheBackOrForwardButtonIsClicked(registerFallback, handleHtml, handleFragment) {
   let fallback2;
   registerFallback((i) => fallback2 = i);
   window.addEventListener("popstate", (e) => {
@@ -11788,10 +14592,23 @@ function whenTheBackOrForwardButtonIsClicked(registerFallback, handleHtml) {
       return;
     if (!alpine.snapshotIdx)
       return;
+    if (alpine.documentId && alpine.documentId === snapshotCache.currentDocumentId) {
+      let snapshot = snapshotCache.has(alpine.snapshotIdx) && snapshotCache.retrieve(alpine.snapshotIdx);
+      handleFragment(new URL(window.location.href), snapshot?.html, snapshotCache.currentUrl, snapshotCache.currentKey);
+      snapshotCache.currentKey = alpine.snapshotIdx;
+      snapshotCache.currentUrl = new URL(window.location.href);
+      return;
+    }
     if (snapshotCache.has(alpine.snapshotIdx)) {
       let snapshot = snapshotCache.retrieve(alpine.snapshotIdx);
       handleHtml(snapshot.html, snapshot.url, snapshotCache.currentUrl, snapshotCache.currentKey);
+      snapshotCache.currentKey = alpine.snapshotIdx;
+      snapshotCache.currentUrl = snapshot.url;
+      snapshotCache.currentDocumentId = alpine.documentId ?? Math.random();
     } else {
+      snapshotCache.currentKey = null;
+      snapshotCache.currentUrl = null;
+      snapshotCache.currentDocumentId = alpine.documentId ?? Math.random();
       fallback2(alpine.url);
     }
   });
@@ -11799,13 +14616,15 @@ function whenTheBackOrForwardButtonIsClicked(registerFallback, handleHtml) {
 function updateUrlAndStoreLatestHtmlForFutureBackButtons(html, destination) {
   pushUrl(destination, html);
 }
-function pushUrl(url, html) {
-  updateUrl("pushState", url, html);
+function pushUrl(url, html, { sameDocument = false } = {}) {
+  updateUrl("pushState", url, html, { sameDocument });
 }
 function replaceUrl(url, html) {
   updateUrl("replaceState", url, html);
 }
-function updateUrl(method, url, html) {
+function updateUrl(method, url, html, { sameDocument = false } = {}) {
+  if (method === "pushState" && !sameDocument)
+    snapshotCache.currentDocumentId = Math.random();
   let key = url.toString() + "-" + Math.random();
   method === "pushState" ? snapshotCache.push(key, new Snapshot(url, html)) : snapshotCache.replace(key = snapshotCache.currentKey ?? key, new Snapshot(url, html));
   coordinator_default.addErrorHandler("navigate", (error2) => {
@@ -11815,7 +14634,7 @@ function updateUrl(method, url, html) {
       );
     }
   });
-  coordinator_default[method](url, { snapshotIdx: key, url: url.toString() });
+  coordinator_default[method](url, { snapshotIdx: key, url: url.toString(), documentId: snapshotCache.currentDocumentId });
   snapshotCache.currentKey = key;
   snapshotCache.currentUrl = url;
 }
@@ -11827,22 +14646,30 @@ function whenThisLinkIsPressed(el, callback) {
   let isNotPlainEnterKey = (e) => e.which !== 13 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
   el.addEventListener("click", (e) => {
     if (isProgrammaticClick(e)) {
+      if (linkShouldBeHandledNatively(el))
+        return;
       e.preventDefault();
       callback((whenReleased) => whenReleased());
       return;
     }
     if (isNotPlainLeftClick(e))
       return;
+    if (linkShouldBeHandledNatively(el))
+      return;
     e.preventDefault();
   });
   el.addEventListener("mousedown", (e) => {
     if (isNotPlainLeftClick(e))
       return;
+    if (linkShouldBeHandledNatively(el))
+      return;
     e.preventDefault();
     callback((whenReleased) => {
       let handler = (e2) => {
         e2.preventDefault();
-        whenReleased();
+        requestAnimationFrame(() => {
+          whenReleased();
+        });
         el.removeEventListener("mouseup", handler);
       };
       el.addEventListener("mouseup", handler);
@@ -11851,27 +14678,54 @@ function whenThisLinkIsPressed(el, callback) {
   el.addEventListener("keydown", (e) => {
     if (isNotPlainEnterKey(e))
       return;
+    if (linkShouldBeHandledNatively(el))
+      return;
     e.preventDefault();
     callback((whenReleased) => whenReleased());
   });
 }
-function whenThisLinkIsHoveredFor(el, ms = 60, callback) {
-  el.addEventListener("mouseenter", (e) => {
-    let timeout = setTimeout(() => {
-      callback(e);
-    }, ms);
-    let handler = () => {
-      clearTimeout(timeout);
-      el.removeEventListener("mouseleave", handler);
-    };
-    el.addEventListener("mouseleave", handler);
-  });
+function whenThisLinkIsHoveredOrFocusedFor(el, ms = 60, callback) {
+  for (let [enterEvent, leaveEvent] of [["mouseenter", "mouseleave"], ["focus", "blur"]]) {
+    el.addEventListener(enterEvent, (e) => {
+      let timeout = setTimeout(() => {
+        callback(e);
+      }, ms);
+      let handler = () => {
+        clearTimeout(timeout);
+        el.removeEventListener(leaveEvent, handler);
+      };
+      el.addEventListener(leaveEvent, handler);
+    });
+  }
 }
 function extractDestinationFromLink(linkEl) {
   return createUrlObjectFromString2(linkEl.getAttribute("href"));
 }
 function createUrlObjectFromString2(urlString) {
   return urlString !== null && new URL(urlString, document.baseURI);
+}
+function isSameOrigin(destination) {
+  return !!destination && destination.origin === window.location.origin;
+}
+function isSamePageFragment(destination) {
+  return isSameOrigin(destination) && destination.pathname === window.location.pathname && destination.search === window.location.search && destination.href.includes("#");
+}
+function visitNatively(destination) {
+  window.location.href = destination.href;
+}
+function linkShouldBeHandledNatively(linkEl, destination = extractDestinationFromLink(linkEl)) {
+  if (!destination)
+    return true;
+  if (!["http:", "https:"].includes(destination.protocol))
+    return true;
+  if (!isSameOrigin(destination))
+    return true;
+  if (linkEl.hasAttribute("download"))
+    return true;
+  let target = linkEl.getAttribute("target")?.trim().toLowerCase();
+  if (target && target !== "_self")
+    return true;
+  return false;
 }
 function getUriStringFromUrlObject(urlObject) {
   return urlObject.pathname + urlObject.search + urlObject.hash;
@@ -11886,7 +14740,14 @@ function fetchHtml(destination, callback, errorCallback) {
   }, errorCallback);
 }
 function performFetch(uri, callback, errorCallback) {
-  sendNavigateRequest(uri, callback, errorCallback);
+  sendNavigateRequest(uri, (html, destination, status, headers) => {
+    let contentType = (headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (contentType !== "text/html")
+      return callback(null, destination, status);
+    html = replaceNoncesInHtml(html, getNoncesFromCspHeaders(headers));
+    callback(html, destination, status);
+  }, errorCallback).catch(() => {
+  });
 }
 
 // js/plugins/navigate/prefetch.js
@@ -11896,13 +14757,16 @@ function prefetchHtml(destination, callback, errorCallback) {
   let uri = getUriStringFromUrlObject(destination);
   if (prefetches[uri])
     return;
-  prefetches[uri] = { finished: false, html: null, whenFinished: () => setTimeout(() => delete prefetches[uri], cacheDuration) };
+  prefetches[uri] = { finished: false, html: null, whenFinished: () => setTimeout(() => delete prefetches[uri], cacheDuration), whenFailed: () => {
+  } };
   performFetch(uri, (html, routedUri, status) => {
     storeCurrentPageStatus(status);
     callback(html, routedUri);
   }, () => {
+    let whenFailed = prefetches[uri].whenFailed;
     delete prefetches[uri];
     errorCallback();
+    whenFailed();
   });
 }
 function storeThePrefetchedHtmlForWhenALinkIsClicked(html, destination, finalDestination) {
@@ -11928,23 +14792,24 @@ function getPretchedHtmlOr(destination, receive, ifNoPrefetchExists) {
       delete prefetches[uri];
       receive(html, finalDestination);
     };
+    prefetches[uri].whenFailed = ifNoPrefetchExists;
   }
 }
 
 // js/plugins/navigate/teleport.js
-var import_alpinejs3 = __toESM(require_module_cjs());
+var import_alpinejs7 = __toESM(require_module_cjs());
 function packUpPersistedTeleports(persistedEl) {
-  import_alpinejs3.default.mutateDom(() => {
+  import_alpinejs7.default.mutateDom(() => {
     persistedEl.querySelectorAll("[data-teleport-template]").forEach((i) => i._x_teleport.remove());
   });
 }
 function removeAnyLeftOverStaleTeleportTargets(body) {
-  import_alpinejs3.default.mutateDom(() => {
+  import_alpinejs7.default.mutateDom(() => {
     body.querySelectorAll("[data-teleport-target]").forEach((i) => i.remove());
   });
 }
 function unPackPersistedTeleports(persistedEl) {
-  import_alpinejs3.default.walk(persistedEl, (el, skip) => {
+  import_alpinejs7.default.walk(persistedEl, (el, skip) => {
     if (!el._x_teleport)
       return;
     el._x_teleportPutBack();
@@ -11960,18 +14825,23 @@ function storeScrollInformationInHtmlBeforeNavigatingAway() {
   document.body.setAttribute("data-scroll-x", document.body.scrollLeft);
   document.body.setAttribute("data-scroll-y", document.body.scrollTop);
   document.querySelectorAll(["[x-navigate\\:scroll]", "[wire\\:navigate\\:scroll]"]).forEach((el) => {
+    if (!el.hasAttribute("data-scroll-id"))
+      el.setAttribute("data-scroll-id", Math.random());
     el.setAttribute("data-scroll-x", el.scrollLeft);
     el.setAttribute("data-scroll-y", el.scrollTop);
   });
 }
-function restoreScrollPositionOrScrollToTop() {
+function restoreScrollPositionOrScrollToTop({ scrollToFragment = false, snapshotHtml = null } = {}) {
+  let savedElements = snapshotHtml ? new DOMParser().parseFromString(snapshotHtml, "text/html").querySelectorAll("[data-scroll-id]") : [];
+  let savedScroll = new Map(Array.from(savedElements, (el) => [el.getAttribute("data-scroll-id"), el]));
   let scroll = (el) => {
-    if (!el.hasAttribute("data-scroll-x")) {
+    let source = savedScroll.get(el.getAttribute("data-scroll-id")) || el;
+    if (!source.hasAttribute("data-scroll-x")) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     } else {
       el.scrollTo({
-        top: Number(el.getAttribute("data-scroll-y")),
-        left: Number(el.getAttribute("data-scroll-x")),
+        top: Number(source.getAttribute("data-scroll-y")),
+        left: Number(source.getAttribute("data-scroll-x")),
         behavior: "instant"
       });
       el.removeAttribute("data-scroll-x");
@@ -11980,42 +14850,63 @@ function restoreScrollPositionOrScrollToTop() {
   };
   queueMicrotask(() => {
     queueMicrotask(() => {
+      let shouldScrollToFragment = !document.body.hasAttribute("data-scroll-x");
       scroll(document.body);
       document.querySelectorAll(["[x-navigate\\:scroll]", "[wire\\:navigate\\:scroll]"]).forEach(scroll);
+      if (scrollToFragment && !window.location.hash) {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+      } else if (shouldScrollToFragment || scrollToFragment) {
+        getFragmentTarget()?.scrollIntoView({ behavior: "instant" });
+      }
     });
   });
 }
+function getFragmentTarget() {
+  let fragment = window.location.hash.substring(1);
+  if (!fragment)
+    return;
+  let target = document.getElementById(fragment);
+  if (target)
+    return target;
+  try {
+    fragment = decodeURIComponent(fragment);
+  } catch (e) {
+  }
+  return document.getElementById(fragment) || Array.from(document.getElementsByName(fragment)).find((el) => el.tagName === "A");
+}
 
 // js/plugins/navigate/persist.js
-var import_alpinejs4 = __toESM(require_module_cjs());
+var import_alpinejs8 = __toESM(require_module_cjs());
 var els = {};
 function storePersistantElementsForLater(callback) {
   els = {};
   document.querySelectorAll("[x-persist]").forEach((i) => {
     els[i.getAttribute("x-persist")] = i;
     callback(i);
-    import_alpinejs4.default.mutateDom(() => {
+    import_alpinejs8.default.mutateDom(() => {
       i.remove();
     });
   });
 }
 function putPersistantElementsBack(callback) {
   let usedPersists = [];
+  let putBacks = [];
   document.querySelectorAll("[x-persist]").forEach((i) => {
     let old = els[i.getAttribute("x-persist")];
     if (!old)
       return;
     usedPersists.push(i.getAttribute("x-persist"));
     old._x_wasPersisted = true;
-    callback(old, i);
-    import_alpinejs4.default.mutateDom(() => {
+    import_alpinejs8.default.mutateDom(() => {
       i.replaceWith(old);
     });
+    putBacks.push([old, i]);
   });
+  putBacks.forEach(([old, i]) => callback(old, i));
   Object.entries(els).forEach(([key, el]) => {
     if (usedPersists.includes(key))
       return;
-    import_alpinejs4.default.destroyTree(el);
+    import_alpinejs8.default.destroyTree(el);
   });
   els = {};
 }
@@ -12054,6 +14945,10 @@ function injectStyles() {
 
     #nprogress {
       pointer-events: none;
+
+      /* NProgress fades out by setting opacity here, which creates a stacking context... */
+      position: relative;
+      z-index: 1031;
     }
 
     #nprogress .bar {
@@ -12176,6 +15071,203 @@ function isPopoverSupported() {
   return typeof document.createElement("div").showPopover === "function";
 }
 
+// js/directives/wire-transition.js
+var defaultName = "match-element";
+var assignedTransitionNames = /* @__PURE__ */ new WeakSet();
+globalDirective("transition", ({ el, directive: directive2, cleanup }) => {
+});
+function setTransitionNames(root, options = {}) {
+  let attribute2 = options.attribute ?? "wire:transition";
+  let hasUsedDefaultName = false;
+  elementsForAttribute(root, attribute2, options.includeRoot).forEach((el) => {
+    if (el.style.viewTransitionName)
+      return;
+    let name = el.getAttribute(attribute2);
+    if (!name && options.defaultName) {
+      if (hasUsedDefaultName) {
+        console.warn(`Livewire: Only one unnamed [${attribute2}] element can be transitioned per page. Give additional elements unique names.`);
+        return;
+      }
+      name = options.defaultName;
+      hasUsedDefaultName = true;
+    }
+    if (!name && options.type)
+      return;
+    el.style.viewTransitionName = name || defaultName;
+    assignedTransitionNames.add(el);
+  });
+}
+function clearTransitionNames(root, options = {}) {
+  let attribute2 = options.attribute ?? "wire:transition";
+  elementsForAttribute(root, attribute2, options.includeRoot).forEach((el) => {
+    if (!assignedTransitionNames.has(el))
+      return;
+    el.style.viewTransitionName = "";
+    assignedTransitionNames.delete(el);
+  });
+}
+function selectorForAttribute(attribute2) {
+  return `[${attribute2.replace(/[:.]/g, "\\$&")}]`;
+}
+function elementsForAttribute(root, attribute2, includeRoot = false) {
+  let selector = selectorForAttribute(attribute2);
+  let elements = Array.from(root.querySelectorAll(selector));
+  if (includeRoot && root.matches?.(selector))
+    elements.unshift(root);
+  return elements;
+}
+function startViewTransition(update, options = {}) {
+  let transitionConfig = { update };
+  if (options.type)
+    transitionConfig.types = [options.type];
+  try {
+    return document.startViewTransition(transitionConfig);
+  } catch (e) {
+    return document.startViewTransition(update);
+  }
+}
+function skipTransitionWhenTopLayerOpens(transition) {
+  transition.ready.catch(() => {
+  });
+  let onBeforeToggle = (event) => {
+    if (event.newState === "open" && event.target.matches?.("dialog, [popover]")) {
+      transition.skipTransition();
+    }
+  };
+  document.addEventListener("beforetoggle", onBeforeToggle, true);
+  let observer = new MutationObserver(() => {
+    if (document.querySelector("dialog:modal")) {
+      transition.skipTransition();
+      observer.disconnect();
+    }
+  });
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["open"],
+    subtree: true
+  });
+  transition.finished.finally(() => {
+    observer.disconnect();
+    document.removeEventListener("beforetoggle", onBeforeToggle, true);
+  }).catch(() => {
+  });
+}
+async function transitionDomMutation(fromEl, toEl, callback, options = {}) {
+  if (options.skip)
+    return callback();
+  if (!fromEl.querySelector("[wire\\:transition]") && !toEl.querySelector("[wire\\:transition]"))
+    return callback();
+  if (typeof document.startViewTransition !== "function") {
+    return callback();
+  }
+  if (document.querySelector("dialog:modal"))
+    return callback();
+  for (let popover of document.querySelectorAll(":popover-open")) {
+    for (let el of popover.querySelectorAll("*")) {
+      if (el.checkVisibility())
+        return callback();
+    }
+  }
+  setTransitionNames(fromEl, options);
+  let style = document.createElement("style");
+  style.textContent = `
+        @media (prefers-reduced-motion: reduce) {
+            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+                animation: none !important;
+            }
+        }
+
+        ::view-transition-old(root) {
+            animation: none !important;
+            opacity: 0 !important;
+        }
+
+        ::view-transition-new(root) {
+            animation: none !important;
+            opacity: 1 !important;
+        }
+    `;
+  document.head.appendChild(style);
+  let update = () => {
+    callback();
+    setTransitionNames(fromEl, options);
+  };
+  let cleanup = () => {
+    style.remove();
+    clearTransitionNames(fromEl);
+  };
+  let transition = startViewTransition(update, { type: options.type });
+  skipTransitionWhenTopLayerOpens(transition);
+  transition.finished.finally(cleanup).catch(() => {
+  });
+  await transition.updateCallbackDone;
+}
+
+// js/plugins/navigate/transition.js
+var type = "navigate";
+var attribute = "wire:transition.navigate";
+var navigateTransitionSelector = "[wire\\:transition\\.navigate]";
+var defaultName2 = "livewire-navigate";
+function transitionPageSwap(html, update) {
+  let newDocument = new DOMParser().parseFromString(html, "text/html");
+  let currentDocumentTransitions = findNavigateTransitions(document);
+  let newDocumentTransitions = findNavigateTransitions(newDocument);
+  if (!currentDocumentTransitions.length && !newDocumentTransitions.length)
+    return update();
+  if (typeof document.startViewTransition !== "function")
+    return update();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+    return update();
+  if (document.querySelector("dialog:modal, :popover-open"))
+    return update();
+  let useRootTransition = document.documentElement.matches(navigateTransitionSelector) || newDocument.documentElement.matches(navigateTransitionSelector);
+  let style = useRootTransition ? null : disableRootTransition();
+  setNavigateTransitionNames(document.body);
+  let updateAndNameNewPage = () => {
+    update();
+    setNavigateTransitionNames(document.body);
+  };
+  let viewTransition = startViewTransition(updateAndNameNewPage, { type });
+  skipTransitionWhenTopLayerOpens(viewTransition);
+  viewTransition.finished.finally(() => {
+    style?.remove();
+    clearTransitionNames(document.body, { attribute, includeRoot: true });
+  }).catch(() => {
+  });
+}
+function findNavigateTransitions(subject) {
+  let root = subject.documentElement;
+  let elements = Array.from(root.querySelectorAll(navigateTransitionSelector));
+  if (root.matches(navigateTransitionSelector))
+    elements.unshift(root);
+  return elements;
+}
+function setNavigateTransitionNames(root) {
+  setTransitionNames(root, {
+    type,
+    attribute,
+    defaultName: defaultName2,
+    includeRoot: true
+  });
+}
+function disableRootTransition() {
+  let style = document.createElement("style");
+  style.setAttribute("data-livewire-navigate-transition", "");
+  style.textContent = `
+        ::view-transition-old(root) {
+            animation: none !important;
+            opacity: 0 !important;
+        }
+
+        ::view-transition-new(root) {
+            animation: none !important;
+            opacity: 1 !important;
+        }
+    `;
+  document.head.appendChild(style);
+  return style;
+}
+
 // js/plugins/navigate/page.js
 var oldBodyScriptTagHashes = [];
 var attributesExemptFromScriptTagHashing = [
@@ -12185,6 +15277,7 @@ var attributesExemptFromScriptTagHashing = [
 ];
 function swapCurrentPageWithNewHtml(html, andThen) {
   let newDocument = new DOMParser().parseFromString(html, "text/html");
+  newDocument.querySelectorAll("noscript").forEach((i) => i.textContent = i.innerHTML);
   let newHtml = newDocument.documentElement;
   let newBody = document.adoptNode(newDocument.body);
   let newHead = document.adoptNode(newDocument.head);
@@ -12232,13 +15325,16 @@ function replaceHtmlAttributes(newHtmlElement) {
 }
 function mergeNewHead(newHead) {
   let children = Array.from(document.head.children);
-  let headChildrenHtmlLookup = children.map((i) => i.outerHTML);
+  let headChildrenHtmlLookup = children.map(
+    (i) => ignoreAttributes(i.outerHTML, attributesExemptFromScriptTagHashing)
+  );
   let garbageCollector = document.createDocumentFragment();
   let touchedHeadElements = [];
   let remoteScriptsPromises = [];
   for (let child of Array.from(newHead.children)) {
     if (isAsset(child)) {
-      if (!headChildrenHtmlLookup.includes(child.outerHTML)) {
+      let childHtml = ignoreAttributes(child.outerHTML, attributesExemptFromScriptTagHashing);
+      if (!headChildrenHtmlLookup.includes(childHtml)) {
         if (isTracked(child)) {
           if (ifTheQueryStringChangedSinceLastRequest(child, children)) {
             setTimeout(() => window.location.reload());
@@ -12284,15 +15380,6 @@ async function injectScriptTagAndWaitForItToFullyLoad(script) {
     document.head.appendChild(script);
   });
 }
-function cloneScriptTag(el) {
-  let script = document.createElement("script");
-  script.textContent = el.textContent;
-  script.async = el.async;
-  for (let attr of el.attributes) {
-    script.setAttribute(attr.name, attr.value);
-  }
-  return script;
-}
 function isTracked(el) {
   return el.hasAttribute("data-navigate-track");
 }
@@ -12332,15 +15419,143 @@ function ignoreAttributes(subject, attributesToRemove) {
   return result.trim();
 }
 
+// js/plugins/navigate/navigation.js
+var activeNavigation;
+var navigationStartListeners = /* @__PURE__ */ new Set();
+function startNavigation() {
+  activeNavigation?.cancel();
+  let navigation = new Navigation(() => {
+    if (activeNavigation === navigation)
+      activeNavigation = void 0;
+  });
+  activeNavigation = navigation;
+  navigationStartListeners.forEach((callback) => callback(navigation));
+  return navigation;
+}
+function onNavigationStart(callback) {
+  navigationStartListeners.add(callback);
+  return () => navigationStartListeners.delete(callback);
+}
+function releaseAfterNavigation({ onSuccess, onFinish }, release) {
+  let navigationWasStarted = false;
+  let stopWaitingForNavigation = () => {
+  };
+  onSuccess(({ onEffect }) => {
+    stopWaitingForNavigation = onNavigationStart((navigation) => {
+      navigationWasStarted = true;
+      navigation.onDestinationSettled(release);
+    });
+    onEffect(stopWaitingForNavigation);
+  });
+  onFinish(() => {
+    stopWaitingForNavigation();
+    if (navigationWasStarted)
+      return;
+    release();
+  });
+}
+var Navigation = class {
+  constructor(onComplete) {
+    this.state = "fetching";
+    this.onComplete = onComplete;
+    this.listeners = {
+      ready: /* @__PURE__ */ new Set(),
+      cancelled: /* @__PURE__ */ new Set(),
+      finished: /* @__PURE__ */ new Set()
+    };
+  }
+  onReady(callback) {
+    if (this.state === "ready" || this.state === "finished") {
+      callback();
+      return () => {
+      };
+    }
+    return this.listen("ready", callback);
+  }
+  onCancelled(callback) {
+    if (this.state === "cancelled") {
+      callback();
+      return () => {
+      };
+    }
+    return this.listen("cancelled", callback);
+  }
+  onFinished(callback) {
+    if (this.state === "finished") {
+      callback();
+      return () => {
+      };
+    }
+    return this.listen("finished", callback);
+  }
+  onDestinationSettled(callback) {
+    if (this.state === "ready" || this.state === "finished") {
+      callback();
+      return () => {
+      };
+    }
+    if (this.state === "cancelled") {
+      callback();
+      return () => {
+      };
+    }
+    let removeReadyListener = this.listen("ready", () => {
+      removeCancelledListener();
+      callback();
+    });
+    let removeCancelledListener = this.listen("cancelled", () => {
+      removeReadyListener();
+      callback();
+    });
+    return () => {
+      removeReadyListener();
+      removeCancelledListener();
+    };
+  }
+  ready() {
+    if (this.state !== "fetching")
+      return;
+    this.state = "ready";
+    this.emit("ready");
+  }
+  cancel() {
+    if (this.state === "cancelled" || this.state === "finished")
+      return;
+    this.state = "cancelled";
+    this.emit("cancelled");
+    this.complete();
+  }
+  finish() {
+    if (this.state === "cancelled" || this.state === "finished")
+      return;
+    this.state = "finished";
+    this.emit("finished");
+    this.complete();
+  }
+  listen(event, callback) {
+    this.listeners[event].add(callback);
+    return () => this.listeners[event].delete(callback);
+  }
+  emit(event) {
+    this.listeners[event].forEach((callback) => callback());
+    this.listeners[event].clear();
+  }
+  complete() {
+    Object.values(this.listeners).forEach((listeners2) => listeners2.clear());
+    this.onComplete();
+  }
+};
+
 // js/plugins/navigate/index.js
 var enablePersist = true;
 var showProgressBar = true;
 var restoreScroll = true;
-var autofocus = false;
-function navigate_default(Alpine24) {
-  Alpine24.navigate = (url, options = {}) => {
+function navigate_default(Alpine27) {
+  Alpine27.navigate = (url, options = {}) => {
     let { preserveScroll = false } = options;
     let destination = createUrlObjectFromString2(url);
+    if (!isSameOrigin(destination))
+      return visitNatively(destination);
     let prevented = fireEventForOtherLibrariesToHookInto("alpine:navigate", {
       url: destination,
       history: false,
@@ -12350,16 +15565,16 @@ function navigate_default(Alpine24) {
       return;
     navigateTo(destination, { preserveScroll });
   };
-  Alpine24.navigate.disableProgressBar = () => {
+  Alpine27.navigate.disableProgressBar = () => {
     showProgressBar = false;
   };
-  Alpine24.addInitSelector(() => `[${Alpine24.prefixed("navigate")}]`);
-  Alpine24.directive("navigate", (el, { modifiers }) => {
+  Alpine27.addInitSelector(() => `[${Alpine27.prefixed("navigate")}]`);
+  Alpine27.directive("navigate", (el, { modifiers }) => {
     let shouldPrefetchOnHover = modifiers.includes("hover");
     let preserveScroll = modifiers.includes("preserve-scroll");
-    shouldPrefetchOnHover && whenThisLinkIsHoveredFor(el, 60, () => {
+    shouldPrefetchOnHover && whenThisLinkIsHoveredOrFocusedFor(el, 60, () => {
       let destination = extractDestinationFromLink(el);
-      if (!destination)
+      if (linkShouldBeHandledNatively(el, destination) || isSamePageFragment(destination))
         return;
       prefetchHtml(destination, (html, finalDestination) => {
         storeThePrefetchedHtmlForWhenALinkIsClicked(html, destination, finalDestination);
@@ -12369,13 +15584,12 @@ function navigate_default(Alpine24) {
     });
     whenThisLinkIsPressed(el, (whenItIsReleased) => {
       let destination = extractDestinationFromLink(el);
-      if (!destination)
-        return;
-      prefetchHtml(destination, (html, finalDestination) => {
-        storeThePrefetchedHtmlForWhenALinkIsClicked(html, destination, finalDestination);
-      }, () => {
-        showProgressBar && finishAndHideProgressBar();
-      });
+      if (!isSamePageFragment(destination))
+        prefetchHtml(destination, (html, finalDestination) => {
+          storeThePrefetchedHtmlForWhenALinkIsClicked(html, destination, finalDestination);
+        }, () => {
+          showProgressBar && finishAndHideProgressBar();
+        });
       whenItIsReleased(() => {
         let prevented = fireEventForOtherLibrariesToHookInto("alpine:navigate", {
           url: destination,
@@ -12389,47 +15603,73 @@ function navigate_default(Alpine24) {
     });
   });
   function navigateTo(destination, { preserveScroll = false, shouldPushToHistoryState = true }) {
+    let navigation = startNavigation();
+    if (shouldPushToHistoryState && isSamePageFragment(destination)) {
+      navigation.ready();
+      storeScrollInformationInHtmlBeforeNavigatingAway();
+      updateCurrentPageHtmlInHistoryStateForLaterBackButtonClicks();
+      if (destination.href !== window.location.href) {
+        pushUrl(destination, document.documentElement.outerHTML, { sameDocument: true });
+      }
+      restoreScrollPositionOrScrollToTop({ scrollToFragment: !preserveScroll });
+      fireEventForOtherLibrariesToHookInto("alpine:navigated");
+      navigation.finish();
+      return;
+    }
     showProgressBar && showAndStartProgressBar();
     fetchHtmlOrUsePrefetchedHtml(destination, (html, finalDestination) => {
+      if (html === null || !isSameOrigin(finalDestination)) {
+        navigation.ready();
+        navigation.finish();
+        return visitNatively(finalDestination);
+      }
+      navigation.ready();
       let swapCallbacks = [];
       fireEventForOtherLibrariesToHookInto("alpine:navigating", {
         onSwap: (callback) => swapCallbacks.push(callback)
       });
       restoreScroll && storeScrollInformationInHtmlBeforeNavigatingAway();
       cleanupAlpineElementsOnThePageThatArentInsideAPersistedElement();
-      updateCurrentPageHtmlInHistoryStateForLaterBackButtonClicks();
-      preventAlpineFromPickingUpDomChanges(Alpine24, (andAfterAllThis) => {
-        enablePersist && storePersistantElementsForLater((persistedEl) => {
-          packUpPersistedTeleports(persistedEl);
-          packUpPersistedPopovers(persistedEl);
-        });
-        if (shouldPushToHistoryState) {
-          updateUrlAndStoreLatestHtmlForFutureBackButtons(html, finalDestination);
-        } else {
-          replaceUrl(finalDestination, html);
-        }
-        swapCurrentPageWithNewHtml(html, (afterNewScriptsAreDoneLoading) => {
-          removeAnyLeftOverStaleTeleportTargets(document.body);
-          enablePersist && putPersistantElementsBack((persistedEl, newStub) => {
-            unPackPersistedTeleports(persistedEl);
-            unPackPersistedPopovers(persistedEl);
+      shouldPushToHistoryState && updateCurrentPageHtmlInHistoryStateForLaterBackButtonClicks();
+      preventAlpineFromPickingUpDomChanges(Alpine27, (andAfterAllThis) => {
+        transitionPageSwap(html, () => {
+          enablePersist && storePersistantElementsForLater((persistedEl) => {
+            packUpPersistedTeleports(persistedEl);
+            packUpPersistedPopovers(persistedEl);
           });
-          !preserveScroll && restoreScrollPositionOrScrollToTop();
-          swapCallbacks.forEach((callback) => callback());
-          afterNewScriptsAreDoneLoading(() => {
-            andAfterAllThis(() => {
-              setTimeout(() => {
-                autofocus && autofocusElementsWithTheAutofocusAttribute();
+          if (shouldPushToHistoryState) {
+            updateUrlAndStoreLatestHtmlForFutureBackButtons(html, finalDestination);
+          } else {
+            replaceUrl(finalDestination, html);
+          }
+          swapCurrentPageWithNewHtml(html, (afterNewScriptsAreDoneLoading) => {
+            removeAnyLeftOverStaleTeleportTargets(document.body);
+            enablePersist && putPersistantElementsBack((persistedEl, newStub) => {
+              unPackPersistedTeleports(persistedEl);
+              unPackPersistedPopovers(persistedEl);
+            });
+            !preserveScroll && restoreScrollPositionOrScrollToTop();
+            swapCallbacks.forEach((callback) => callback());
+            afterNewScriptsAreDoneLoading(() => {
+              andAfterAllThis(() => {
+                nowInitializeAlpineOnTheNewPage(Alpine27);
+                autofocusElementsWithTheAutofocusAttribute();
+                fireEventForOtherLibrariesToHookInto("alpine:navigated");
+                navigation.finish();
+                showProgressBar && finishAndHideProgressBar();
               });
-              nowInitializeAlpineOnTheNewPage(Alpine24);
-              fireEventForOtherLibrariesToHookInto("alpine:navigated");
-              showProgressBar && finishAndHideProgressBar();
             });
           });
         });
       });
-    }, () => {
+    }, (error2) => {
+      navigation.cancel();
       showProgressBar && finishAndHideProgressBar();
+      if (requestWasCancelled(error2))
+        return;
+      if (navigator.onLine)
+        return;
+      window.location.href = destination.href;
     });
   }
   whenTheBackOrForwardButtonIsClicked(
@@ -12455,33 +15695,52 @@ function navigate_default(Alpine24) {
       });
       if (prevented)
         return;
+      let navigation = startNavigation();
       storeScrollInformationInHtmlBeforeNavigatingAway();
       let swapCallbacks = [];
+      navigation.ready();
       fireEventForOtherLibrariesToHookInto("alpine:navigating", {
         onSwap: (callback) => swapCallbacks.push(callback)
       });
-      updateCurrentPageHtmlInSnapshotCacheForLaterBackButtonClicks(currentPageUrl, currentPageKey);
-      preventAlpineFromPickingUpDomChanges(Alpine24, (andAfterAllThis) => {
-        enablePersist && storePersistantElementsForLater((persistedEl) => {
-          packUpPersistedTeleports(persistedEl);
-          packUpPersistedPopovers(persistedEl);
-        });
-        swapCurrentPageWithNewHtml(html, () => {
-          removeAnyLeftOverStaleProgressBars();
-          removeAnyLeftOverStaleTeleportTargets(document.body);
-          enablePersist && putPersistantElementsBack((persistedEl, newStub) => {
-            unPackPersistedTeleports(persistedEl);
-            unPackPersistedPopovers(persistedEl);
+      cleanupAlpineElementsOnThePageThatArentInsideAPersistedElement();
+      updateCurrentPageHtmlInSnapshotCacheForLaterBackButtonClicks(currentPageKey, currentPageUrl);
+      preventAlpineFromPickingUpDomChanges(Alpine27, (andAfterAllThis) => {
+        transitionPageSwap(html, () => {
+          enablePersist && storePersistantElementsForLater((persistedEl) => {
+            packUpPersistedTeleports(persistedEl);
+            packUpPersistedPopovers(persistedEl);
           });
-          restoreScrollPositionOrScrollToTop();
-          swapCallbacks.forEach((callback) => callback());
-          andAfterAllThis(() => {
-            autofocus && autofocusElementsWithTheAutofocusAttribute();
-            nowInitializeAlpineOnTheNewPage(Alpine24);
-            fireEventForOtherLibrariesToHookInto("alpine:navigated");
+          swapCurrentPageWithNewHtml(html, () => {
+            removeAnyLeftOverStaleProgressBars();
+            removeAnyLeftOverStaleTeleportTargets(document.body);
+            enablePersist && putPersistantElementsBack((persistedEl, newStub) => {
+              unPackPersistedTeleports(persistedEl);
+              unPackPersistedPopovers(persistedEl);
+            });
+            restoreScrollPositionOrScrollToTop();
+            swapCallbacks.forEach((callback) => callback());
+            andAfterAllThis(() => {
+              nowInitializeAlpineOnTheNewPage(Alpine27);
+              autofocusElementsWithTheAutofocusAttribute();
+              fireEventForOtherLibrariesToHookInto("alpine:navigated");
+              navigation.finish();
+            });
           });
         });
       });
+    },
+    (destination, snapshotHtml, currentPageUrl, currentPageKey) => {
+      let prevented = fireEventForOtherLibrariesToHookInto("alpine:navigate", {
+        url: destination,
+        history: true,
+        cached: true
+      });
+      if (prevented)
+        return;
+      storeScrollInformationInHtmlBeforeNavigatingAway();
+      updateCurrentPageHtmlInSnapshotCacheForLaterBackButtonClicks(currentPageKey, currentPageUrl);
+      restoreScrollPositionOrScrollToTop({ snapshotHtml });
+      fireEventForOtherLibrariesToHookInto("alpine:navigated");
     }
   );
   setTimeout(() => {
@@ -12493,10 +15752,13 @@ function fetchHtmlOrUsePrefetchedHtml(fromDestination, callback, errorCallback) 
     fetchHtml(fromDestination, callback, errorCallback);
   });
 }
-function preventAlpineFromPickingUpDomChanges(Alpine24, callback) {
-  Alpine24.stopObservingMutations();
+function requestWasCancelled(error2) {
+  return error2?.name === "AbortError";
+}
+function preventAlpineFromPickingUpDomChanges(Alpine27, callback) {
+  Alpine27.stopObservingMutations();
   callback((afterAllThis) => {
-    Alpine24.startObservingMutations();
+    Alpine27.startObservingMutations();
     queueMicrotask(() => {
       afterAllThis();
     });
@@ -12511,8 +15773,8 @@ function fireEventForOtherLibrariesToHookInto(name, detail) {
   document.dispatchEvent(event);
   return event.defaultPrevented;
 }
-function nowInitializeAlpineOnTheNewPage(Alpine24) {
-  Alpine24.initTree(document.body, void 0, (el, skip) => {
+function nowInitializeAlpineOnTheNewPage(Alpine27) {
+  Alpine27.initTree(document.body, void 0, (el, skip) => {
     if (el._x_wasPersisted)
       skip();
   });
@@ -12535,8 +15797,8 @@ function cleanupAlpineElementsOnThePageThatArentInsideAPersistedElement() {
 }
 
 // js/plugins/history/index.js
-function history(Alpine24) {
-  Alpine24.magic("queryString", (el, { interceptor }) => {
+function history(Alpine27) {
+  Alpine27.magic("queryString", (el, { interceptor }) => {
     let alias;
     let alwaysShow = false;
     let usePush = false;
@@ -12545,9 +15807,9 @@ function history(Alpine24) {
       let { initial, replace: replace2, push: push2, pop } = track(queryKey, initialSeedValue, alwaysShow);
       setter(initial);
       if (!usePush) {
-        Alpine24.effect(() => replace2(getter()));
+        Alpine27.effect(() => replace2(getter()));
       } else {
-        Alpine24.effect(() => push2(getter()));
+        Alpine27.effect(() => push2(getter()));
         pop(async (newValue) => {
           setter(newValue);
           let tillTheEndOfTheMicrotaskQueue = () => Promise.resolve();
@@ -12570,7 +15832,7 @@ function history(Alpine24) {
       };
     });
   });
-  Alpine24.history = { track };
+  Alpine27.history = { track };
 }
 function track(name, initialSeedValue, alwaysShow = false, except = null) {
   let { has, get, set, remove } = queryStringUtils();
@@ -12642,24 +15904,24 @@ function queryStringUtils() {
       if (!search)
         return false;
       let data = fromQueryString(search, key);
-      return Object.keys(data).includes(key);
+      return dataGet(data, key) !== void 0;
     },
     get(url, key) {
       let search = url.search;
       if (!search)
         return false;
       let data = fromQueryString(search, key);
-      return data[key];
+      return dataGet(data, key);
     },
     set(url, key, value) {
       let data = fromQueryString(url.search, key);
-      data[key] = stripNulls(unwrap(value));
+      dataSet(data, key, stripNulls(unwrap(value)));
       url.search = toQueryString(data);
       return url;
     },
     remove(url, key) {
       let data = fromQueryString(url.search, key);
-      delete data[key];
+      dataDelete(data, key);
       url.search = toQueryString(data);
       return url;
     }
@@ -12700,10 +15962,12 @@ function fromQueryString(search, queryKey) {
     return {};
   let insertDotNotatedValueIntoData = (key, value, data2) => {
     let [first2, second, ...rest] = key.split(".");
+    if (first2 === "__proto__" || first2 === "constructor" || first2 === "prototype")
+      return;
     if (!second)
       return data2[key] = value;
-    if (data2[first2] === void 0) {
-      data2[first2] = isNaN(second) ? {} : [];
+    if (!Object.prototype.hasOwnProperty.call(data2, first2)) {
+      data2[first2] = isNaN(second) ? /* @__PURE__ */ Object.create(null) : [];
     }
     insertDotNotatedValueIntoData([second, ...rest].join("."), value, data2[first2]);
   };
@@ -12714,11 +15978,11 @@ function fromQueryString(search, queryKey) {
       return;
     value = decodeURIComponent(value.replaceAll("+", "%20"));
     let decodedKey = decodeURIComponent(key);
-    let shouldBeHandledAsArray = decodedKey.includes("[") && decodedKey.startsWith(queryKey);
+    let dotNotatedKey = decodedKey.replaceAll("[", ".").replaceAll("]", "");
+    let shouldBeHandledAsArray = decodedKey.includes("[") && (dotNotatedKey === queryKey || dotNotatedKey.startsWith(`${queryKey}.`));
     if (!shouldBeHandledAsArray) {
       data[key] = value;
     } else {
-      let dotNotatedKey = decodedKey.replaceAll("[", ".").replaceAll("]", "");
       insertDotNotatedValueIntoData(dotNotatedKey, value, data);
     }
   });
@@ -12728,53 +15992,57 @@ function fromQueryString(search, queryKey) {
 // js/lifecycle.js
 var import_morph = __toESM(require_module_cjs8());
 var import_mask = __toESM(require_module_cjs9());
-var import_alpinejs5 = __toESM(require_module_cjs());
+var import_alpinejs9 = __toESM(require_module_cjs());
 function start() {
   setTimeout(() => ensureLivewireScriptIsntMisplaced());
   dispatch(document, "livewire:init");
   dispatch(document, "livewire:initializing");
-  import_alpinejs5.default.plugin(import_morph.default);
-  import_alpinejs5.default.plugin(history);
-  import_alpinejs5.default.plugin(import_intersect.default);
-  import_alpinejs5.default.plugin(import_sort.default);
-  import_alpinejs5.default.plugin(import_resize.default);
-  import_alpinejs5.default.plugin(import_collapse.default);
-  import_alpinejs5.default.plugin(import_anchor.default);
-  import_alpinejs5.default.plugin(import_focus.default);
-  import_alpinejs5.default.plugin(module_default);
-  import_alpinejs5.default.plugin(navigate_default);
-  import_alpinejs5.default.plugin(import_mask.default);
-  import_alpinejs5.default.addRootSelector(() => "[wire\\:id]");
-  import_alpinejs5.default.onAttributesAdded((el, attributes) => {
-    if (!Array.from(attributes).some((attribute) => matchesForLivewireDirective(attribute.name)))
+  import_alpinejs9.default.plugin(import_morph.default);
+  import_alpinejs9.default.plugin(history);
+  import_alpinejs9.default.plugin(import_intersect.default);
+  import_alpinejs9.default.plugin(import_sort.default);
+  import_alpinejs9.default.plugin(import_resize.default);
+  import_alpinejs9.default.plugin(import_collapse.default);
+  import_alpinejs9.default.plugin(import_anchor.default);
+  import_alpinejs9.default.plugin(import_focus.default);
+  import_alpinejs9.default.plugin(module_default);
+  import_alpinejs9.default.plugin(navigate_default);
+  import_alpinejs9.default.plugin(import_mask.default);
+  import_alpinejs9.default.addRootSelector(() => "[wire\\:id]");
+  import_alpinejs9.default.onAttributesAdded((el, attributes) => {
+    if (!Array.from(attributes).some((attribute2) => matchesForLivewireDirective(attribute2.name)))
+      return;
+    if (!el._x_marker)
       return;
     let component = findComponentByEl(el, false);
     if (!component)
       return;
-    attributes.forEach((attribute) => {
-      if (!matchesForLivewireDirective(attribute.name))
+    attributes.forEach((attribute2) => {
+      if (!matchesForLivewireDirective(attribute2.name))
         return;
-      let directive2 = extractDirective(el, attribute.name);
+      let directive2 = extractDirective(el, attribute2.name);
       trigger("directive.init", { el, component, directive: directive2, cleanup: (callback) => {
-        import_alpinejs5.default.onAttributeRemoved(el, directive2.raw, callback);
+        import_alpinejs9.default.onAttributeRemoved(el, directive2.raw, callback);
       } });
     });
   });
-  import_alpinejs5.default.interceptInit(
-    import_alpinejs5.default.skipDuringClone(
+  import_alpinejs9.default.interceptInit(
+    import_alpinejs9.default.skipDuringClone(
       (el) => {
-        if (!Array.from(el.attributes).some((attribute) => matchesForLivewireDirective(attribute.name)))
+        if (!Array.from(el.attributes).some((attribute2) => matchesForLivewireDirective(attribute2.name)))
           return;
         if (el.hasAttribute("wire:id") && !el.__livewire && !hasComponent(el.getAttribute("wire:id"))) {
           let component2 = initComponent(el);
-          import_alpinejs5.default.onAttributeRemoved(el, "wire:id", () => {
+          import_alpinejs9.default.onAttributeRemoved(el, "wire:id", () => {
             destroyComponent(component2.id);
           });
+          if (treeIsSuspendedFor(component2))
+            return;
         }
         let directives = Array.from(el.getAttributeNames()).filter((name) => matchesForLivewireDirective(name)).map((name) => extractDirective(el, name));
         directives.forEach((directive2) => {
           trigger("directive.global.init", { el, directive: directive2, cleanup: (callback) => {
-            import_alpinejs5.default.onAttributeRemoved(el, directive2.raw, callback);
+            import_alpinejs9.default.onAttributeRemoved(el, directive2.raw, callback);
           } });
         });
         let component = findComponentByEl(el, false);
@@ -12782,24 +16050,24 @@ function start() {
           trigger("element.init", { el, component });
           directives.forEach((directive2) => {
             trigger("directive.init", { el, component, directive: directive2, cleanup: (callback) => {
-              import_alpinejs5.default.onAttributeRemoved(el, directive2.raw, callback);
+              import_alpinejs9.default.onAttributeRemoved(el, directive2.raw, callback);
             } });
           });
         }
       },
       (el) => {
-        if (!Array.from(el.attributes).some((attribute) => matchesForLivewireDirective(attribute.name)))
+        if (!Array.from(el.attributes).some((attribute2) => matchesForLivewireDirective(attribute2.name)))
           return;
         let directives = Array.from(el.getAttributeNames()).filter((name) => matchesForLivewireDirective(name)).map((name) => extractDirective(el, name));
         directives.forEach((directive2) => {
           trigger("directive.global.init", { el, directive: directive2, cleanup: (callback) => {
-            import_alpinejs5.default.onAttributeRemoved(el, directive2.raw, callback);
+            import_alpinejs9.default.onAttributeRemoved(el, directive2.raw, callback);
           } });
         });
       }
     )
   );
-  import_alpinejs5.default.start();
+  import_alpinejs9.default.start();
   setTimeout(() => window.Livewire.initialRenderIsFinished = true);
   dispatch(document, "livewire:initialized");
 }
@@ -12814,22 +16082,33 @@ function ensureLivewireScriptIsntMisplaced() {
 }
 
 // js/index.js
-var import_alpinejs22 = __toESM(require_module_cjs());
+var import_alpinejs25 = __toESM(require_module_cjs());
 
 // js/features/supportListeners.js
 on("effect", ({ component, effects }) => {
-  registerListeners(component, effects.listeners || []);
+  let listeners2 = [];
+  if (Object.prototype.hasOwnProperty.call(effects, "listeners") && effects.listeners) {
+    listeners2 = effects.listeners;
+  }
+  registerListeners(component, listeners2);
 });
 function registerListeners(component, listeners2) {
   listeners2.forEach((name) => {
     let handler = (e) => {
+      if (component.isLazy && !component.hasBeenLazyLoaded)
+        return;
       if (e.__livewire)
         e.__livewire.receivedBy.push(component);
+      if (e.target instanceof Element) {
+        setNextActionOrigin({ el: e.target });
+      }
       component.$wire.call("__dispatch", name, e.detail || {});
     };
     window.addEventListener(name, handler);
     component.addCleanup(() => window.removeEventListener(name, handler));
     component.el.addEventListener(name, (e) => {
+      if (component.isLazy && !component.hasBeenLazyLoaded)
+        return;
       if (!e.__livewire)
         return;
       if (e.bubbles)
@@ -12842,56 +16121,7 @@ function registerListeners(component, listeners2) {
 }
 
 // js/features/supportScriptsAndAssets.js
-var import_alpinejs7 = __toESM(require_module_cjs());
-
-// js/evaluator.js
-var import_alpinejs6 = __toESM(require_module_cjs());
-function evaluateExpression(el, expression, options = {}) {
-  if (!expression || expression.trim() === "")
-    return;
-  let result = import_alpinejs6.default.evaluateRaw(el, expression, options);
-  if (result instanceof Promise) {
-    result.catch(() => {
-    });
-  }
-  return result;
-}
-function evaluateActionExpression(el, expression, options = {}) {
-  if (!expression || expression.trim() === "")
-    return;
-  let contextualExpression = contextualizeExpression(expression);
-  try {
-    let result = import_alpinejs6.default.evaluateRaw(el, contextualExpression, options);
-    if (result instanceof Promise && result._livewireAction) {
-      result.catch(() => {
-      });
-    }
-    return result;
-  } catch (error2) {
-    console.warn(`Livewire Expression Error: ${error2.message}
-
-${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
-    console.error(error2);
-  }
-}
-function contextualizeExpression(expression) {
-  let SKIP = ["JSON", "true", "false", "null", "undefined", "this", "$wire", "$event"];
-  let strings = [];
-  let result = expression.replace(/(["'`])(?:(?!\1)[^\\]|\\.)*\1/g, (m) => {
-    strings.push(m);
-    return `___${strings.length - 1}___`;
-  });
-  result = result.replace(/(?<![.\w$])(\$?[a-zA-Z_]\w*)/g, (m, ident, offset) => {
-    if (SKIP.includes(ident) || /^___\d+___$/.test(ident))
-      return ident;
-    if (result[offset + m.length] === ":")
-      return ident;
-    return "$wire." + ident;
-  });
-  return result.replace(/___(\d+)___/g, (m, i) => strings[i]);
-}
-
-// js/features/supportScriptsAndAssets.js
+var import_alpinejs10 = __toESM(require_module_cjs());
 var executedScripts = /* @__PURE__ */ new WeakMap();
 var executedAssets = /* @__PURE__ */ new Set();
 on("payload.intercept", async ({ assets }) => {
@@ -12914,12 +16144,16 @@ on("component.init", ({ component }) => {
   }
 });
 on("effect", ({ component, effects }) => {
+  evaluateScripts(component, effects);
+});
+function evaluateScripts(component, effects) {
   let scripts = effects.scripts;
   if (scripts) {
     Object.entries(scripts).forEach(([key, content]) => {
       onlyIfScriptHasntBeenRunAlreadyForThisComponent(component, key, () => {
         let scriptContent = extractScriptTagContent(content);
-        import_alpinejs7.default.dontAutoEvaluateFunctions(() => {
+        scriptContent = scriptContent.includes("await") ? `(async()=>{ ${scriptContent} })()` : `(()=>{ ${scriptContent} })()`;
+        import_alpinejs10.default.dontAutoEvaluateFunctions(() => {
           evaluateExpression(component.el, scriptContent, {
             context: component.$wire,
             scope: {
@@ -12931,7 +16165,7 @@ on("effect", ({ component, effects }) => {
       });
     });
   }
-});
+}
 function onlyIfScriptHasntBeenRunAlreadyForThisComponent(component, key, callback) {
   if (executedScripts.has(component)) {
     let alreadyRunKeys2 = executedScripts.get(component);
@@ -12958,9 +16192,13 @@ async function onlyIfAssetsHaventBeenLoadedAlreadyOnThisPage(key, callback) {
   await callback();
 }
 async function addAssetsToHeadTagOfPage(rawHtml) {
+  let nonceMatch = rawHtml.match(/nonce="([^"]+)"/);
+  if (nonceMatch)
+    rawHtml = replaceNoncesInHtml(rawHtml, [nonceMatch[1]]);
   let newDocument = new DOMParser().parseFromString(rawHtml, "text/html");
   let newHead = document.adoptNode(newDocument.head);
-  for (let child of newHead.children) {
+  let children = [...newHead.children];
+  for (let child of children) {
     try {
       await runAssetSynchronously(child);
     } catch (error2) {
@@ -12970,7 +16208,7 @@ async function addAssetsToHeadTagOfPage(rawHtml) {
 async function runAssetSynchronously(child) {
   return new Promise((resolve, reject) => {
     if (isScript2(child)) {
-      let script = cloneScriptTag2(child);
+      let script = cloneScriptTag(child);
       if (script.src) {
         script.onload = () => resolve();
         script.onerror = () => reject();
@@ -12987,23 +16225,22 @@ async function runAssetSynchronously(child) {
 function isScript2(el) {
   return el.tagName.toLowerCase() === "script";
 }
-function cloneScriptTag2(el) {
-  let script = document.createElement("script");
-  script.textContent = el.textContent;
-  script.async = el.async;
-  for (let attr of el.attributes) {
-    script.setAttribute(attr.name, attr.value);
-  }
-  return script;
-}
 
 // js/features/supportJsEvaluation.js
-var import_alpinejs8 = __toESM(require_module_cjs());
-import_alpinejs8.default.magic("js", (el) => {
+var import_alpinejs11 = __toESM(require_module_cjs());
+import_alpinejs11.default.magic("js", (el) => {
   let component = findComponentByEl(el);
   return component.$wire.js;
 });
-on("effect", ({ component, effects }) => {
+on("component.initialized", ({ component }) => {
+  evaluateJsEffects(component, component.effects);
+});
+interceptMessage(({ message, onSuccess }) => {
+  onSuccess(({ payload, onMorphed }) => {
+    onMorphed(() => evaluateJsEffects(message.component, payload.effects));
+  });
+});
+function evaluateJsEffects(component, effects) {
   let js = effects.js;
   let xjs = effects.xjs;
   if (js) {
@@ -13016,72 +16253,15 @@ on("effect", ({ component, effects }) => {
   if (xjs) {
     xjs.forEach(({ expression, params }) => {
       params = Object.values(params);
-      evaluateExpression(component.el, expression, { scope: component.jsActions, params });
+      evaluateExpression(component.el, expression, { scope: component.getJsActions(), params });
     });
-  }
-});
-
-// js/morph.js
-var import_alpinejs9 = __toESM(require_module_cjs());
-
-// js/directives/wire-transition.js
-globalDirective("transition", ({ el, directive: directive2, cleanup }) => {
-  let transitionName = directive2.expression || "match-element";
-  el.style.viewTransitionName = transitionName;
-});
-async function transitionDomMutation(fromEl, toEl, callback, options = {}) {
-  if (options.skip)
-    return callback();
-  if (!fromEl.querySelector("[wire\\:transition]") && !toEl.querySelector("[wire\\:transition]"))
-    return callback();
-  if (typeof document.startViewTransition !== "function") {
-    return callback();
-  }
-  let style = document.createElement("style");
-  style.textContent = `
-        @media (prefers-reduced-motion: reduce) {
-            ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
-                animation: none !important;
-            }
-        }
-
-        ::view-transition-old(root) {
-            animation: none !important;
-            opacity: 0 !important;
-        }
-
-        ::view-transition-new(root) {
-            animation: none !important;
-            opacity: 1 !important;
-        }
-    `;
-  document.head.appendChild(style);
-  let transitionConfig = {
-    update: () => callback()
-  };
-  if (options.type) {
-    transitionConfig.types = [options.type];
-  }
-  try {
-    let transition = document.startViewTransition(transitionConfig);
-    transition.finished.finally(() => {
-      style.remove();
-    });
-    await transition.updateCallbackDone;
-  } catch (e) {
-    let transition = document.startViewTransition(() => callback());
-    transition.finished.finally(() => {
-      style.remove();
-    });
-    await transition.updateCallbackDone;
   }
 }
 
 // js/morph.js
+var import_alpinejs12 = __toESM(require_module_cjs());
 async function morph2(component, el, html) {
-  let wrapperTag = el.parentElement ? el.parentElement.tagName.toLowerCase() : "div";
-  let customElement = customElements.get(wrapperTag);
-  wrapperTag = customElement ? customElement.name : wrapperTag;
+  let wrapperTag = getTagName(el.parentElement);
   let wrapper = document.createElement(wrapperTag);
   wrapper.innerHTML = html;
   let parentComponent;
@@ -13110,20 +16290,23 @@ async function morph2(component, el, html) {
       child.replaceWith(existingComponent.cloneNode(true));
     }
   });
-  let transitionOptions = component.effects.transition || {};
+  let transitionOptions = {};
+  if (Object.prototype.hasOwnProperty.call(component.effects, "transition") && component.effects.transition) {
+    transitionOptions = component.effects.transition;
+  }
   await transitionDomMutation(el, to, () => {
-    import_alpinejs9.default.morph(el, to, getMorphConfig(component));
+    import_alpinejs12.default.morph(el, to, getMorphConfig(component));
   }, transitionOptions);
   trigger("morphed", { el, component });
 }
 async function morphFragment(component, startNode, endNode, toHTML) {
   let fromContainer = startNode.parentElement;
-  let fromContainerTag = fromContainer ? fromContainer.tagName.toLowerCase() : "div";
+  let fromContainerTag = getTagName(fromContainer);
   let toContainer = document.createElement(fromContainerTag);
   toContainer.innerHTML = toHTML;
   toContainer.__livewire = component;
   let parentElement = component.el.parentElement;
-  let parentElementTag = parentElement ? parentElement.tagName.toLowerCase() : "div";
+  let parentElementTag = getTagName(parentElement);
   let parentComponent;
   try {
     parentComponent = parentElement ? findComponentByEl(parentElement) : null;
@@ -13135,9 +16318,22 @@ async function morphFragment(component, startNode, endNode, toHTML) {
     parentProviderWrapper.__livewire = parentComponent;
   }
   trigger("island.morph", { startNode, endNode, component });
-  let transitionOptions = component.effects.transition || {};
-  await transitionDomMutation(fromContainer, toContainer, () => {
-    import_alpinejs9.default.morphBetween(startNode, endNode, toContainer, getMorphConfig(component));
+  let transitionOptions = {};
+  if (Object.prototype.hasOwnProperty.call(component.effects, "transition") && component.effects.transition) {
+    transitionOptions = component.effects.transition;
+  }
+  let islandHasTransition = false;
+  let node = startNode.nextSibling;
+  while (node && node !== endNode) {
+    if (node.nodeType === 1 && (node.hasAttribute?.("wire:transition") || node.querySelector?.("[wire\\:transition]"))) {
+      islandHasTransition = true;
+      break;
+    }
+    node = node.nextSibling;
+  }
+  let fromEl = islandHasTransition ? fromContainer : document.createElement("div");
+  await transitionDomMutation(fromEl, toContainer, () => {
+    import_alpinejs12.default.morphBetween(startNode, endNode, toContainer, getMorphConfig(component));
   }, transitionOptions);
   trigger("island.morphed", { startNode, endNode, component });
 }
@@ -13197,7 +16393,6 @@ function getMorphConfig(component) {
     added: (el) => {
       if (isntElement(el))
         return;
-      const findComponentByElId = findComponentByEl(el).id;
       trigger("morph.added", { el });
     },
     key: (el) => {
@@ -13214,12 +16409,100 @@ function isntElement(el) {
 function isComponentRootEl(el) {
   return el.hasAttribute("wire:id");
 }
+function getTagName(el) {
+  let tag = el ? el.tagName.toLowerCase() : "div";
+  let customElement = customElements.get(tag);
+  return customElement ? customElement.name : tag;
+}
+
+// js/features/supportIslands.js
+interceptAction(({ action }) => {
+  let origin = action.origin;
+  if (!origin)
+    return;
+  let { el, directive: directive2 } = origin;
+  let islandAttr = Array.from(el.attributes).find((attr) => attr.name.startsWith("wire:island"));
+  if (islandAttr) {
+    let islandName = islandAttr.value;
+    let attrParts = islandAttr.name.split(".");
+    let isPrepend = attrParts.includes("prepend");
+    let isAppend = attrParts.includes("append");
+    let mode = isPrepend ? "prepend" : isAppend ? "append" : "morph";
+    action.mergeMetadata({
+      island: {
+        name: islandName,
+        mode
+      }
+    });
+    return;
+  }
+  let fragment = closestIsland(origin.el);
+  if (!fragment)
+    return;
+  action.mergeMetadata({
+    island: {
+      name: fragment.metadata.name,
+      mode: "morph"
+    }
+  });
+});
+interceptMessage(({ message, onSuccess, onStream }) => {
+  onStream(async ({ json }) => {
+    let { type: type2, islandFragment } = json;
+    if (type2 !== "island")
+      return;
+    await renderIsland(message.component, islandFragment);
+  });
+  onSuccess(({ payload, onMorph }) => {
+    onMorph(async () => {
+      let fragments = [];
+      if (Object.prototype.hasOwnProperty.call(payload.effects, "islandFragments") && payload.effects.islandFragments) {
+        fragments = payload.effects.islandFragments;
+      }
+      for (let fragmentHtml of fragments) {
+        await renderIsland(message.component, fragmentHtml);
+      }
+    });
+  });
+});
+function closestIsland(el) {
+  return closestFragment(el, {
+    isMatch: ({ type: type2 }) => {
+      return type2 === "island";
+    },
+    hasReachedBoundary: ({ el: el2 }) => el2.hasAttribute("wire:id")
+  });
+}
+async function renderIsland(component, islandHtml) {
+  let metadata = extractFragmentMetadataFromHtml(islandHtml);
+  let fragment = findFragment(component.el, {
+    isMatch: ({ type: type2, token }) => {
+      return type2 === metadata.type && token === metadata.token;
+    }
+  });
+  if (!fragment)
+    return;
+  let incomingMetadata = extractFragmentMetadataFromHtml(islandHtml);
+  let strippedContent = extractInnerHtmlFromFragmentHtml(islandHtml);
+  let parentElementTag = getTagName(fragment.startMarkerNode.parentElement);
+  let mode = incomingMetadata.mode || "morph";
+  if (mode === "morph") {
+    await morphFragment(component, fragment.startMarkerNode, fragment.endMarkerNode, strippedContent);
+  } else if (mode === "append") {
+    fragment.append(parentElementTag, strippedContent);
+  } else if (mode === "prepend") {
+    fragment.prepend(parentElementTag, strippedContent);
+  }
+}
 
 // js/features/supportMorphDom.js
 interceptMessage(({ message, onSuccess }) => {
   onSuccess(({ payload, onMorph }) => {
     onMorph(async () => {
-      let html = payload.effects.html;
+      let html;
+      if (Object.prototype.hasOwnProperty.call(payload.effects, "html")) {
+        html = payload.effects.html;
+      }
       if (!html)
         return;
       await morph2(message.component, message.component.el, html);
@@ -13228,15 +16511,28 @@ interceptMessage(({ message, onSuccess }) => {
 });
 
 // js/features/supportDispatches.js
-on("effect", ({ component, effects }) => {
+interceptMessage(({ message, onSuccess }) => {
+  onSuccess(({ payload, onMorphed }) => {
+    onMorphed(() => {
+      dispatchEvents(message.component, getDispatches(payload.effects));
+    });
+  });
+});
+on("component.initialized", ({ component }) => {
+  let dispatches = getDispatches(component.effects);
+  if (dispatches.length === 0)
+    return;
   queueMicrotask(() => {
     queueMicrotask(() => {
       queueMicrotask(() => {
-        dispatchEvents(component, effects.dispatches || []);
+        dispatchEvents(component, dispatches);
       });
     });
   });
 });
+function getDispatches(effects) {
+  return effects.dispatches || [];
+}
 function dispatchEvents(component, dispatches) {
   dispatches.forEach(({ name, params = {}, self: self2 = false, component: componentName, ref, el }) => {
     if (self2)
@@ -13253,7 +16549,7 @@ function dispatchEvents(component, dispatches) {
 }
 
 // js/features/supportDisablingFormsDuringRequest.js
-var import_alpinejs10 = __toESM(require_module_cjs());
+var import_alpinejs13 = __toESM(require_module_cjs());
 var cleanups = new Bag();
 on("directive.init", ({ el, directive: directive2, cleanup, component }) => setTimeout(() => {
   if (directive2.value !== "submit")
@@ -13264,15 +16560,16 @@ on("directive.init", ({ el, directive: directive2, cleanup, component }) => setT
     cleanups.add(componentId, cleanup2);
   });
 }));
-on("commit", ({ component, respond }) => {
-  respond(() => {
-    cleanups.each(component.id, (i) => i());
-    cleanups.remove(component.id);
-  });
+interceptMessage(({ message, onSuccess, onFinish }) => {
+  let enableForm = () => {
+    cleanups.each(message.component.id, (cleanup) => cleanup());
+    cleanups.remove(message.component.id);
+  };
+  releaseAfterNavigation({ onSuccess, onFinish }, enableForm);
 });
 function disableForm(formEl) {
   let undos = [];
-  import_alpinejs10.default.walk(formEl, (el, skip) => {
+  import_alpinejs13.default.walk(formEl, (el, skip) => {
     if (!formEl.contains(el))
       return;
     if (el.hasAttribute("wire:ignore"))
@@ -13290,11 +16587,23 @@ function disableForm(formEl) {
 }
 function shouldMarkDisabled(el) {
   let tag = el.tagName.toLowerCase();
+  let inputTypesThatDontSupportReadonly = [
+    "hidden",
+    "range",
+    "color",
+    "checkbox",
+    "radio",
+    "file",
+    "submit",
+    "image",
+    "reset",
+    "button"
+  ];
   if (tag === "select")
     return true;
   if (tag === "button" && el.type === "submit")
     return true;
-  if (tag === "input" && (el.type === "checkbox" || el.type === "radio"))
+  if (tag === "input" && inputTypesThatDontSupportReadonly.includes(el.type))
     return true;
   return false;
 }
@@ -13317,7 +16626,10 @@ function markReadOnly(el) {
 // js/features/supportFileDownloads.js
 on("commit", ({ succeed }) => {
   succeed(({ effects }) => {
-    let download = effects.download;
+    let download;
+    if (Object.prototype.hasOwnProperty.call(effects, "download")) {
+      download = effects.download;
+    }
     if (!download)
       return;
     let urlObject = window.webkitURL || window.URL;
@@ -13353,9 +16665,12 @@ function base64toBlob(b64Data, contentType = "", sliceSize = 512) {
 }
 
 // js/features/supportQueryString.js
-var import_alpinejs11 = __toESM(require_module_cjs());
+var import_alpinejs14 = __toESM(require_module_cjs());
 on("effect", ({ component, effects, cleanup }) => {
-  let queryString = effects["url"];
+  let queryString;
+  if (Object.prototype.hasOwnProperty.call(effects, "url")) {
+    queryString = effects["url"];
+  }
   if (!queryString)
     return;
   Object.entries(queryString).forEach(([key, value]) => {
@@ -13365,11 +16680,12 @@ on("effect", ({ component, effects, cleanup }) => {
     let initialValue = [false, null, void 0].includes(except) ? dataGet(component.ephemeral, name) : except;
     let { replace: replace2, push: push2, pop } = track(as, initialValue, alwaysShow, except);
     if (use === "replace") {
-      let effectReference = import_alpinejs11.default.effect(() => {
+      let effectReference = import_alpinejs14.default.effect(() => {
         replace2(dataGet(component.reactive, name));
       });
-      cleanup(() => import_alpinejs11.default.release(effectReference));
+      cleanup(() => import_alpinejs14.default.release(effectReference));
     } else if (use === "push") {
+      let popNavigating = false;
       let forgetCommitHandler = on("commit", ({ component: commitComponent, succeed }) => {
         if (component !== commitComponent)
           return;
@@ -13378,15 +16694,25 @@ on("effect", ({ component, effects, cleanup }) => {
           let afterValue = dataGet(component.canonical, name);
           if (JSON.stringify(beforeValue) === JSON.stringify(afterValue))
             return;
-          push2(afterValue);
+          if (popNavigating) {
+            replace2(afterValue);
+          } else {
+            push2(afterValue);
+          }
         });
       });
       let forgetPopHandler = pop(async (newValue) => {
+        popNavigating = true;
         await component.$wire.set(name, newValue);
         document.querySelectorAll("input").forEach((el) => {
           el._x_forceModelUpdate && el._x_forceModelUpdate(el._x_model.get());
         });
+        requestAnimationFrame(() => popNavigating = false);
       });
+      let currentValue = dataGet(component.ephemeral, name);
+      if (JSON.stringify(currentValue) !== JSON.stringify(initialValue)) {
+        replace2(currentValue);
+      }
       cleanup(() => {
         forgetCommitHandler();
         forgetPopHandler();
@@ -13411,7 +16737,10 @@ on("request", ({ options }) => {
   }
 });
 on("effect", ({ component, effects }) => {
-  let listeners2 = effects.listeners || [];
+  let listeners2 = [];
+  if (Object.prototype.hasOwnProperty.call(effects, "listeners") && effects.listeners) {
+    listeners2 = effects.listeners;
+  }
   listeners2.forEach((event) => {
     if (event.startsWith("echo")) {
       if (typeof window.Echo === "undefined") {
@@ -13445,16 +16774,22 @@ on("effect", ({ component, effects }) => {
           window.Echo.join(channel)[event_name]((e) => {
             dispatchSelf(component, event, [e]);
           });
+          component.addCleanup(() => {
+            window.Echo.leave(channel);
+          });
         } else {
           let handler = (e) => dispatchSelf(component, event, [e]);
           window.Echo.join(channel).listen(event_name, handler);
           component.addCleanup(() => {
-            window.Echo.leaveChannel(channel);
+            window.Echo.leave(channel);
           });
         }
       } else if (channel_type == "notification") {
         window.Echo.private(channel).notification((notification) => {
           dispatchSelf(component, event, [notification]);
+        });
+        component.addCleanup(() => {
+          window.Echo.private(channel).stopListening(".Illuminate\\Notifications\\Events\\BroadcastNotificationCreated");
         });
       } else {
         console.warn("Echo channel type not yet supported");
@@ -13466,12 +16801,12 @@ on("effect", ({ component, effects }) => {
 // js/features/supportStreaming.js
 interceptMessage(({ message, onStream }) => {
   onStream(({ json }) => {
-    let { id, type, name, el, ref, content, mode } = json;
-    if (type === "island")
+    let { id, type: type2, name, el, ref, content, mode } = json;
+    if (type2 === "island")
       return;
     let component = findComponent(id);
     let targetEl = null;
-    if (type === "directive") {
+    if (type2 === "directive") {
       const replaceEl = component.el.querySelector(`[wire\\:stream\\.replace="${name}"]`);
       if (replaceEl) {
         targetEl = replaceEl;
@@ -13479,9 +16814,9 @@ interceptMessage(({ message, onStream }) => {
       } else {
         targetEl = component.el.querySelector(`[wire\\:stream="${name}"]`);
       }
-    } else if (type === "ref") {
+    } else if (type2 === "ref") {
       targetEl = findRefEl(component, ref);
-    } else if (type === "element") {
+    } else if (type2 === "element") {
       targetEl = component.el.querySelector(el);
     }
     if (!targetEl)
@@ -13509,7 +16844,10 @@ function forwardEvent(name, original) {
   }
 }
 function shouldRedirectUsingNavigateOr(effects, url, or) {
-  let forceNavigate = effects.redirectUsingNavigate;
+  let forceNavigate;
+  if (Object.prototype.hasOwnProperty.call(effects, "redirectUsingNavigate")) {
+    forceNavigate = effects.redirectUsingNavigate;
+  }
   if (forceNavigate) {
     Alpine.navigate(url);
   } else {
@@ -13526,7 +16864,7 @@ function shouldHideProgressBar() {
 
 // js/features/supportRedirects.js
 on("effect", ({ effects, request }) => {
-  if (!effects["redirect"])
+  if (!Object.prototype.hasOwnProperty.call(effects, "redirect") || !effects["redirect"])
     return;
   let preventDefault = false;
   request.invokeOnRedirect({ url: effects["redirect"], preventDefault: () => preventDefault = true });
@@ -13538,91 +16876,17 @@ on("effect", ({ effects, request }) => {
   });
 });
 
-// js/features/supportIslands.js
-interceptAction(({ action }) => {
-  let origin = action.origin;
-  if (!origin)
-    return;
-  let { el, directive: directive2 } = origin;
-  let islandAttr = Array.from(el.attributes).find((attr) => attr.name.startsWith("wire:island"));
-  if (islandAttr) {
-    let islandName = islandAttr.value;
-    let attrParts = islandAttr.name.split(".");
-    let isPrepend = attrParts.includes("prepend");
-    let isAppend = attrParts.includes("append");
-    let mode = isPrepend ? "prepend" : isAppend ? "append" : "morph";
-    action.mergeMetadata({
-      island: {
-        name: islandName,
-        mode
-      }
-    });
-    return;
-  }
-  let fragment = closestIsland(origin.el);
-  if (!fragment)
-    return;
-  action.mergeMetadata({
-    island: {
-      name: fragment.metadata.name,
-      mode: "morph"
-    }
-  });
-});
-interceptMessage(({ message, onSuccess, onStream }) => {
-  onStream(({ json }) => {
-    let { type, islandFragment } = json;
-    if (type !== "island")
-      return;
-    renderIsland(message.component, islandFragment);
-  });
-  onSuccess(({ payload, onMorph }) => {
-    onMorph(async () => {
-      let fragments = payload.effects.islandFragments || [];
-      fragments.forEach(async (fragmentHtml) => {
-        await renderIsland(message.component, fragmentHtml);
-      });
-    });
-  });
-});
-function closestIsland(el) {
-  return closestFragment(el, {
-    isMatch: ({ type }) => {
-      return type === "island";
-    }
-  });
-}
-async function renderIsland(component, islandHtml) {
-  let metadata = extractFragmentMetadataFromHtml(islandHtml);
-  let fragment = findFragment(component.el, {
-    isMatch: ({ type, token }) => {
-      return type === metadata.type && token === metadata.token;
-    }
-  });
-  if (!fragment)
-    return;
-  let incomingMetadata = extractFragmentMetadataFromHtml(islandHtml);
-  let strippedContent = extractInnerHtmlFromFragmentHtml(islandHtml);
-  let parentElement = fragment.startMarkerNode.parentElement;
-  let parentElementTag = parentElement ? parentElement.tagName.toLowerCase() : "div";
-  let mode = incomingMetadata.mode || "morph";
-  if (mode === "morph") {
-    await morphFragment(component, fragment.startMarkerNode, fragment.endMarkerNode, strippedContent);
-  } else if (mode === "append") {
-    fragment.append(parentElementTag, strippedContent);
-  } else if (mode === "prepend") {
-    fragment.prepend(parentElementTag, strippedContent);
-  }
-}
-
 // js/features/supportSlots.js
 interceptMessage(({ message, onSuccess, onStream }) => {
   onSuccess(({ payload, onMorph }) => {
     onMorph(async () => {
-      let fragments = payload.effects.slotFragments || [];
-      fragments.forEach(async (fragmentHtml) => {
+      let fragments = [];
+      if (Object.prototype.hasOwnProperty.call(payload.effects, "slotFragments") && payload.effects.slotFragments) {
+        fragments = payload.effects.slotFragments;
+      }
+      for (let fragmentHtml of fragments) {
         await renderSlot(message.component, fragmentHtml);
-      });
+      }
     });
   });
 });
@@ -13641,7 +16905,7 @@ async function renderSlot(component, fragmentHtml) {
 }
 
 // js/features/supportDataLoading.js
-interceptMessage(({ message, onSend, onFinish }) => {
+interceptMessage(({ message, onSend, onSuccess, onFinish }) => {
   let undos = [];
   onSend(() => {
     message.actions.forEach((action) => {
@@ -13657,12 +16921,12 @@ interceptMessage(({ message, onSend, onFinish }) => {
       });
     });
   });
-  onFinish(() => undos.forEach((undo) => undo()));
+  releaseAfterNavigation({ onSuccess, onFinish }, () => undos.forEach((undo) => undo()));
 });
 
 // js/directives/wire-current.js
-var import_alpinejs12 = __toESM(require_module_cjs());
-import_alpinejs12.default.addInitSelector(() => `[wire\\:current]`);
+var import_alpinejs15 = __toESM(require_module_cjs());
+import_alpinejs15.default.addInitSelector(() => `[wire\\:current]`);
 var onPageChanges = /* @__PURE__ */ new Map();
 document.addEventListener("livewire:navigated", () => {
   onPageChanges.forEach((i) => i(new URL(window.location.href)));
@@ -13714,7 +16978,7 @@ function pathMatches(hrefUrl, actualUrl, options = {}) {
 }
 
 // js/directives/wire-navigate.js
-var import_alpinejs13 = __toESM(require_module_cjs());
+var import_alpinejs16 = __toESM(require_module_cjs());
 var wireNavigateSelectors = [
   "[wire\\:navigate]",
   "[wire\\:navigate\\.hover]",
@@ -13731,13 +16995,13 @@ var attributeMap = {
   "wire:navigate.hover.preserve-scroll": "x-navigate.hover.preserve-scroll"
 };
 wireNavigateSelectors.forEach((selector) => {
-  import_alpinejs13.default.addInitSelector(() => selector);
+  import_alpinejs16.default.addInitSelector(() => selector);
 });
-import_alpinejs13.default.interceptInit(
-  import_alpinejs13.default.skipDuringClone((el) => {
+import_alpinejs16.default.interceptInit(
+  import_alpinejs16.default.skipDuringClone((el) => {
     for (let [wireAttr, alpineDirective] of Object.entries(attributeMap)) {
       if (el.hasAttribute(wireAttr)) {
-        import_alpinejs13.default.bind(el, { [alpineDirective]: true });
+        import_alpinejs16.default.bind(el, { [alpineDirective]: true });
         break;
       }
     }
@@ -13806,18 +17070,20 @@ interceptMessage(({ message, onSuccess }) => {
 });
 
 // js/features/supportWireIntersect.js
-var import_alpinejs14 = __toESM(require_module_cjs());
-import_alpinejs14.default.interceptInit((el) => {
+var import_alpinejs17 = __toESM(require_module_cjs());
+import_alpinejs17.default.interceptInit((el) => {
   for (let i = 0; i < el.attributes.length; i++) {
     if (el.attributes[i].name.startsWith("wire:intersect")) {
       let { name, value } = el.attributes[i];
       let directive2 = extractDirective(el, name);
       let modifierString = name.split("wire:intersect")[1];
       let expression = value.trim();
-      import_alpinejs14.default.bind(el, {
+      import_alpinejs17.default.bind(el, {
         ["x-intersect" + modifierString](e) {
           directive2.eventContext = e;
-          let component = el.closest("[wire\\:id]")?.__livewire;
+          let component = findComponentByEl(el, false);
+          if (!component)
+            return;
           component.addActionContext({
             el,
             directive: directive2
@@ -13830,53 +17096,74 @@ import_alpinejs14.default.interceptInit((el) => {
 });
 
 // js/features/supportWireSort.js
-var import_alpinejs15 = __toESM(require_module_cjs());
-import_alpinejs15.default.interceptInit((el) => {
+var import_alpinejs18 = __toESM(require_module_cjs());
+on("directive.init", ({ el, directive: directive2 }) => {
+  if (!directive2.rawName.startsWith("wire:sort:item"))
+    return;
+  if (el._x_sort_key !== void 0)
+    return;
+  bindSortItem(el, directive2);
+});
+import_alpinejs18.default.interceptInit((el) => {
   for (let i = 0; i < el.attributes.length; i++) {
     if (el.attributes[i].name.startsWith("wire:sort:item")) {
       let directive2 = extractDirective(el, el.attributes[i].name);
-      let modifierString = directive2.modifiers.join(".");
-      let expression = directive2.expression;
-      import_alpinejs15.default.bind(el, {
-        ["x-sort:item" + modifierString]() {
-          return expression;
-        }
-      });
+      bindSortItem(el, directive2);
+    } else if (el.attributes[i].name.startsWith("wire:sort:group-id")) {
+      continue;
     } else if (el.attributes[i].name.startsWith("wire:sort:group")) {
       return;
     } else if (el.attributes[i].name.startsWith("wire:sort")) {
       let directive2 = extractDirective(el, el.attributes[i].name);
-      let attribute = directive2.rawName.replace("wire:", "x-");
+      let attribute2 = directive2.rawName.replace("wire:", "x-");
       if (directive2.modifiers.includes("async")) {
-        attribute = attribute.replace(".async", "");
+        attribute2 = attribute2.replace(".async", "");
       }
       if (directive2.modifiers.includes("renderless")) {
-        attribute = attribute.replace(".renderless", "");
+        attribute2 = attribute2.replace(".renderless", "");
       }
       if (directive2.modifiers.includes("prepend")) {
-        attribute = attribute.replace(".prepend", "");
+        attribute2 = attribute2.replace(".prepend", "");
       }
       if (directive2.modifiers.includes("append")) {
-        attribute = attribute.replace(".append", "");
+        attribute2 = attribute2.replace(".append", "");
       }
       let expression = directive2.expression;
-      import_alpinejs15.default.bind(el, {
-        [attribute]() {
+      import_alpinejs18.default.bind(el, {
+        [attribute2]() {
           setNextActionOrigin({ el, directive: directive2 });
-          evaluateActionExpression(el, expression, { scope: {
-            $item: this.$item,
-            $position: this.$position
-          }, params: [this.$item, this.$position] });
+          let sortableChildren = Array.from(el.children).filter(
+            (child) => child.hasAttribute("x-sort:item") || child.hasAttribute("wire:sort:item")
+          );
+          let itemPosition = sortableChildren.findIndex((child) => child._x_sort_key === this.$item);
+          let position = itemPosition !== -1 ? itemPosition : this.$position;
+          let params = [this.$item, position];
+          let scope = { $item: this.$item, $position: position };
+          let sortId = el.getAttribute("wire:sort:group-id");
+          if (sortId !== null) {
+            params.push(sortId);
+            scope.$id = sortId;
+          }
+          evaluateActionExpression(el, expression, { scope, params });
         }
       });
     }
   }
 });
+function bindSortItem(el, directive2) {
+  let modifierString = directive2.modifiers.join(".");
+  let expression = directive2.expression;
+  import_alpinejs18.default.bind(el, {
+    ["x-sort:item" + modifierString]() {
+      return expression;
+    }
+  });
+}
 
 // js/features/supportCssModules.js
 var loadedStyles = /* @__PURE__ */ new Set();
 on("effect", ({ component, effects }) => {
-  if (effects.styleModule) {
+  if (Object.prototype.hasOwnProperty.call(effects, "styleModule") && effects.styleModule) {
     let encodedName = component.name.replace(/\./g, "--").replace(/::/g, "---").replace(/:/g, "----");
     let path = `${getModuleUrl()}/css/${encodedName}.css?v=${effects.styleModule}`;
     if (!loadedStyles.has(path)) {
@@ -13884,7 +17171,7 @@ on("effect", ({ component, effects }) => {
       injectStylesheet(path);
     }
   }
-  if (effects.globalStyleModule) {
+  if (Object.prototype.hasOwnProperty.call(effects, "globalStyleModule") && effects.globalStyleModule) {
     let encodedName = component.name.replace(/\./g, "--").replace(/::/g, "---").replace(/:/g, "----");
     let path = `${getModuleUrl()}/css/${encodedName}.global.css?v=${effects.globalStyleModule}`;
     if (!loadedStyles.has(path)) {
@@ -13915,30 +17202,30 @@ function callAndClearComponentDebounces(component, callback) {
 }
 
 // js/directives/wire-wildcard.js
-var import_alpinejs16 = __toESM(require_module_cjs());
+var import_alpinejs19 = __toESM(require_module_cjs());
 on("directive.init", ({ el, directive: directive2, cleanup, component }) => {
   if (["snapshot", "effects", "model", "init", "loading", "poll", "ignore", "id", "data", "key", "target", "dirty", "sort"].includes(directive2.value))
     return;
   if (customDirectiveHasBeenRegistered(directive2.value))
     return;
-  let attribute = directive2.rawName.replace("wire:", "x-on:");
+  let attribute2 = directive2.rawName.replace("wire:", "x-on:");
   if (directive2.value === "submit" && !directive2.modifiers.includes("prevent")) {
-    attribute = attribute + ".prevent";
+    attribute2 = attribute2 + ".prevent";
   }
   if (directive2.modifiers.includes("async")) {
-    attribute = attribute.replace(".async", "");
+    attribute2 = attribute2.replace(".async", "");
   }
   if (directive2.modifiers.includes("renderless")) {
-    attribute = attribute.replace(".renderless", "");
+    attribute2 = attribute2.replace(".renderless", "");
   }
   if (directive2.modifiers.includes("prepend")) {
-    attribute = attribute.replace(".prepend", "");
+    attribute2 = attribute2.replace(".prepend", "");
   }
   if (directive2.modifiers.includes("append")) {
-    attribute = attribute.replace(".append", "");
+    attribute2 = attribute2.replace(".append", "");
   }
-  let cleanupBinding = import_alpinejs16.default.bind(el, {
-    [attribute](e) {
+  let cleanupBinding = import_alpinejs19.default.bind(el, {
+    [attribute2](e) {
       directive2.eventContext = e;
       directive2.wire = component.$wire;
       let execute = () => {
@@ -14024,13 +17311,39 @@ directive("offline", ({ el, directive: directive2, cleanup }) => {
 directive("loading", ({ el, directive: directive2, component, cleanup }) => {
   let { targets, inverted } = getTargets(el);
   let [delay, abortDelay] = applyDelay(directive2);
+  let restoreLoadingState = () => toggleBooleanStateDirective(el, directive2, false);
+  let activeLoadingCount = 0;
+  let startLoading = () => {
+    if (activeLoadingCount === 0) {
+      if (directive2.modifiers.includes("class")) {
+        let classes = directive2.expression.split(" ").filter(String);
+        let classStates = classes.map((className) => [className, el.classList.contains(className)]);
+        restoreLoadingState = () => classStates.forEach(([className, wasPresent]) => {
+          el.classList.toggle(className, wasPresent);
+        });
+      } else if (directive2.modifiers.includes("attr")) {
+        let attribute2 = directive2.expression;
+        let value = el.getAttribute(attribute2);
+        restoreLoadingState = value === null ? () => el.removeAttribute(attribute2) : () => el.setAttribute(attribute2, value);
+      }
+      delay(() => toggleBooleanStateDirective(el, directive2, true));
+    }
+    activeLoadingCount++;
+  };
+  let endLoading = () => {
+    if (activeLoadingCount === 0)
+      return;
+    activeLoadingCount--;
+    if (activeLoadingCount === 0)
+      abortDelay(restoreLoadingState);
+  };
   let cleanupA = whenTargetsArePartOfRequest(component, el, targets, inverted, [
-    () => delay(() => toggleBooleanStateDirective(el, directive2, true)),
-    () => abortDelay(() => toggleBooleanStateDirective(el, directive2, false))
+    startLoading,
+    endLoading
   ]);
   let cleanupB = whenTargetsArePartOfFileUpload(component, targets, [
-    () => delay(() => toggleBooleanStateDirective(el, directive2, true)),
-    () => abortDelay(() => toggleBooleanStateDirective(el, directive2, false))
+    startLoading,
+    endLoading
   ]);
   cleanup(() => {
     cleanupA();
@@ -14079,34 +17392,52 @@ function whenTargetsArePartOfRequest(component, el, targets, inverted, [startLoa
   return interceptMessage(({ message, onSend, onSuccess, onFinish }) => {
     if (component !== message.component)
       return;
-    let island = closestIsland(el);
-    if (island && !message.hasActionForIsland(island)) {
-      return;
-    }
-    if (!island && !message.hasActionForComponent()) {
-      return;
+    if (targets.length === 0) {
+      let island = closestIsland(el);
+      if (island && !message.hasActionForIsland(island)) {
+        return;
+      }
+      if (!island && !message.hasActionForComponent()) {
+        return;
+      }
     }
     let matches = true;
     let cleared = false;
+    let navigationWasStarted = false;
+    let stopWaitingForNavigation = () => {
+    };
+    let finishLoading = () => {
+      if (!matches || cleared)
+        return;
+      stopWaitingForNavigation();
+      endLoading();
+      cleared = true;
+    };
     onSend(({ payload }) => {
       if (targets.length > 0 && containsTargets(payload, targets) === inverted) {
         matches = false;
       }
-      matches && startLoading();
+      if (!matches)
+        return;
+      startLoading();
     });
     onSuccess(({ onEffect }) => {
+      stopWaitingForNavigation = onNavigationStart((navigation) => {
+        navigationWasStarted = true;
+        navigation.onDestinationSettled(finishLoading);
+      });
       onEffect(() => {
-        if (matches && !cleared) {
-          endLoading();
-          cleared = true;
-        }
+        stopWaitingForNavigation();
+        if (navigationWasStarted)
+          return;
+        finishLoading();
       });
     });
     onFinish(() => {
-      if (matches && !cleared) {
-        endLoading();
-        cleared = true;
-      }
+      stopWaitingForNavigation();
+      if (navigationWasStarted)
+        return;
+      finishLoading();
     });
   });
 }
@@ -14207,18 +17538,19 @@ directive("ignore", ({ el, directive: directive2 }) => {
 });
 
 // js/directives/wire-cloak.js
-var import_alpinejs17 = __toESM(require_module_cjs());
-import_alpinejs17.default.interceptInit((el) => {
+var import_alpinejs20 = __toESM(require_module_cjs());
+import_alpinejs20.default.interceptInit((el) => {
   if (el.hasAttribute("wire:cloak")) {
-    import_alpinejs17.default.mutateDom(() => el.removeAttribute("wire:cloak"));
+    import_alpinejs20.default.mutateDom(() => el.removeAttribute("wire:cloak"));
   }
 });
 
 // js/directives/wire-model.js
-var import_alpinejs18 = __toESM(require_module_cjs());
+var import_alpinejs21 = __toESM(require_module_cjs());
 directive("model", ({ el, directive: directive2, component, cleanup }) => {
   component = findComponentByEl(el);
   let { expression, modifiers } = directive2;
+  modifiers = modifiers.filter((m) => m !== "renderless");
   if (!expression) {
     return console.warn("Livewire: [wire:model] is missing a value.", el);
   }
@@ -14238,8 +17570,10 @@ directive("model", ({ el, directive: directive2, component, cleanup }) => {
     ephemeralModifiers = ephemeralModifiers.filter((m) => m !== "lazy");
     networkModifiers.push("change");
   }
-  if (!(ephemeralModifiers.includes("self") || networkModifiers.includes("self")) && !(ephemeralModifiers.includes("deep") || networkModifiers.includes("deep"))) {
-    ephemeralModifiers.push("self");
+  if (!(ephemeralModifiers.includes("deep") || networkModifiers.includes("deep"))) {
+    if (!ephemeralModifiers.includes("self")) {
+      ephemeralModifiers.push("self");
+    }
   }
   let ephemeralOnBlur = ephemeralModifiers.includes("blur");
   let ephemeralOnChange = ephemeralModifiers.includes("change") || ephemeralModifiers.includes("lazy");
@@ -14259,7 +17593,7 @@ directive("model", ({ el, directive: directive2, component, cleanup }) => {
     expression.startsWith("$parent") ? component.$wire.$parent.$commit() : component.$wire.$commit();
   };
   let debouncedUpdate = update;
-  if (shouldSendNetwork && !hasNetworkTriggers && isRealtimeInput(el) || isDebounced) {
+  if (shouldSendNetwork && !hasNetworkTriggers && isRealtimeInput(el) && !isDebounced && !isThrottled || isDebounced) {
     debouncedUpdate = debounce(debouncedUpdate, parseModifierDuration(networkModifiers, "debounce") || 150);
   }
   if (isThrottled) {
@@ -14267,7 +17601,14 @@ directive("model", ({ el, directive: directive2, component, cleanup }) => {
   }
   let bindings = {};
   if (shouldSendNetwork && networkOnBlur) {
-    bindings["@blur"] = () => update();
+    bindings["@blur"] = () => {
+      queueMicrotask(() => {
+        let target = expression.startsWith("$parent") ? component.parent : component;
+        if (target && !checkDirty(target))
+          return;
+        update();
+      });
+    };
   }
   if (shouldSendNetwork && networkOnChange) {
     bindings["@change"] = () => update();
@@ -14289,7 +17630,7 @@ directive("model", ({ el, directive: directive2, component, cleanup }) => {
       }
     };
   };
-  import_alpinejs18.default.bind(el, bindings);
+  import_alpinejs21.default.bind(el, bindings);
 });
 function getModifierTail(modifiers) {
   modifiers = modifiers.filter((i) => ![
@@ -14374,6 +17715,7 @@ directive("poll", ({ el, directive: directive2, component }) => {
   pauseWhile(() => theDirectiveHasVisible(directive2) && theElementIsNotInTheViewport(el));
   pauseWhile(() => theDirectiveIsOffTheElement(el));
   pauseWhile(() => livewireIsOffline());
+  pauseWhile(() => sessionIsExpired());
   stopWhen(() => theElementIsDisconnected(el));
 });
 function triggerComponentRequest(el, directive2, component) {
@@ -14460,25 +17802,28 @@ function extractDurationFrom(modifiers, defaultDuration) {
   let durationInMilliSeconds;
   let durationInMilliSecondsString = modifiers.find((mod) => mod.match(/([0-9]+)ms/));
   let durationInSecondsString = modifiers.find((mod) => mod.match(/([0-9]+)s/));
+  let durationInMinutesString = modifiers.find((mod) => mod.match(/([0-9]+)m/));
   if (durationInMilliSecondsString) {
     durationInMilliSeconds = Number(durationInMilliSecondsString.replace("ms", ""));
   } else if (durationInSecondsString) {
     durationInMilliSeconds = Number(durationInSecondsString.replace("s", "")) * 1e3;
+  } else if (durationInMinutesString) {
+    durationInMilliSeconds = Number(durationInMinutesString.replace("m", "")) * 60 * 1e3;
   }
   return durationInMilliSeconds || defaultDuration;
 }
 
 // js/directives/wire-show.js
-var import_alpinejs19 = __toESM(require_module_cjs());
-import_alpinejs19.default.interceptInit((el) => {
+var import_alpinejs22 = __toESM(require_module_cjs());
+import_alpinejs22.default.interceptInit((el) => {
   for (let i = 0; i < el.attributes.length; i++) {
     if (el.attributes[i].name.startsWith("wire:show")) {
       let { name, value } = el.attributes[i];
       let modifierString = name.split("wire:show")[1];
       let expression = value.trim();
-      import_alpinejs19.default.bind(el, {
+      import_alpinejs22.default.bind(el, {
         ["x-show" + modifierString]() {
-          return evaluateActionExpression(el, expression);
+          return evaluateReactiveExpression(el, expression);
         }
       });
     }
@@ -14486,16 +17831,16 @@ import_alpinejs19.default.interceptInit((el) => {
 });
 
 // js/directives/wire-text.js
-var import_alpinejs20 = __toESM(require_module_cjs());
-import_alpinejs20.default.interceptInit((el) => {
+var import_alpinejs23 = __toESM(require_module_cjs());
+import_alpinejs23.default.interceptInit((el) => {
   for (let i = 0; i < el.attributes.length; i++) {
     if (el.attributes[i].name.startsWith("wire:text")) {
       let { name, value } = el.attributes[i];
       let modifierString = name.split("wire:text")[1];
       let expression = value.trim();
-      import_alpinejs20.default.bind(el, {
+      import_alpinejs23.default.bind(el, {
         ["x-text" + modifierString]() {
-          return evaluateActionExpression(el, expression);
+          return evaluateReactiveExpression(el, expression);
         }
       });
     }
@@ -14503,16 +17848,16 @@ import_alpinejs20.default.interceptInit((el) => {
 });
 
 // js/directives/wire-bind.js
-var import_alpinejs21 = __toESM(require_module_cjs());
-import_alpinejs21.default.interceptInit((el) => {
+var import_alpinejs24 = __toESM(require_module_cjs());
+import_alpinejs24.default.interceptInit((el) => {
   for (let i = 0; i < el.attributes.length; i++) {
     if (el.attributes[i].name.startsWith("wire:bind:")) {
       let { name, value } = el.attributes[i];
       let remainder = name.split("wire:bind")[1];
       let expression = value.trim();
-      import_alpinejs21.default.bind(el, {
+      import_alpinejs24.default.bind(el, {
         ["x-bind" + remainder]() {
-          return evaluateActionExpression(el, expression);
+          return evaluateReactiveExpression(el, expression);
         }
       });
     }
@@ -14538,7 +17883,7 @@ var Livewire2 = {
   dispatch: dispatchGlobal,
   on: on2,
   get navigate() {
-    return import_alpinejs22.default.navigate;
+    return import_alpinejs25.default.navigate;
   }
 };
 var warnAboutMultipleInstancesOf = (entity) => console.warn(`Detected multiple instances of ${entity} running`);
@@ -14547,7 +17892,7 @@ if (window.Livewire)
 if (window.Alpine)
   warnAboutMultipleInstancesOf("Alpine");
 window.Livewire = Livewire2;
-window.Alpine = import_alpinejs22.default;
+window.Alpine = import_alpinejs25.default;
 if (window.livewireScriptConfig === void 0) {
   window.Alpine.__fromLivewire = true;
   document.addEventListener("DOMContentLoaded", () => {
@@ -14557,13 +17902,29 @@ if (window.livewireScriptConfig === void 0) {
     Livewire2.start();
   });
 }
-var export_Alpine = import_alpinejs22.default;
+var export_Alpine = import_alpinejs25.default;
 export {
   export_Alpine as Alpine,
   Livewire2 as Livewire
 };
 /* NProgress, (c) 2013, 2014 Rico Sta. Cruz - http://ricostacruz.com/nprogress
  * @license MIT */
+/*! Bundled license information:
+
+@vue/shared/dist/shared.cjs.js:
+  (**
+  * @vue/shared v3.5.41
+  * (c) 2018-present Yuxi (Evan) You and Vue contributors
+  * @license MIT
+  **)
+
+@vue/reactivity/dist/reactivity.cjs.js:
+  (**
+  * @vue/reactivity v3.5.41
+  * (c) 2018-present Yuxi (Evan) You and Vue contributors
+  * @license MIT
+  **)
+*/
 /*! Bundled license information:
 
 sortablejs/Sortable.min.js:
@@ -14573,14 +17934,15 @@ sortablejs/Sortable.min.js:
 
 tabbable/dist/index.js:
   (*!
-  * tabbable 5.3.3
+  * tabbable 6.4.0
   * @license MIT, https://github.com/focus-trap/tabbable/blob/master/LICENSE
   *)
 
 focus-trap/dist/focus-trap.js:
   (*!
-  * focus-trap 6.9.4
+  * focus-trap 8.0.0
   * @license MIT, https://github.com/focus-trap/focus-trap/blob/master/LICENSE
   *)
+  (*! regenerator-runtime -- Copyright (c) 2014-present, Facebook, Inc. -- license (MIT): https://github.com/babel/babel/blob/main/packages/babel-helpers/LICENSE *)
 */
 //# sourceMappingURL=livewire.esm.js.map
