@@ -9620,11 +9620,11 @@
         },
         {
             "name": "tallcms/cms",
-            "version": "4.10.0",
+            "version": "4.10.1",
             "dist": {
                 "type": "path",
                 "url": "./packages/tallcms/cms",
-                "reference": "3df6914145c0c66005fa94995bd44fb4dd5b113e"
+                "reference": "cfaee61424deed4eff5e25cda6623a6f48fae0b3"
             },
             "require": {
                 "bezhansalleh/filament-shield": "^4.0",
