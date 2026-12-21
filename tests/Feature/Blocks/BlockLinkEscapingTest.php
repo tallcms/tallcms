@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Blocks;
 
-use Symfony\Component\Finder\Finder;
+use Illuminate\Support\Facades\Process;
 use TallCms\Cms\Filament\Blocks\CallToActionBlock;
 use TallCms\Cms\Filament\Blocks\HeroBlock;
 use Tests\TestCase;
@@ -58,17 +58,22 @@ class BlockLinkEscapingTest extends TestCase
 
     public function test_no_view_escapes_inside_an_escaping_echo(): void
     {
-        $views = Finder::create()->files()->name('*.blade.php')->in([
-            base_path('resources/views'),
-            base_path('packages/tallcms/cms/resources'),
-            base_path('themes'),
-        ])->exclude('node_modules');
+        // Only scan git-tracked views: themes/ and plugins/ also hold
+        // user-installed copies the repository does not control.
+        $result = Process::path(base_path())->run(['git', 'ls-files', '*.blade.php']);
+
+        if (! $result->successful()) {
+            $this->markTestSkipped('git is not available to list tracked views.');
+        }
+
+        $views = array_filter(explode("\n", trim($result->output())));
+        $this->assertNotEmpty($views);
 
         $offenders = [];
 
         foreach ($views as $view) {
-            if (preg_match('/\{\{(?!--)[^}]*(?<![\w>:$])e\(/', $view->getContents())) {
-                $offenders[] = $view->getPathname();
+            if (preg_match('/\{\{(?!--)[^}]*(?<![\w>:$])e\(/', file_get_contents(base_path($view)))) {
+                $offenders[] = $view;
             }
         }
 
