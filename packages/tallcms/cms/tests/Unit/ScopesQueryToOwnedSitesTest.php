@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace TallCms\Cms\Tests\Unit;
 
+use Filament\Facades\Filament;
+use Filament\FilamentManager;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
@@ -15,6 +18,7 @@ use TallCms\Cms\Filament\Resources\CmsPages\CmsPageResource;
 use TallCms\Cms\Filament\Resources\Concerns\ScopesQueryToOwnedSites;
 use TallCms\Cms\Models\CmsPage;
 use TallCms\Cms\Tests\TestCase;
+use Tallcms\Multisite\Scopes\SiteScope;
 
 /**
  * Covers the tenant-isolation predicate that all site-owned Filament resources
@@ -104,17 +108,17 @@ class ScopesQueryToOwnedSitesTest extends TestCase
     protected function activateFakeMultisite(): void
     {
         require_once __DIR__.'/../Fixtures/FakeMultisiteSiteScope.php';
-        CmsPage::addGlobalScope(new \Tallcms\Multisite\Scopes\SiteScope);
+        CmsPage::addGlobalScope(new SiteScope);
     }
 
     protected function tearDown(): void
     {
         // Strip the fake scope so other tests in the suite don't inherit
         // multisite-active state via Eloquent's static scopes registry.
-        if (class_exists(\Tallcms\Multisite\Scopes\SiteScope::class, false)) {
-            $ref = new \ReflectionProperty(\Illuminate\Database\Eloquent\Model::class, 'globalScopes');
+        if (class_exists(SiteScope::class, false)) {
+            $ref = new \ReflectionProperty(Model::class, 'globalScopes');
             $scopes = $ref->getValue();
-            unset($scopes[CmsPage::class][\Tallcms\Multisite\Scopes\SiteScope::class]);
+            unset($scopes[CmsPage::class][SiteScope::class]);
             $ref->setValue(null, $scopes);
         }
 
@@ -330,6 +334,12 @@ class ScopesQueryToOwnedSitesTest extends TestCase
                 'updated_at' => now(),
             ],
         ]);
+
+        // Filament's Resource::getEloquentQuery() resolves the current panel
+        // for tenancy scoping; the test app registers no Filament providers,
+        // so provide the manager and a bare panel ourselves.
+        $this->app->scoped('filament', fn (): FilamentManager => new FilamentManager);
+        Filament::setCurrentPanel(Panel::make()->id('testing'));
 
         $rows = CmsPageResource::getEloquentQuery()->get();
         $this->assertCount(1, $rows);
