@@ -20,6 +20,10 @@ class TranslatableJsonSqlTest extends TestCase
     {
         parent::defineDatabaseMigrations();
 
+        Schema::dropIfExists('tallcms_post_category');
+        Schema::dropIfExists('tallcms_posts');
+        Schema::dropIfExists('tallcms_categories');
+
         Schema::create('tallcms_categories', function (Blueprint $table) {
             $table->id();
             $table->json('name');
