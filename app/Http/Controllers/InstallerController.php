@@ -54,7 +54,7 @@ class InstallerController extends Controller
     /**
      * Show configuration form
      */
-    public function configuration(): View
+    public function configuration(): View|RedirectResponse
     {
         // Ensure environment checks pass before showing configuration
         if (! $this->environmentChecker->isReady()) {
